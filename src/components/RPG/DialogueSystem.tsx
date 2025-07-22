@@ -4,6 +4,8 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useGame } from './GameProvider';
 import { Sword, Eye, Heart, Zap, Lock } from 'lucide-react';
+import kaelPortrait from '@/assets/character-kael.jpg';
+import lyraPortrait from '@/assets/character-lyra.jpg';
 
 interface DialogueChoice {
   id: string;
@@ -85,88 +87,162 @@ export function DialogueSystem({
     }
   };
 
+  const getCharacterPortrait = (speaker: string) => {
+    switch (speaker.toLowerCase()) {
+      case 'kael':
+        return kaelPortrait;
+      case 'lyra the grove keeper':
+      case 'lyra':
+        return lyraPortrait;
+      default:
+        return null;
+    }
+  };
+
+  const characterPortrait = getCharacterPortrait(speaker);
+
   return (
     <div className="fixed bottom-4 left-4 right-4 z-40 space-y-4">
       
-      {/* Speaker & Dialogue */}
-      <Card className="bg-card/95 backdrop-blur-sm border-primary/20 shadow-deep">
-        <div className="p-6">
-          
-          {/* Speaker */}
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-full bg-gradient-mystical flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">
-                {speaker.charAt(0).toUpperCase()}
-              </span>
+      {/* Enhanced Speaker & Dialogue */}
+      <div className="fantasy-border hover-mystical">
+        <Card className="bg-card/98 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
+          <div className="p-8">
+            
+            {/* Speaker Section with Portrait */}
+            <div className="flex items-start gap-6 mb-6">
+              {/* Character Portrait */}
+              <div className="flex-shrink-0">
+                {characterPortrait ? (
+                  <div className="relative w-20 h-20 rounded-full overflow-hidden border-3 border-primary/40 fantasy-border">
+                    <img 
+                      src={characterPortrait}
+                      alt={speaker}
+                      className="w-full h-full object-cover pixel-perfect"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/20" />
+                  </div>
+                ) : (
+                  <div className="w-20 h-20 rounded-full bg-gradient-mystical flex items-center justify-center border-3 border-primary/40 fantasy-border mystical-glow">
+                    <span className="text-primary-foreground font-decorative font-bold text-2xl">
+                      {speaker.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                )}
+                {/* Character Aura Effect */}
+                <div className="absolute -inset-2 bg-primary/20 rounded-full blur-md -z-10 animate-glow-pulse" />
+              </div>
+              
+              {/* Speaker Info */}
+              <div className="flex-1 min-w-0">
+                <h3 className="font-decorative font-bold text-xl text-foreground glow-text">
+                  {speaker}
+                </h3>
+                {background && (
+                  <p className="text-sm font-prose text-accent/80 italic mt-1">
+                    {background}
+                  </p>
+                )}
+                {/* Speaking Indicator */}
+                <div className="flex items-center gap-2 mt-2">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-glow-pulse" />
+                  <div className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-glow-pulse" style={{ animationDelay: '0.2s' }} />
+                  <div className="w-1 h-1 bg-primary/40 rounded-full animate-glow-pulse" style={{ animationDelay: '0.4s' }} />
+                </div>
+              </div>
             </div>
-            <div>
-              <h3 className="font-semibold text-foreground">{speaker}</h3>
-              {background && (
-                <p className="text-xs text-muted-foreground">{background}</p>
-              )}
+
+            {/* Enhanced Dialogue Text */}
+            <div className="relative">
+              <div className="prose prose-invert max-w-none">
+                <p className="text-foreground leading-relaxed text-lg font-prose">
+                  {text}
+                </p>
+              </div>
+              <div className="absolute -inset-4 bg-gradient-to-r from-primary/5 via-transparent to-accent/5 rounded-lg -z-10" />
             </div>
           </div>
+        </Card>
+      </div>
 
-          {/* Dialogue Text */}
-          <div className="prose prose-invert max-w-none">
-            <p className="text-foreground leading-relaxed text-base mb-0">
-              {text}
-            </p>
-          </div>
-        </div>
-      </Card>
-
-      {/* Choices */}
-      <div className="space-y-2 max-h-64 overflow-y-auto">
-        {choices.map((choice) => {
+      {/* Enhanced Choices */}
+      <div className="space-y-3 max-h-72 overflow-y-auto">
+        {choices.map((choice, index) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
           const isLocked = choice.locked || !isAvailable;
           
           return (
-            <Button
-              key={choice.id}
-              variant={isLocked ? "outline" : "choice"}
-              className={`w-full justify-start text-left h-auto p-4 relative ${
-                choice.type ? choiceStyles[choice.type] : choiceStyles.default
-              } ${isLocked ? 'opacity-60 cursor-not-allowed' : ''}`}
-              onClick={() => !isLocked && onChoice(choice.id)}
-              disabled={isLocked}
-            >
-              <div className="flex items-start gap-3 w-full">
-                
-                {/* Choice Icon */}
-                <div className="flex-shrink-0 mt-1">
-                  {Icon ? (
-                    <Icon className="w-4 h-4" />
-                  ) : (
-                    <div className="w-4 h-4 rounded-full border border-current opacity-60" />
-                  )}
-                </div>
-
-                {/* Choice Text */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm leading-relaxed">
-                    {choice.text}
-                  </p>
+            <div key={choice.id} className="fantasy-border hover-mystical">
+              <Button
+                variant={isLocked ? "outline" : "choice"}
+                className={`w-full justify-start text-left h-auto p-6 relative ${
+                  choice.type ? choiceStyles[choice.type] : choiceStyles.default
+                } ${isLocked ? 'opacity-60 cursor-not-allowed' : 'hover-mystical'} 
+                border-2 backdrop-blur-sm transition-all duration-500`}
+                onClick={() => !isLocked && onChoice(choice.id)}
+                disabled={isLocked}
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                <div className="flex items-start gap-4 w-full">
                   
-                  {/* Choice Type Badge */}
-                  {choice.type && choice.type !== 'default' && (
-                    <div className="flex items-center gap-2 mt-2">
-                      <Badge variant="secondary" className="text-xs">
-                        {choice.type.charAt(0).toUpperCase() + choice.type.slice(1)}
-                      </Badge>
-                      {choice.requirement && !isAvailable && (
-                        <Badge variant="outline" className="text-xs">
-                          <Lock className="w-3 h-3 mr-1" />
-                          Locked
-                        </Badge>
-                      )}
-                    </div>
-                  )}
+                  {/* Enhanced Choice Icon */}
+                  <div className="flex-shrink-0 mt-1">
+                    {Icon ? (
+                      <div className={`w-6 h-6 flex items-center justify-center rounded-full 
+                        ${choice.type === 'shard' ? 'bg-primary/20 text-primary-glow animate-glow-pulse' : 
+                          choice.type === 'combat' ? 'bg-destructive/20 text-destructive' :
+                          choice.type === 'insight' ? 'bg-primary/20 text-primary' :
+                          choice.type === 'charm' ? 'bg-accent/20 text-accent' :
+                          'bg-muted/20 text-muted-foreground'}`}>
+                        <Icon className="w-4 h-4" />
+                      </div>
+                    ) : (
+                      <div className="w-6 h-6 rounded-full border-2 border-current opacity-60 flex items-center justify-center">
+                        <div className="w-2 h-2 rounded-full bg-current opacity-60" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Enhanced Choice Content */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-base leading-relaxed font-prose">
+                      {choice.text}
+                    </p>
+                    
+                    {/* Enhanced Choice Metadata */}
+                    {(choice.type && choice.type !== 'default') || choice.requirement && (
+                      <div className="flex items-center gap-3 mt-3">
+                        {choice.type && choice.type !== 'default' && (
+                          <Badge 
+                            variant="secondary" 
+                            className={`text-xs font-fantasy
+                              ${choice.type === 'shard' ? 'bg-primary/20 text-primary-glow border-primary/30' :
+                                choice.type === 'combat' ? 'bg-destructive/20 text-destructive border-destructive/30' :
+                                choice.type === 'insight' ? 'bg-primary/20 text-primary border-primary/30' :
+                                choice.type === 'charm' ? 'bg-accent/20 text-accent border-accent/30' :
+                                ''}`}
+                          >
+                            {choice.type.charAt(0).toUpperCase() + choice.type.slice(1)}
+                          </Badge>
+                        )}
+                        {choice.requirement && !isAvailable && (
+                          <Badge variant="outline" className="text-xs font-fantasy border-destructive/30">
+                            <Lock className="w-3 h-3 mr-1" />
+                            Requires: {choice.requirement.type}
+                          </Badge>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </Button>
+                
+                {/* Choice Hover Effect */}
+                {!isLocked && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
+                )}
+              </Button>
+            </div>
           );
         })}
       </div>

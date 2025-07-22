@@ -77,7 +77,15 @@ export default {
 			},
 			fontFamily: {
 				'pixel': ['Courier New', 'monospace'],
-				'fantasy': ['Cinzel', 'serif']
+				'fantasy': ['Cinzel', 'serif'],
+				'decorative': ['Cinzel Decorative', 'cursive'],
+				'prose': ['Crimson Text', 'serif'],
+				'ancient': ['Uncial Antiqua', 'cursive']
+			},
+			textShadow: {
+				'glow': '0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor',
+				'mystical': '0 0 5px hsl(270 80% 65%), 0 0 10px hsl(270 80% 65%), 0 0 15px hsl(270 80% 65%)',
+				'ember': '0 0 5px hsl(25 85% 55%), 0 0 10px hsl(25 85% 55%), 0 0 15px hsl(25 85% 55%)'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -114,6 +122,35 @@ export default {
 				'slide-in-right': {
 					'0%': { transform: 'translateX(100%)' },
 					'100%': { transform: 'translateX(0)' }
+				},
+				'mystical-pulse': {
+					'0%, 100%': { 
+						boxShadow: '0 0 20px hsl(270 80% 65% / 0.5)',
+						transform: 'scale(1)'
+					},
+					'50%': { 
+						boxShadow: '0 0 40px hsl(270 80% 65% / 0.8), 0 0 60px hsl(270 80% 65% / 0.4)',
+						transform: 'scale(1.02)'
+					}
+				},
+				'shimmering-text': {
+					'0%': { backgroundPosition: '-200% center' },
+					'100%': { backgroundPosition: '200% center' }
+				},
+				'floating-orb': {
+					'0%, 100%': { transform: 'translateY(0px) translateX(0px)' },
+					'25%': { transform: 'translateY(-20px) translateX(10px)' },
+					'50%': { transform: 'translateY(-10px) translateX(-10px)' },
+					'75%': { transform: 'translateY(-30px) translateX(5px)' }
+				},
+				'wind-sway': {
+					'0%, 100%': { transform: 'rotate(0deg)' },
+					'25%': { transform: 'rotate(2deg)' },
+					'75%': { transform: 'rotate(-2deg)' }
+				},
+				'text-glow': {
+					'0%, 100%': { textShadow: '0 0 5px currentColor' },
+					'50%': { textShadow: '0 0 20px currentColor, 0 0 30px currentColor' }
 				}
 			},
 			animation: {
@@ -123,7 +160,12 @@ export default {
 				'glow-pulse': 'glow-pulse 3s ease-in-out infinite',
 				'ember-flicker': 'ember-flicker 2s ease-in-out infinite',
 				'fade-in': 'fade-in 0.3s ease-out',
-				'slide-in': 'slide-in-right 0.3s ease-out'
+				'slide-in': 'slide-in-right 0.3s ease-out',
+				'mystical-pulse': 'mystical-pulse 4s ease-in-out infinite',
+				'shimmer': 'shimmering-text 3s ease-in-out infinite',
+				'float-orb': 'floating-orb 15s ease-in-out infinite',
+				'wind-sway': 'wind-sway 8s ease-in-out infinite',
+				'text-glow': 'text-glow 2s ease-in-out infinite'
 			}
 		}
 	},

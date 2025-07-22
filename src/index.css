@@ -125,7 +125,207 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Courier New', monospace; /* Pixel-perfect font */
+    font-family: 'Cinzel', serif; /* Elegant fantasy font */
+    overflow-x: hidden; /* Prevent horizontal scrolling from effects */
+  }
+
+  /* Advanced Fantasy UI Effects */
+  .mystical-glow {
+    box-shadow: var(--glow-mystical);
+    transition: var(--transition-magical);
+  }
+
+  .ember-glow {
+    box-shadow: var(--glow-ember);
+    transition: var(--transition-magical);
+  }
+
+  .cinematic-text {
+    background: linear-gradient(90deg, 
+      hsl(var(--primary)), 
+      hsl(var(--primary-glow)), 
+      hsl(var(--accent)), 
+      hsl(var(--primary-glow)), 
+      hsl(var(--primary))
+    );
+    background-size: 200% auto;
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  .atmospheric-background {
+    background: var(--gradient-shadow);
+    position: relative;
+  }
+
+  .atmospheric-background::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 30%, hsl(270 60% 45% / 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, hsl(25 85% 55% / 0.12) 0%, transparent 50%),
+      radial-gradient(circle at 40% 80%, hsl(45 90% 65% / 0.08) 0%, transparent 50%);
+    pointer-events: none;
+    animation: float-orb 25s ease-in-out infinite;
+  }
+
+  /* Advanced Floating Elements */
+  .floating-particles::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(3px 3px at 15% 25%, hsl(45 90% 65% / 0.6), transparent),
+      radial-gradient(2px 2px at 35% 65%, hsl(270 80% 65% / 0.7), transparent),
+      radial-gradient(1px 1px at 85% 35%, hsl(25 85% 55% / 0.5), transparent),
+      radial-gradient(2px 2px at 65% 15%, hsl(45 90% 65% / 0.4), transparent),
+      radial-gradient(1px 1px at 25% 85%, hsl(270 80% 65% / 0.6), transparent);
+    background-size: 300px 300px, 200px 200px, 400px 400px, 250px 250px, 350px 350px;
+    animation: float 30s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .mystical-orbs::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle, hsl(270 80% 65% / 0.3) 2px, transparent 2px),
+      radial-gradient(circle, hsl(25 85% 55% / 0.2) 1px, transparent 1px),
+      radial-gradient(circle, hsl(45 90% 65% / 0.4) 1px, transparent 1px);
+    background-size: 100px 100px, 150px 150px, 200px 200px;
+    background-position: 0 0, 50px 50px, 25px 75px;
+    animation: float-orb 20s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* Cinematic Borders and Frames */
+  .fantasy-border {
+    position: relative;
+  }
+
+  .fantasy-border::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(45deg, 
+      hsl(var(--primary)), 
+      hsl(var(--accent)), 
+      hsl(var(--primary-glow)), 
+      hsl(var(--secondary))
+    );
+    border-radius: inherit;
+    z-index: -1;
+    animation: mystical-pulse 6s ease-in-out infinite;
+  }
+
+  /* Weather Effects */
+  .mystical-mist {
+    position: absolute;
+    inset: 0;
+    background: 
+      linear-gradient(180deg, transparent 0%, hsl(270 60% 45% / 0.05) 30%, transparent 70%),
+      linear-gradient(90deg, transparent 0%, hsl(270 60% 45% / 0.03) 50%, transparent 100%);
+    animation: wind-sway 12s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .ember-sparks::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, hsl(25 85% 55% / 0.8), transparent),
+      radial-gradient(1px 1px at 80% 70%, hsl(25 85% 55% / 0.6), transparent),
+      radial-gradient(1px 1px at 60% 20%, hsl(45 90% 65% / 0.7), transparent);
+    background-size: 100px 100px;
+    animation: ember-flicker 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* Advanced Typography Effects */
+  .glow-text {
+    color: hsl(var(--primary-glow));
+    text-shadow: 
+      0 0 5px hsl(var(--primary-glow)),
+      0 0 10px hsl(var(--primary-glow)),
+      0 0 15px hsl(var(--primary-glow)),
+      0 0 20px hsl(var(--primary));
+    animation: text-glow 3s ease-in-out infinite;
+  }
+
+  .ember-text {
+    color: hsl(var(--secondary));
+    text-shadow: 
+      0 0 5px hsl(var(--secondary)),
+      0 0 10px hsl(var(--secondary)),
+      0 0 15px hsl(var(--accent));
+    animation: ember-flicker 2s ease-in-out infinite;
+  }
+
+  /* Pixel Art Enhancements */
+  .pixel-perfect {
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+  }
+
+  /* Advanced Parallax System */
+  .parallax-bg {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+
+  .parallax-layer-1 {
+    transform: translateZ(0) scale(1.1);
+    animation: float 40s ease-in-out infinite;
+  }
+
+  .parallax-layer-2 {
+    transform: translateZ(0) scale(1.05);
+    animation: float 60s ease-in-out infinite reverse;
+  }
+
+  /* Interactive Hover Enhancements */
+  .hover-mystical {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hover-mystical:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 
+      0 10px 40px -10px hsl(270 60% 45% / 0.4),
+      0 0 0 1px hsl(270 80% 65% / 0.3),
+      inset 0 1px 0 hsl(270 80% 65% / 0.2);
+  }
+
+  .hover-ember:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 
+      0 10px 40px -10px hsl(25 85% 55% / 0.4),
+      0 0 0 1px hsl(25 85% 55% / 0.3),
+      inset 0 1px 0 hsl(25 85% 55% / 0.2);
+  }
+
+  /* Scrollbar Styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, hsl(var(--primary-glow)), hsl(var(--accent)));
   }
 
   /* Fantasy UI Elements */

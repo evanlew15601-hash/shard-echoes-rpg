@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
+import sceneHollowroot from '@/assets/scene-hollowroot.jpg';
 
 export function HollowrootGrove() {
   const { state, dispatch } = useGame();
@@ -178,25 +179,67 @@ export function HollowrootGrove() {
   const sceneContent = getSceneContent();
 
   return (
-    <div className="min-h-screen atmospheric-background floating-particles relative">
+    <div className="min-h-screen atmospheric-background floating-particles mystical-orbs relative overflow-hidden">
       
-      {/* Scene Background - Mystical Forest */}
-      <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/30 to-background/90" />
+      {/* Mystical Grove Background */}
+      <div className="absolute inset-0">
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-70 parallax-layer-1 pixel-perfect"
+          style={{ backgroundImage: `url(${sceneHollowroot})` }}
+        />
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-40 parallax-layer-2"
+          style={{ 
+            backgroundImage: `url(${sceneHollowroot})`,
+            filter: 'blur(1px) hue-rotate(10deg) saturate(1.1)'
+          }}
+        />
+      </div>
       
-      {/* Scene Description */}
-      <div className="relative z-10 pt-20 px-4">
-        <Card className="max-w-2xl mx-auto bg-card/80 backdrop-blur-sm border-primary/20 shadow-deep">
-          <div className="p-6">
-            <h1 className="text-2xl font-bold text-primary mb-4">Hollowroot Grove</h1>
-            <div className="prose prose-invert max-w-none">
-              <p className="text-muted-foreground leading-relaxed">
-                The ancient grove pulses with shard energy. These trees have stood since before the 
-                first kingdoms, and now they are touched by powers beyond mortal understanding. 
-                Whatever you do here will echo through the realm.
-              </p>
+      {/* Mystical Overlays */}
+      <div className="absolute inset-0 bg-gradient-to-b from-primary/15 via-background/20 to-background/90" />
+      <div className="mystical-mist" />
+      
+      {/* Enhanced Scene Description */}
+      <div className="relative z-10 pt-24 px-4">
+        <div className="fantasy-border hover-mystical">
+          <Card className="max-w-3xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
+            <div className="p-8 space-y-6">
+              <div className="text-center space-y-4">
+                <h1 className="text-4xl font-decorative font-bold cinematic-text animate-mystical-pulse">
+                  Hollowroot Grove
+                </h1>
+                <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full animate-glow-pulse" />
+              </div>
+              
+              <div className="prose prose-invert max-w-none space-y-4">
+                <p className="text-muted-foreground leading-relaxed font-prose text-lg">
+                  The <span className="text-primary-glow font-semibold">ancient grove</span> pulses with shard energy. 
+                  These trees have stood since before the first kingdoms, and now they are touched by powers beyond mortal understanding.
+                </p>
+                <p className="text-accent/80 italic font-prose">
+                  Whatever you do here will echo through the realm for generations to come...
+                </p>
+              </div>
+              
+              {/* Grove Status Indicators */}
+              <div className="flex justify-center space-x-8 pt-4 border-t border-border/30">
+                <div className="flex items-center space-x-2 text-sm font-fantasy">
+                  <div className="w-3 h-3 bg-primary rounded-full animate-glow-pulse" />
+                  <span className="text-primary/80">Ancient Magic: Flowing</span>
+                </div>
+                <div className="flex items-center space-x-2 text-sm font-fantasy">
+                  <div className="w-3 h-3 bg-accent rounded-full animate-float-orb" />
+                  <span className="text-accent/80">Grove Spirits: Watchful</span>
+                </div>
+                <div className="flex items-center space-x-2 text-sm font-fantasy">
+                  <div className="w-3 h-3 bg-secondary rounded-full animate-ember-flicker" />
+                  <span className="text-secondary/80">Shard Energy: Resonant</span>
+                </div>
+              </div>
             </div>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </div>
 
       {/* Dialogue System */}
