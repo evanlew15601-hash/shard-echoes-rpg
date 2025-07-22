@@ -8,35 +8,59 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Fantasy RPG Color Palette */
+    --background: 230 15% 8%;
+    --foreground: 45 100% 90%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 230 20% 12%;
+    --card-foreground: 45 90% 85%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 230 25% 10%;
+    --popover-foreground: 45 95% 88%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Mystical Purple - Primary Magic Color */
+    --primary: 270 60% 45%;
+    --primary-foreground: 45 100% 95%;
+    --primary-glow: 270 80% 65%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Ember Orange - Secondary Fire Color */
+    --secondary: 25 85% 55%;
+    --secondary-foreground: 230 20% 15%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Muted Sage Green */
+    --muted: 150 15% 25%;
+    --muted-foreground: 45 30% 65%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Golden Accent */
+    --accent: 45 90% 65%;
+    --accent-foreground: 230 25% 15%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Crimson Danger */
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 45 100% 95%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 230 20% 20%;
+    --input: 230 25% 15%;
+    --ring: 270 60% 45%;
 
-    --radius: 0.5rem;
+    /* Fantasy Gradients */
+    --gradient-mystical: linear-gradient(135deg, hsl(270 60% 45%), hsl(270 80% 65%));
+    --gradient-ember: linear-gradient(135deg, hsl(25 85% 55%), hsl(15 90% 65%));
+    --gradient-shadow: linear-gradient(180deg, hsl(230 25% 8%), hsl(230 20% 12%));
+    --gradient-golden: linear-gradient(135deg, hsl(45 90% 65%), hsl(50 85% 70%));
+
+    /* Atmospheric Effects */
+    --shadow-mystical: 0 10px 40px -10px hsl(270 60% 45% / 0.4);
+    --shadow-ember: 0 8px 32px -8px hsl(25 85% 55% / 0.3);
+    --shadow-deep: 0 20px 60px -15px hsl(230 40% 5% / 0.8);
+    --glow-mystical: 0 0 30px hsl(270 80% 65% / 0.6);
+    --glow-ember: 0 0 25px hsl(25 85% 55% / 0.5);
+
+    /* Animation Variables */
+    --transition-magical: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: all 0.3s ease-out;
+
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 98%;
 
@@ -56,41 +80,41 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Enhanced Dark Fantasy Theme */
+    --background: 230 20% 6%;
+    --foreground: 45 100% 92%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 230 25% 10%;
+    --card-foreground: 45 95% 88%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 230 30% 8%;
+    --popover-foreground: 45 100% 90%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 270 70% 55%;
+    --primary-foreground: 45 100% 95%;
+    --primary-glow: 270 85% 70%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 25 90% 60%;
+    --secondary-foreground: 230 25% 12%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 150 20% 20%;
+    --muted-foreground: 45 40% 70%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 45 95% 70%;
+    --accent-foreground: 230 30% 12%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 80% 60%;
+    --destructive-foreground: 45 100% 95%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 230 25% 18%;
+    --input: 230 30% 12%;
+    --ring: 270 70% 55%;
+
+    /* Enhanced Shadows for Dark Mode */
+    --shadow-mystical: 0 15px 50px -12px hsl(270 70% 55% / 0.5);
+    --shadow-ember: 0 12px 40px -10px hsl(25 90% 60% / 0.4);
+    --glow-mystical: 0 0 40px hsl(270 85% 70% / 0.8);
+    --glow-ember: 0 0 35px hsl(25 90% 60% / 0.6);
   }
 }
 
@@ -101,5 +125,65 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Courier New', monospace; /* Pixel-perfect font */
+  }
+
+  /* Fantasy UI Elements */
+  .mystical-glow {
+    box-shadow: var(--glow-mystical);
+    transition: var(--transition-magical);
+  }
+
+  .ember-glow {
+    box-shadow: var(--glow-ember);
+    transition: var(--transition-magical);
+  }
+
+  .atmospheric-background {
+    background: var(--gradient-shadow);
+    position: relative;
+  }
+
+  .atmospheric-background::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 20%, hsl(270 60% 45% / 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, hsl(25 85% 55% / 0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* Animated Floating Particles */
+  .floating-particles::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(2px 2px at 20% 30%, hsl(45 90% 65% / 0.3), transparent),
+      radial-gradient(1px 1px at 40% 70%, hsl(270 80% 65% / 0.4), transparent),
+      radial-gradient(1px 1px at 90% 40%, hsl(25 85% 55% / 0.3), transparent);
+    background-size: 200px 200px, 150px 150px, 300px 300px;
+    animation: float 20s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) translateX(0px); }
+    25% { transform: translateY(-10px) translateX(5px); }
+    50% { transform: translateY(-5px) translateX(-5px); }
+    75% { transform: translateY(-15px) translateX(3px); }
+  }
+
+  /* Pixel Art Scaling */
+  .pixel-perfect {
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+  }
+
+  /* Parallax Layers */
+  .parallax-bg {
+    transform: translateZ(0);
+    will-change: transform;
   }
 }
