@@ -24,13 +24,13 @@ export function PrologueAwakening() {
         if (choiceId === 'help') {
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
           dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 5 });
-          dispatch({ type: 'SET_FLAG', flag: 'helpedStranger', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'helpedStranger', value: true });
         } else if (choiceId === 'suspicious') {
           dispatch({ type: 'ADJUST_MORALITY', value: -5 });
           dispatch({ type: 'ADJUST_FACTION', faction: 'voidwalkers', value: 5 });
         } else if (choiceId === 'demand-payment') {
           dispatch({ type: 'ADJUST_MORALITY', value: -15 });
-          dispatch({ type: 'SET_FLAG', flag: 'demandedPayment', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'demandedPayment', value: true });
         }
         setScenePhase('choice');
         break;
@@ -43,7 +43,7 @@ export function PrologueAwakening() {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'hollowroot-grove' });
         } else if (choiceId === 'information') {
           dispatch({ type: 'ADJUST_FACTION', faction: 'scaledchoir', value: 10 });
-          dispatch({ type: 'SET_FLAG', flag: 'soughtKnowledge', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'soughtKnowledge', value: true });
         }
         
         // Always unlock the next main area
@@ -105,7 +105,7 @@ export function PrologueAwakening() {
         return {
           speaker: 'Kael',
           background: 'Emberguard Scout - Grateful',
-          text: state.rescuedVillagers 
+          text: state.storyFlags.rescuedVillagers 
             ? '"Thank you for your aid. I am Kael of the Emberguard. The world has changed, and we need people like you. Where will you go now? The roads to Emberguard territories are open to you, or perhaps you wish to explore the changed lands on your own?"'
             : '"I understand your caution. The world has become dangerous. I am Kael of the Emberguard. Whatever your reasons, you should know that Embervale is no longer the realm it once was. What path calls to you?"',
           choices: [

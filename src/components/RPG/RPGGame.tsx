@@ -6,6 +6,7 @@ import { GameUI } from './GameUI';
 import { WorldMap } from './WorldMap';
 import { PrologueAwakening } from './scenes/PrologueAwakening';
 import { HollowrootGrove } from './scenes/HollowrootGrove';
+import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 
 function GameRenderer() {
   const { state } = useGame();
@@ -17,6 +18,8 @@ function GameRenderer() {
         return <PrologueAwakening />;
       case 'hollowroot-grove':
         return <HollowrootGrove />;
+      case 'emberforge-ruins':
+        return <EmberforgeRuins />;
       default:
         return (
           <div className="min-h-screen atmospheric-background floating-particles flex items-center justify-center">

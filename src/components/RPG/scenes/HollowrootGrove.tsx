@@ -26,25 +26,25 @@ export function HollowrootGrove() {
         if (choiceId === 'respectful-approach') {
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
           dispatch({ type: 'ADJUST_FACTION', faction: 'scaledchoir', value: 10 });
-          dispatch({ type: 'SET_FLAG', flag: 'groveKeeperAlly', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'groveKeeperAlly', value: true });
         } else if (choiceId === 'demand-answers') {
           dispatch({ type: 'ADJUST_MORALITY', value: -10 });
           dispatch({ type: 'ADJUST_FACTION', faction: 'voidwalkers', value: 5 });
         } else if (choiceId === 'offer-help') {
           dispatch({ type: 'ADJUST_COMPANION_LOYALTY', companion: 'lyra', value: 15 });
-          dispatch({ type: 'SET_FLAG', flag: 'offeredGroveHelp', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'offeredGroveHelp', value: true });
         }
         setScenePhase('shard-discovery');
         break;
 
       case 'shard-discovery':
         if (choiceId === 'touch-shard') {
-          dispatch({ type: 'SET_FLAG', flag: 'shardPowerUnlocked', value: true });
-          dispatch({ type: 'SET_FLAG', flag: 'hasShardFragment', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'shardPowerUnlocked', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'hasShardFragment', value: true });
           dispatch({ type: 'ADJUST_HP', value: -10 });
         } else if (choiceId === 'study-carefully') {
           dispatch({ type: 'ADJUST_FACTION', faction: 'scaledchoir', value: 15 });
-          dispatch({ type: 'SET_FLAG', flag: 'studiedShard', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'studiedShard', value: true });
         } else if (choiceId === 'leave-untouched') {
           dispatch({ type: 'ADJUST_MORALITY', value: 15 });
         }
@@ -60,7 +60,7 @@ export function HollowrootGrove() {
         if (choiceId === 'fight-corruption') {
           dispatch({ type: 'ADJUST_HP', value: -20 });
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
-          dispatch({ type: 'SET_FLAG', flag: 'foughtCorruption', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'foughtCorruption', value: true });
         } else if (choiceId === 'flee-grove') {
           dispatch({ type: 'ADJUST_MORALITY', value: -10 });
           dispatch({ type: 'SET_SCENE', scene: 'emberforge-ruins' });
@@ -127,7 +127,7 @@ export function HollowrootGrove() {
       case 'shard-discovery':
         return {
           speaker: 'Narrator',
-          text: (state as any).groveKeeperAlly 
+          text: state.storyFlags.groveKeeperAlly 
             ? 'Lyra leads you to a pulsing crystal embedded in the heart of an ancient oak. "This shard fragment chose this grove as its sanctuary. It has been... singing to me since the Sundering. The choice of what to do with it is yours, but choose wisely."'
             : 'Deep in the grove\'s heart, you discover a crystal shard embedded in the largest tree. Purple energy courses through the bark like veins. The shard pulses with your heartbeat, as if calling to you personally.',
           choices: [

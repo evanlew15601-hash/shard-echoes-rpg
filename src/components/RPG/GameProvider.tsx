@@ -1,7 +1,50 @@
 import React, { createContext, useContext, useReducer, ReactNode } from 'react';
 
+// Equipment Types
+export interface Equipment {
+  id: string;
+  name: string;
+  type: 'weapon' | 'armor' | 'accessory' | 'tool';
+  stats: {
+    attack?: number;
+    defense?: number;
+    charm?: number;
+    insight?: number;
+    stealth?: number;
+  };
+  description: string;
+}
+
+// Skill System
+export interface Skills {
+  combat: number; // 0-100
+  charm: number;  // 0-100
+  insight: number; // 0-100
+  stealth: number; // 0-100
+  arcana: number;  // 0-100 (shard powers)
+}
+
+// Choice Requirement System
+export interface ChoiceRequirement {
+  type: 'skill' | 'faction' | 'morality' | 'background' | 'equipment' | 'flag' | 'companion';
+  skill?: keyof Skills;
+  faction?: 'emberguard' | 'scaledchoir' | 'voidwalkers';
+  flag?: string;
+  companion?: 'kael' | 'lyra' | 'thorn';
+  value: number | string | boolean;
+  operator?: '>=' | '<=' | '==' | '!=' | '>';
+}
+
+// Consequence System
+export interface Consequence {
+  type: 'morality' | 'faction' | 'skill' | 'equipment' | 'flag' | 'companion' | 'scene' | 'hp';
+  target: string;
+  value: number | string | boolean;
+  operator?: '+' | '-' | '=';
+}
+
 // Game State Types
-interface GameState {
+export interface GameState {
   // Character Data
   background: 'FallenNoble' | 'Outlander' | 'Oracle' | 'Blacksmith' | null;
   characterName: string;
@@ -9,6 +52,19 @@ interface GameState {
   // Core Stats
   hp: number;
   maxHp: number;
+  
+  // Skills System
+  skills: Skills;
+  skillPoints: number;
+  
+  // Equipment System
+  equipment: {
+    weapon: Equipment | null;
+    armor: Equipment | null;
+    accessory: Equipment | null;
+    tool: Equipment | null;
+  };
+  inventory: Equipment[];
   
   // Morality & Faction System
   moralityScore: number; // -100 to 100
@@ -20,25 +76,24 @@ interface GameState {
   companionKaelLoyalty: number; // 0 to 100
   companionLyraLoyalty: number; // 0 to 100
   companionThornLoyalty: number; // 0 to 100
+  activeCompanions: string[]; // IDs of companions currently with player
   
-  // Story Progress
+  // Story Progress & Branching
   currentScene: string;
   unlockedScenes: string[];
+  completedScenes: string[];
+  sceneHistory: string[]; // Track player's path through the story
   shardPowerUnlocked: boolean;
   
-  // Inventory & Skills (simplified as flags)
-  hasAncientKey: boolean;
-  hasShardFragment: boolean;
-  hasEmberBlade: boolean;
+  // Dynamic Story Flags (expandable)
+  storyFlags: Record<string, boolean | number | string>;
   
-  // Story Flags
-  rescuedVillagers: boolean;
-  alliedWithEmberguard: boolean;
-  discoveredConspiracy: boolean;
+  // Major Story Branches
+  mainQuestPath: 'emberguard' | 'scaledchoir' | 'independent' | 'voidwalker' | null;
   
   // Game State
   gameStarted: boolean;
-  gamePhase: 'menu' | 'character-creation' | 'gameplay' | 'worldmap';
+  gamePhase: 'menu' | 'character-creation' | 'gameplay' | 'worldmap' | 'inventory' | 'skills';
 }
 
 type GameAction =
@@ -51,30 +106,75 @@ type GameAction =
   | { type: 'ADJUST_FACTION'; faction: 'emberguard' | 'scaledchoir' | 'voidwalkers'; value: number }
   | { type: 'ADJUST_COMPANION_LOYALTY'; companion: 'kael' | 'lyra' | 'thorn'; value: number }
   | { type: 'UNLOCK_SCENE'; scene: string }
-  | { type: 'SET_FLAG'; flag: string; value: boolean }
-  | { type: 'ADJUST_HP'; value: number };
+  | { type: 'COMPLETE_SCENE'; scene: string }
+  | { type: 'SET_STORY_FLAG'; flag: string; value: boolean | number | string }
+  | { type: 'ADJUST_HP'; value: number }
+  | { type: 'ADJUST_SKILL'; skill: keyof Skills; value: number }
+  | { type: 'ADD_EQUIPMENT'; equipment: Equipment }
+  | { type: 'EQUIP_ITEM'; item: Equipment }
+  | { type: 'SET_MAIN_QUEST_PATH'; path: GameState['mainQuestPath'] }
+  | { type: 'ADD_COMPANION'; companion: string }
+  | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] };
 
 const initialState: GameState = {
   background: null,
   characterName: '',
   hp: 100,
   maxHp: 100,
+  
+  // Skills System
+  skills: {
+    combat: 10,
+    charm: 10,
+    insight: 10,
+    stealth: 10,
+    arcana: 0
+  },
+  skillPoints: 0,
+  
+  // Equipment System
+  equipment: {
+    weapon: null,
+    armor: null,
+    accessory: null,
+    tool: null
+  },
+  inventory: [],
+  
+  // Faction & Morality
   moralityScore: 0,
   factionEmberguard: 0,
   factionScaledChoir: 0,
   factionVoidwalkers: 0,
+  
+  // Companions
   companionKaelLoyalty: 50,
   companionLyraLoyalty: 50,
   companionThornLoyalty: 50,
+  activeCompanions: [],
+  
+  // Story Progress
   currentScene: 'intro',
   unlockedScenes: ['intro'],
+  completedScenes: [],
+  sceneHistory: [],
   shardPowerUnlocked: false,
-  hasAncientKey: false,
-  hasShardFragment: false,
-  hasEmberBlade: false,
-  rescuedVillagers: false,
-  alliedWithEmberguard: false,
-  discoveredConspiracy: false,
+  
+  // Dynamic Story Flags
+  storyFlags: {
+    // Legacy flags for compatibility
+    hasAncientKey: false,
+    hasShardFragment: false,
+    hasEmberBlade: false,
+    rescuedVillagers: false,
+    alliedWithEmberguard: false,
+    discoveredConspiracy: false
+  },
+  
+  // Major Story Path
+  mainQuestPath: null,
+  
+  // Game State
   gameStarted: false,
   gamePhase: 'menu'
 };
@@ -91,7 +191,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, characterName: action.name };
     
     case 'SET_SCENE':
-      return { ...state, currentScene: action.scene };
+      return { 
+        ...state, 
+        currentScene: action.scene,
+        sceneHistory: [...state.sceneHistory, action.scene]
+      };
     
     case 'SET_GAME_PHASE':
       return { ...state, gamePhase: action.phase };
@@ -124,15 +228,103 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         };
       }
       return state;
+
+    case 'COMPLETE_SCENE':
+      if (!state.completedScenes.includes(action.scene)) {
+        return {
+          ...state,
+          completedScenes: [...state.completedScenes, action.scene]
+        };
+      }
+      return state;
     
-    case 'SET_FLAG':
-      return { ...state, [action.flag]: action.value };
+    case 'SET_STORY_FLAG':
+      return { 
+        ...state, 
+        storyFlags: { ...state.storyFlags, [action.flag]: action.value }
+      };
     
     case 'ADJUST_HP':
       return {
         ...state,
         hp: Math.max(0, Math.min(state.maxHp, state.hp + action.value))
       };
+
+    case 'ADJUST_SKILL':
+      return {
+        ...state,
+        skills: {
+          ...state.skills,
+          [action.skill]: Math.max(0, Math.min(100, state.skills[action.skill] + action.value))
+        }
+      };
+
+    case 'ADD_EQUIPMENT':
+      return {
+        ...state,
+        inventory: [...state.inventory, action.equipment]
+      };
+
+    case 'EQUIP_ITEM':
+      const newEquipment = { ...state.equipment, [action.item.type]: action.item };
+      return {
+        ...state,
+        equipment: newEquipment,
+        inventory: state.inventory.filter(item => item.id !== action.item.id)
+      };
+
+    case 'SET_MAIN_QUEST_PATH':
+      return { ...state, mainQuestPath: action.path };
+
+    case 'ADD_COMPANION':
+      if (!state.activeCompanions.includes(action.companion)) {
+        return {
+          ...state,
+          activeCompanions: [...state.activeCompanions, action.companion]
+        };
+      }
+      return state;
+
+    case 'APPLY_CONSEQUENCES':
+      let newState = { ...state };
+      
+      for (const consequence of action.consequences) {
+        switch (consequence.type) {
+          case 'morality':
+            const moralityChange = consequence.operator === '+' ? (consequence.value as number) : 
+                                 consequence.operator === '-' ? -(consequence.value as number) : 
+                                 (consequence.value as number);
+            newState.moralityScore = Math.max(-100, Math.min(100, newState.moralityScore + moralityChange));
+            break;
+          
+          case 'faction':
+            const factionProp = `faction${consequence.target.charAt(0).toUpperCase() + consequence.target.slice(1)}` as keyof GameState;
+            const factionChange = consequence.operator === '+' ? (consequence.value as number) : 
+                                 consequence.operator === '-' ? -(consequence.value as number) : 
+                                 (consequence.value as number);
+            newState = {
+              ...newState,
+              [factionProp]: Math.max(0, Math.min(100, (newState[factionProp] as number) + factionChange))
+            };
+            break;
+          
+          case 'skill':
+            const skillChange = consequence.operator === '+' ? (consequence.value as number) : 
+                               consequence.operator === '-' ? -(consequence.value as number) : 
+                               (consequence.value as number);
+            newState.skills = {
+              ...newState.skills,
+              [consequence.target]: Math.max(0, Math.min(100, newState.skills[consequence.target as keyof Skills] + skillChange))
+            };
+            break;
+          
+          case 'flag':
+            newState.storyFlags = { ...newState.storyFlags, [consequence.target]: consequence.value };
+            break;
+        }
+      }
+      
+      return newState;
     
     default:
       return state;
