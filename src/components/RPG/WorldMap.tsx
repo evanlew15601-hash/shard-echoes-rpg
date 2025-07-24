@@ -16,62 +16,114 @@ interface MapLocation {
   type: 'main' | 'side' | 'faction' | 'companion';
 }
 
+// Starter Region: Thornwall Valley - A remote frontier settlement
 const mapLocations: MapLocation[] = [
+  // === MAIN STORY PATH (Tutorial Progression) ===
   {
     id: 'prologue-awakening',
-    name: 'The Awakening',
-    description: 'Where your journey begins...',
-    position: { x: 20, y: 60 },
+    name: 'The Crash Site',
+    description: 'Where you awakened from the mysterious carriage wreck. Shattered wood and strange crystals litter the forest path.',
+    position: { x: 45, y: 75 }, // South entrance - where you came from
     unlocked: true,
     type: 'main'
   },
   {
     id: 'hollowroot-grove',
     name: 'Hollowroot Grove',
-    description: 'Ancient forest whispers with shard echoes',
-    position: { x: 35, y: 45 },
+    description: 'Ancient forest shrine with glowing crystal formations. Local hunters avoid this place after dark.',
+    position: { x: 30, y: 60 }, // Southwest of town, connected by forest trail
     unlocked: true,
     type: 'main'
   },
   {
     id: 'emberforge-ruins',
-    name: 'Emberforge Ruins',
-    description: 'Burned citadel of the old empire',
-    position: { x: 65, y: 30 },
+    name: 'Old Thornwall Keep',
+    description: 'Crumbling watchtower ruins from when this valley had strategic importance. Now home to bandits and worse.',
+    position: { x: 70, y: 40 }, // Northeast overlook, accessible via mountain trail
     unlocked: false,
     type: 'main'
   },
+
+  // === TOWN & SETTLEMENTS ===
   {
-    id: 'shardspire-citadel',
-    name: 'Shardspire Citadel',
-    description: 'The floating fortress of the Scaled Choir',
-    position: { x: 80, y: 20 },
-    unlocked: false,
-    type: 'faction'
+    id: 'thornwall-village',
+    name: 'Thornwall Village',
+    description: 'A modest frontier settlement. Trading post, inn, and blacksmith serve travelers heading to the capital.',
+    position: { x: 50, y: 50 }, // Central hub - everything connects here
+    unlocked: true,
+    type: 'main'
   },
   {
-    id: 'voidwalker-camp',
-    name: 'Voidwalker Encampment',
-    description: 'Hidden sanctuary beyond the Sundering',
-    position: { x: 15, y: 80 },
+    id: 'millers-farm',
+    name: "Miller's Homestead",
+    description: 'Small farming compound by the creek. The family has lived here for three generations.',
+    position: { x: 35, y: 40 }, // West of town, along the water
     unlocked: false,
-    type: 'faction'
+    type: 'side'
+  },
+
+  // === TRAINING & TUTORIAL AREAS ===
+  {
+    id: 'practice-grounds',
+    name: 'Village Training Grounds',
+    description: 'Where local militia practice and travelers hone their skills before venturing into dangerous territory.',
+    position: { x: 55, y: 45 }, // Just northeast of village
+    unlocked: false,
+    type: 'side'
   },
   {
-    id: 'ember-sanctum',
-    name: 'Ember Sanctum',
-    description: 'Sacred halls of the Emberguard',
-    position: { x: 70, y: 70 },
+    id: 'hermit-cave',
+    name: "Sage Aldric's Cave",
+    description: 'A wise hermit who teaches about shard magic and the old ways. His cave overlooks the entire valley.',
+    position: { x: 25, y: 25 }, // High northwest position - secluded
     unlocked: false,
-    type: 'faction'
+    type: 'side'
   },
+
+  // === COMPANION INTRODUCTIONS ===
   {
     id: 'companion-kael',
-    name: "Kael's Quest",
-    description: 'Secrets of the fallen knight',
-    position: { x: 50, y: 25 },
+    name: 'The Wounded Knight',
+    description: 'Kael recovers at the village inn, haunted by memories of his fallen order.',
+    position: { x: 48, y: 52 }, // Very close to village center
     unlocked: false,
     type: 'companion'
+  },
+  {
+    id: 'companion-lyra',
+    name: 'Forest Watcher',
+    description: 'Lyra tends to the sacred grove, protecting ancient secrets from those who would exploit them.',
+    position: { x: 28, y: 58 }, // Near the grove, but separate encounter
+    unlocked: false,
+    type: 'companion'
+  },
+
+  // === DANGER ZONES (Late Tutorial) ===
+  {
+    id: 'bandit-camp',
+    name: 'Thornbriar Bandits',
+    description: 'Outlaws who prey on merchant caravans. Their camp blocks the main road north.',
+    position: { x: 65, y: 25 }, // North mountain pass - blocking progress
+    unlocked: false,
+    type: 'side'
+  },
+  {
+    id: 'crystal-caverns',
+    name: 'Whispering Caverns',
+    description: 'Natural cave system where shards grow wild. Beautiful but dangerous for the untrained.',
+    position: { x: 40, y: 30 }, // Central-north, mountain access
+    unlocked: false,
+    type: 'faction'
+  },
+
+  // === FUTURE EXPANSION HINTS ===
+  {
+    id: 'north-gate',
+    name: 'Royal Road North',
+    description: 'The main highway leading to the capital. Currently blocked by increased bandit activity.',
+    position: { x: 50, y: 15 }, // Top center - clear "this leads to bigger world"
+    unlocked: false,
+    type: 'main'
   }
 ];
 
@@ -90,6 +142,7 @@ export function WorldMap() {
   const getLocationIcon = (type: MapLocation['type']) => {
     switch (type) {
       case 'main': return Star;
+      case 'side': return MapPin;
       case 'faction': return MapPin;
       case 'companion': return MapPin;
       default: return MapPin;
@@ -102,7 +155,8 @@ export function WorldMap() {
     
     switch (location.type) {
       case 'main': return 'text-primary';
-      case 'faction': return 'text-secondary';
+      case 'side': return 'text-secondary';
+      case 'faction': return 'text-tertiary';
       case 'companion': return 'text-accent';
       default: return 'text-foreground';
     }
@@ -123,9 +177,9 @@ export function WorldMap() {
           <Card className="bg-card/90 backdrop-blur-sm border-primary/20">
             <div className="p-4 flex items-center justify-between">
               <div>
-                <h1 className="text-2xl font-bold text-foreground">Embervale</h1>
+                <h1 className="text-2xl font-bold text-foreground">Thornwall Valley</h1>
                 <p className="text-sm text-muted-foreground">
-                  Choose your destination
+                  A remote frontier settlement at the edge of the known world
                 </p>
               </div>
               <Button variant="outline" size="icon" onClick={closeMap}>
@@ -220,15 +274,19 @@ export function WorldMap() {
             <div className="space-y-1 text-xs">
               <div className="flex items-center gap-2">
                 <Star className="w-3 h-3 text-primary" />
-                <span className="text-muted-foreground">Main Quest</span>
+                <span className="text-muted-foreground">Main Story</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-3 h-3 text-secondary" />
-                <span className="text-muted-foreground">Faction Quest</span>
+                <span className="text-muted-foreground">Side Quest</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="w-3 h-3 text-tertiary" />
+                <span className="text-muted-foreground">Special Location</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-3 h-3 text-accent" />
-                <span className="text-muted-foreground">Companion Quest</span>
+                <span className="text-muted-foreground">Companion</span>
               </div>
               <div className="flex items-center gap-2">
                 <Lock className="w-3 h-3 text-muted-foreground" />
