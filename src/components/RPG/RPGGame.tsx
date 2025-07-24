@@ -5,7 +5,7 @@ import { CharacterCreation } from './CharacterCreation';
 import { GameUI } from './GameUI';
 import { WorldMap } from './WorldMap';
 import { PrologueAwakening } from './scenes/PrologueAwakening';
-import { HollowrootGrove } from './scenes/HollowrootGrove';
+import { TheWoundroot } from './scenes/TheWoundroot';
 import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 
 function GameRenderer() {
@@ -16,8 +16,8 @@ function GameRenderer() {
     switch (state.currentScene) {
       case 'prologue-awakening':
         return <PrologueAwakening />;
-      case 'hollowroot-grove':
-        return <HollowrootGrove />;
+      case 'the-woundroot':
+        return <TheWoundroot />;
       case 'emberforge-ruins':
         return <EmberforgeRuins />;
       default:
@@ -32,41 +32,51 @@ function GameRenderer() {
     }
   };
 
-  // Main game flow
+  // Main game flow - ensure clean separation between phases
   switch (state.gamePhase) {
     case 'menu':
-      return <MainMenu />;
+      return (
+        <div className="fixed inset-0 z-50 bg-background">
+          <MainMenu />
+        </div>
+      );
     
     case 'character-creation':
-      return <CharacterCreation />;
+      return (
+        <div className="fixed inset-0 z-50 bg-background">
+          <CharacterCreation />
+        </div>
+      );
     
     case 'worldmap':
       return (
-        <>
+        <div className="fixed inset-0 z-40 bg-background">
           <GameUI />
           <WorldMap />
-        </>
+        </div>
       );
     
     case 'gameplay':
       return (
-        <>
+        <div className="fixed inset-0 z-40 bg-background">
           <GameUI />
           {renderScene()}
-        </>
+        </div>
       );
     
     default:
-      return <MainMenu />;
+      return (
+        <div className="fixed inset-0 z-50 bg-background">
+          <MainMenu />
+        </div>
+      );
   }
 }
 
 export function RPGGame() {
   return (
     <GameProvider>
-      <div className="min-h-screen bg-background text-foreground font-pixel">
-        <GameRenderer />
-      </div>
+      <GameRenderer />
     </GameProvider>
   );
 }

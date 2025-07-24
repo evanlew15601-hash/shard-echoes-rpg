@@ -28,9 +28,9 @@ const mapLocations: MapLocation[] = [
     type: 'main'
   },
   {
-    id: 'hollowroot-grove',
-    name: 'Hollowroot Grove',
-    description: 'Ancient forest shrine with glowing crystal formations. Local hunters avoid this place after dark.',
+    id: 'the-woundroot',
+    name: 'The Woundroot',
+    description: 'A forbidden grove where reality bleeds. Ancient trees twist around crystalline wounds in the earth. Villagers speak of it only in whispers.',
     position: { x: 30, y: 60 }, // Southwest of town, connected by forest trail
     unlocked: true,
     type: 'main'
@@ -227,11 +227,12 @@ export function WorldMap() {
                     )}
                   </div>
                   
-                  {/* Special Grove Visual Effects */}
-                  {location.id === 'hollowroot-grove' && isUnlocked && (
+                  {/* Special Woundroot Visual Effects */}
+                  {location.id === 'the-woundroot' && isUnlocked && (
                     <>
-                      <div className="absolute -inset-2 rounded-full bg-accent/20 animate-pulse opacity-60" />
-                      <div className="absolute -inset-4 rounded-full border border-accent/30 animate-ping opacity-40" />
+                      <div className="absolute -inset-3 rounded-full bg-destructive/15 animate-pulse opacity-70" />
+                      <div className="absolute -inset-5 rounded-full border border-destructive/20 animate-ping opacity-30" />
+                      <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-destructive/10 to-primary/10 animate-pulse" style={{ animationDelay: '1s' }} />
                     </>
                   )}
                   
