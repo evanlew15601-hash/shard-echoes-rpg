@@ -209,7 +209,7 @@ export function WorldMap() {
                 onClick={() => isUnlocked && travelToLocation(location.id)}
                 disabled={!isUnlocked}
               >
-                {/* Location Pin */}
+                {/* Location Pin with Special Grove Effects */}
                 <div className={`relative ${isUnlocked ? 'animate-float' : ''}`}>
                   <div className={`
                     w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300
@@ -226,6 +226,14 @@ export function WorldMap() {
                       <Lock className="w-3 h-3 text-muted-foreground" />
                     )}
                   </div>
+                  
+                  {/* Special Grove Visual Effects */}
+                  {location.id === 'hollowroot-grove' && isUnlocked && (
+                    <>
+                      <div className="absolute -inset-2 rounded-full bg-accent/20 animate-pulse opacity-60" />
+                      <div className="absolute -inset-4 rounded-full border border-accent/30 animate-ping opacity-40" />
+                    </>
+                  )}
                   
                   {/* Pulse Effect for Current Location */}
                   {isCurrentLocation && (

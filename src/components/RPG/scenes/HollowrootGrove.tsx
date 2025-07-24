@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
+import { CombatSystem } from '../CombatSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
 import sceneHollowroot from '@/assets/scene-hollowroot.jpg';
 
 export function HollowrootGrove() {
   const { state, dispatch } = useGame();
-  const [scenePhase, setScenePhase] = useState<'arrival' | 'grove-keeper' | 'shard-discovery' | 'corruption'>('arrival');
+  const [scenePhase, setScenePhase] = useState<'arrival' | 'grove-keeper' | 'shard-discovery' | 'corruption' | 'combat'>('arrival');
 
   const handleChoice = (choiceId: string) => {
     switch (scenePhase) {
@@ -58,16 +59,27 @@ export function HollowrootGrove() {
 
       case 'corruption':
         if (choiceId === 'fight-corruption') {
-          dispatch({ type: 'ADJUST_HP', value: -20 });
-          dispatch({ type: 'ADJUST_MORALITY', value: 10 });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'foughtCorruption', value: true });
+          setScenePhase('combat');
         } else if (choiceId === 'flee-grove') {
           dispatch({ type: 'ADJUST_MORALITY', value: -10 });
           dispatch({ type: 'SET_SCENE', scene: 'emberforge-ruins' });
           return;
         }
-        setScenePhase('shard-discovery');
         break;
+    }
+  };
+
+  const handleCombatEnd = (result: 'victory' | 'defeat' | 'escape') => {
+    if (result === 'victory') {
+      dispatch({ type: 'ADJUST_MORALITY', value: 10 });
+      dispatch({ type: 'SET_STORY_FLAG', flag: 'foughtCorruption', value: true });
+      setScenePhase('shard-discovery');
+    } else if (result === 'defeat') {
+      dispatch({ type: 'ADJUST_HP', value: -30 });
+      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+    } else {
+      dispatch({ type: 'ADJUST_MORALITY', value: -5 });
+      setScenePhase('arrival');
     }
   };
 
@@ -177,6 +189,41 @@ export function HollowrootGrove() {
   };
 
   const sceneContent = getSceneContent();
+
+  // Show combat system if in combat phase
+  if (scenePhase === 'combat') {
+    const corruptedSpirits = [
+      {
+        id: 'corrupted-spirit-1',
+        name: 'Corrupted Grove Spirit',
+        maxHp: 60,
+        currentHp: 60,
+        attack: 12,
+        defense: 8,
+        speed: 15,
+        actions: [
+          {
+            id: 'shadow-strike',
+            name: 'Shadow Strike',
+            type: 'attack' as const,
+            damage: 15,
+            accuracy: 80,
+            description: 'A corrupted energy attack.'
+          }
+        ],
+        weaknesses: ['shard'],
+        resistances: ['physical']
+      }
+    ];
+
+    return (
+      <CombatSystem
+        enemies={corruptedSpirits}
+        onCombatEnd={handleCombatEnd}
+        environment="forest"
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen atmospheric-background floating-particles mystical-orbs relative overflow-hidden">

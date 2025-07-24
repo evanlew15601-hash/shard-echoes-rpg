@@ -1,0 +1,397 @@
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { useGame } from './GameProvider';
+import { Sword, Shield, Zap, Heart, Eye, Skull } from 'lucide-react';
+
+interface CombatAction {
+  id: string;
+  name: string;
+  type: 'attack' | 'defend' | 'shard' | 'special';
+  damage?: number;
+  accuracy: number;
+  cost?: number; // Stamina/Mana cost
+  cooldown?: number;
+  description: string;
+  requirements?: {
+    type: 'background' | 'equipment' | 'shard';
+    value: string;
+  };
+}
+
+interface Enemy {
+  id: string;
+  name: string;
+  maxHp: number;
+  currentHp: number;
+  attack: number;
+  defense: number;
+  speed: number;
+  actions: CombatAction[];
+  weaknesses?: string[];
+  resistances?: string[];
+  portrait?: string;
+}
+
+interface CombatSystemProps {
+  enemies: Enemy[];
+  onCombatEnd: (result: 'victory' | 'defeat' | 'escape') => void;
+  environment?: 'forest' | 'ruins' | 'cave' | 'citadel';
+}
+
+const playerActions: CombatAction[] = [
+  {
+    id: 'basic-attack',
+    name: 'Strike',
+    type: 'attack',
+    damage: 15,
+    accuracy: 85,
+    description: 'A basic weapon attack.'
+  },
+  {
+    id: 'defend',
+    name: 'Guard',
+    type: 'defend',
+    accuracy: 100,
+    description: 'Reduce incoming damage and gain stamina.'
+  },
+  {
+    id: 'shard-blast',
+    name: 'Shard Blast',
+    type: 'shard',
+    damage: 25,
+    accuracy: 70,
+    cost: 20,
+    cooldown: 2,
+    description: 'Channel shard energy into a devastating attack.',
+    requirements: {
+      type: 'shard',
+      value: 'hasShardFragment'
+    }
+  },
+  {
+    id: 'precise-strike',
+    name: 'Precise Strike',
+    type: 'attack',
+    damage: 20,
+    accuracy: 95,
+    description: 'A careful, aimed attack with high accuracy.',
+    requirements: {
+      type: 'background',
+      value: 'Ranger'
+    }
+  }
+];
+
+export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: CombatSystemProps) {
+  const { state, dispatch } = useGame();
+  const [combatEnemies, setCombatEnemies] = useState<Enemy[]>(enemies);
+  const [currentTurn, setCurrentTurn] = useState<'player' | 'enemy'>('player');
+  const [playerStamina, setPlayerStamina] = useState(100);
+  const [turnQueue, setTurnQueue] = useState<string[]>([]);
+  const [selectedAction, setSelectedAction] = useState<CombatAction | null>(null);
+  const [combatLog, setCombatLog] = useState<string[]>(['Combat begins!']);
+  const [actionCooldowns, setActionCooldowns] = useState<Record<string, number>>({});
+
+  // Initialize turn order based on speed
+  useEffect(() => {
+    const turnOrder = ['player', ...combatEnemies.map(e => e.id)];
+    setTurnQueue(turnOrder);
+  }, [combatEnemies]);
+
+  // Check if combat is over
+  useEffect(() => {
+    const aliveEnemies = combatEnemies.filter(e => e.currentHp > 0);
+    if (aliveEnemies.length === 0) {
+      addToCombatLog('Victory! All enemies defeated.');
+      setTimeout(() => onCombatEnd('victory'), 2000);
+    } else if (state.hp <= 0) {
+      addToCombatLog('Defeat! You have fallen in battle.');
+      setTimeout(() => onCombatEnd('defeat'), 2000);
+    }
+  }, [combatEnemies, state.hp, onCombatEnd]);
+
+  const addToCombatLog = (message: string) => {
+    setCombatLog(prev => [...prev.slice(-4), message]);
+  };
+
+  const getAvailableActions = () => {
+    return playerActions.filter(action => {
+      // Check requirements
+      if (action.requirements) {
+        const { type, value } = action.requirements;
+        if (type === 'background' && state.background !== value) return false;
+        if (type === 'shard' && !state.storyFlags[value]) return false;
+      }
+      
+      // Check cooldowns
+      if (actionCooldowns[action.id] > 0) return false;
+      
+      // Check stamina/mana cost
+      if (action.cost && playerStamina < action.cost) return false;
+      
+      return true;
+    });
+  };
+
+  const executePlayerAction = (action: CombatAction) => {
+    if (currentTurn !== 'player') return;
+    
+    const target = combatEnemies.find(e => e.currentHp > 0);
+    if (!target && action.type === 'attack') return;
+
+    let damage = 0;
+    let message = '';
+
+    switch (action.type) {
+      case 'attack':
+        if (Math.random() * 100 <= action.accuracy) {
+          damage = (action.damage || 0) + Math.floor(Math.random() * 5);
+          setCombatEnemies(prev => prev.map(enemy => 
+            enemy.id === target!.id 
+              ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
+              : enemy
+          ));
+          message = `You hit ${target!.name} for ${damage} damage!`;
+        } else {
+          message = `Your attack on ${target!.name} missed!`;
+        }
+        break;
+        
+      case 'defend':
+        setPlayerStamina(prev => Math.min(100, prev + 20));
+        message = 'You raise your guard and recover stamina.';
+        break;
+        
+      case 'shard':
+        if (Math.random() * 100 <= action.accuracy) {
+          damage = (action.damage || 0) + Math.floor(Math.random() * 10);
+          setCombatEnemies(prev => prev.map(enemy => 
+            enemy.id === target!.id 
+              ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
+              : enemy
+          ));
+          message = `Shard energy erupts! ${target!.name} takes ${damage} damage!`;
+        } else {
+          message = 'The shard energy fizzles out harmlessly.';
+        }
+        if (action.cost) setPlayerStamina(prev => prev - action.cost);
+        break;
+    }
+
+    addToCombatLog(message);
+    
+    // Apply cooldown
+    if (action.cooldown) {
+      setActionCooldowns(prev => ({ ...prev, [action.id]: action.cooldown! }));
+    }
+
+    // Switch to enemy turn
+    setCurrentTurn('enemy');
+    setSelectedAction(null);
+    
+    // Process enemy turn after delay
+    setTimeout(processEnemyTurn, 1500);
+  };
+
+  const processEnemyTurn = () => {
+    const aliveEnemies = combatEnemies.filter(e => e.currentHp > 0);
+    if (aliveEnemies.length === 0) return;
+
+    aliveEnemies.forEach((enemy, index) => {
+      setTimeout(() => {
+        const enemyAction = enemy.actions[Math.floor(Math.random() * enemy.actions.length)];
+        let damage = 0;
+        let message = '';
+
+        if (enemyAction.type === 'attack') {
+          if (Math.random() * 100 <= enemyAction.accuracy) {
+            damage = (enemyAction.damage || enemy.attack) + Math.floor(Math.random() * 5);
+            dispatch({ type: 'ADJUST_HP', value: -damage });
+            message = `${enemy.name} attacks you for ${damage} damage!`;
+          } else {
+            message = `${enemy.name}'s attack misses!`;
+          }
+        }
+
+        addToCombatLog(message);
+        
+        // Return to player turn after last enemy
+        if (index === aliveEnemies.length - 1) {
+          setTimeout(() => {
+            setCurrentTurn('player');
+            // Reduce cooldowns
+            setActionCooldowns(prev => {
+              const updated = { ...prev };
+              Object.keys(updated).forEach(key => {
+                updated[key] = Math.max(0, updated[key] - 1);
+              });
+              return updated;
+            });
+          }, 1000);
+        }
+      }, index * 800);
+    });
+  };
+
+  const attemptEscape = () => {
+    if (Math.random() < 0.7) {
+      addToCombatLog('You successfully escape from combat!');
+      setTimeout(() => onCombatEnd('escape'), 1500);
+    } else {
+      addToCombatLog('Escape failed! The enemies block your path.');
+      setCurrentTurn('enemy');
+      setTimeout(processEnemyTurn, 1000);
+    }
+  };
+
+  const getEnvironmentClass = () => {
+    switch (environment) {
+      case 'forest': return 'bg-gradient-to-b from-green-900/30 to-green-950/50';
+      case 'ruins': return 'bg-gradient-to-b from-stone-800/30 to-stone-900/50';
+      case 'cave': return 'bg-gradient-to-b from-slate-800/30 to-slate-900/50';
+      case 'citadel': return 'bg-gradient-to-b from-blue-900/30 to-blue-950/50';
+      default: return 'bg-gradient-to-b from-background/30 to-background/50';
+    }
+  };
+
+  return (
+    <div className={`min-h-screen ${getEnvironmentClass()} relative overflow-hidden`}>
+      
+      {/* Combat Background Effects */}
+      <div className="absolute inset-0 atmospheric-background" />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/10 to-background/80" />
+      
+      {/* Combat Header */}
+      <div className="relative z-10 p-4">
+        <Card className="bg-card/95 backdrop-blur-sm border-destructive/30 shadow-deep">
+          <div className="p-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold text-destructive">Combat</h2>
+              <Badge variant="destructive">Turn: {currentTurn === 'player' ? 'Your Turn' : 'Enemy Turn'}</Badge>
+            </div>
+            
+            {/* Player Status */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Heart className="w-4 h-4 text-destructive" />
+                  <span className="text-sm font-medium">Health: {state.hp}/100</span>
+                </div>
+                <Progress value={state.hp} className="h-2" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Zap className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-medium">Stamina: {playerStamina}/100</span>
+                </div>
+                <Progress value={playerStamina} className="h-2" />
+              </div>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Enemies Display */}
+      <div className="relative z-10 p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
+          {combatEnemies.map(enemy => (
+            <Card key={enemy.id} className={`bg-card/90 backdrop-blur-sm border-2 ${
+              enemy.currentHp > 0 ? 'border-destructive/40' : 'border-muted/40 opacity-50'
+            }`}>
+              <div className="p-4 space-y-3">
+                <div className="text-center">
+                  <h3 className="font-bold text-lg">{enemy.name}</h3>
+                  {enemy.currentHp <= 0 && (
+                    <Badge variant="outline" className="mt-1">
+                      <Skull className="w-3 h-3 mr-1" />
+                      Defeated
+                    </Badge>
+                  )}
+                </div>
+                
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Heart className="w-4 h-4 text-destructive" />
+                    <span className="text-sm">HP: {enemy.currentHp}/{enemy.maxHp}</span>
+                  </div>
+                  <Progress value={(enemy.currentHp / enemy.maxHp) * 100} className="h-2" />
+                </div>
+                
+                <div className="text-xs text-muted-foreground space-y-1">
+                  <div className="flex justify-between">
+                    <span>Attack: {enemy.attack}</span>
+                    <span>Defense: {enemy.defense}</span>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Combat Actions */}
+      {currentTurn === 'player' && (
+        <div className="fixed bottom-4 left-4 right-4 z-40">
+          <Card className="bg-card/95 backdrop-blur-sm border-primary/30 shadow-deep max-w-4xl mx-auto">
+            <div className="p-6 space-y-4">
+              <h3 className="font-bold text-lg text-center">Choose Your Action</h3>
+              
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {getAvailableActions().map(action => {
+                  const Icon = action.type === 'attack' ? Sword : 
+                             action.type === 'defend' ? Shield :
+                             action.type === 'shard' ? Zap : Eye;
+                  
+                  return (
+                    <Button
+                      key={action.id}
+                      variant="outline"
+                      className="h-auto p-4 flex flex-col items-center gap-2 text-center"
+                      onClick={() => executePlayerAction(action)}
+                      disabled={currentTurn !== 'player'}
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span className="font-medium">{action.name}</span>
+                      {action.cost && (
+                        <Badge variant="secondary" className="text-xs">
+                          Cost: {action.cost}
+                        </Badge>
+                      )}
+                    </Button>
+                  );
+                })}
+                
+                <Button
+                  variant="outline"
+                  className="h-auto p-4 flex flex-col items-center gap-2 border-muted-foreground/30"
+                  onClick={attemptEscape}
+                >
+                  <Eye className="w-5 h-5" />
+                  <span className="font-medium">Escape</span>
+                  <span className="text-xs text-muted-foreground">70% chance</span>
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Combat Log */}
+      <div className="fixed top-4 right-4 w-80 z-30">
+        <Card className="bg-card/90 backdrop-blur-sm border-border/30">
+          <div className="p-4">
+            <h4 className="font-semibold mb-2 text-sm">Combat Log</h4>
+            <div className="space-y-1 text-xs max-h-32 overflow-y-auto">
+              {combatLog.map((log, index) => (
+                <p key={index} className="text-muted-foreground">{log}</p>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}

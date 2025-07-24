@@ -102,7 +102,7 @@ export function DialogueSystem({
   const characterPortrait = getCharacterPortrait(speaker);
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-40 space-y-4">
+    <div className="fixed bottom-4 left-4 right-4 z-40 space-y-4 max-w-6xl mx-auto">
       
       {/* Enhanced Speaker & Dialogue */}
       <div className="fantasy-border hover-mystical">
@@ -166,7 +166,7 @@ export function DialogueSystem({
       </div>
 
       {/* Enhanced Choices */}
-      <div className="space-y-3 max-h-72 overflow-y-auto">
+      <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
         {choices.map((choice, index) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
