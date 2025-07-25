@@ -91,14 +91,15 @@ export function CharacterCreation() {
             {/* Character Portrait Display */}
             <div className="lg:col-span-1">
               <Card className="bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden sticky top-6">
-                <div className="aspect-[4/5] relative">
+                  <div className="aspect-[4/5] relative">
                   {selectedBg ? (
                     <div 
-                      className="w-full h-full bg-cover bg-center pixel-perfect"
+                      className="w-full h-full bg-cover bg-center"
                       style={{ 
                         backgroundImage: `url(${portraitOptions})`,
-                        backgroundPosition: `${selectedBg.portraitIndex * -25}% 0`,
-                        backgroundSize: '400% 100%'
+                        backgroundPosition: `${selectedBg.portraitIndex * -25}% center`,
+                        backgroundSize: '400% auto',
+                        imageRendering: 'crisp-edges'
                       }}
                     />
                   ) : (
@@ -162,11 +163,12 @@ export function CharacterCreation() {
                         {/* Mini Portrait Preview */}
                         <div className="flex-shrink-0">
                           <div 
-                            className="w-16 h-16 rounded-lg border-2 border-primary/30 bg-cover bg-center pixel-perfect"
+                            className="w-16 h-16 rounded-lg border-2 border-primary/30 bg-cover bg-center"
                             style={{ 
                               backgroundImage: `url(${portraitOptions})`,
-                              backgroundPosition: `${bg.portraitIndex * -25}% 0`,
-                              backgroundSize: '400% 100%'
+                              backgroundPosition: `${bg.portraitIndex * -25}% center`,
+                              backgroundSize: '400% auto',
+                              imageRendering: 'crisp-edges'
                             }}
                           />
                         </div>

@@ -29,9 +29,9 @@ const mapLocations: MapLocation[] = [
   },
   {
     id: 'the-woundroot',
-    name: 'The Woundroot',
-    description: 'A forbidden grove where reality bleeds. Ancient trees twist around crystalline wounds in the earth. Villagers speak of it only in whispers.',
-    position: { x: 30, y: 60 }, // Southwest of town, connected by forest trail
+    name: 'The Woundroot Fortress',
+    description: 'A fortified containment built around the wound where reality bleeds. Ancient walls and magical wards protect—or imprison—something within.',
+    position: { x: 20, y: 40 }, // Northwest fortress position
     unlocked: true,
     type: 'main'
   },

@@ -10,7 +10,10 @@ export function TheWoundroot() {
   const [scenePhase, setScenePhase] = useState<'approach' | 'barrier-discovery' | 'kael-encounter' | 'wound-investigation' | 'corruption' | 'combat' | 'resolution'>('approach');
 
   const handleChoice = (choiceId: string) => {
-    switch (scenePhase) {
+    // Prevent choice repetition by updating scene phase immediately
+    const currentPhase = scenePhase;
+    
+    switch (currentPhase) {
       case 'approach':
         if (choiceId === 'examine-barrier') {
           setScenePhase('barrier-discovery');
@@ -105,6 +108,9 @@ export function TheWoundroot() {
         if (state.factionScaledChoir > 20) {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'hermit-cave' });
         }
+        
+        // Return to world map after resolution
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         break;
     }
   };

@@ -107,47 +107,48 @@ export function DialogueSystem({
       {/* Enhanced Speaker & Dialogue */}
       <div className="fantasy-border">
         <Card className="bg-card/98 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
-          <div className="p-8">
+          <div className="p-4 sm:p-6 lg:p-8">
             
             {/* Speaker Section with Portrait */}
-            <div className="flex items-start gap-6 mb-6">
+            <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
               {/* Character Portrait */}
-              <div className="flex-shrink-0">
+              <div className="flex-shrink-0 relative">
                 {characterPortrait ? (
-                  <div className="relative w-20 h-20 rounded-full overflow-hidden border-3 border-primary/40 fantasy-border">
+                  <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border-2 sm:border-3 border-primary/40 fantasy-border">
                     <img 
                       src={characterPortrait}
                       alt={speaker}
-                      className="w-full h-full object-cover pixel-perfect"
+                      className="w-full h-full object-cover object-center"
+                      style={{ imageRendering: 'pixelated' }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/20" />
                   </div>
                 ) : (
-                  <div className="w-20 h-20 rounded-full bg-gradient-mystical flex items-center justify-center border-3 border-primary/40 fantasy-border mystical-glow">
-                    <span className="text-primary-foreground font-decorative font-bold text-2xl">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-mystical flex items-center justify-center border-2 sm:border-3 border-primary/40 fantasy-border mystical-glow">
+                    <span className="text-primary-foreground font-decorative font-bold text-lg sm:text-xl lg:text-2xl">
                       {speaker.charAt(0).toUpperCase()}
                     </span>
                   </div>
                 )}
                 {/* Character Aura Effect */}
-                <div className="absolute -inset-2 bg-primary/20 rounded-full blur-md -z-10 animate-pulse" />
+                <div className="absolute -inset-1 sm:-inset-2 bg-primary/20 rounded-full blur-sm sm:blur-md -z-10 animate-pulse" />
               </div>
               
               {/* Speaker Info */}
               <div className="flex-1 min-w-0">
-                <h3 className="font-decorative font-bold text-xl text-foreground glow-text">
+                <h3 className="font-decorative font-bold text-lg sm:text-xl text-foreground glow-text">
                   {speaker}
                 </h3>
                 {background && (
-                  <p className="text-sm font-prose text-accent/80 italic mt-1">
+                  <p className="text-xs sm:text-sm font-prose text-accent/80 italic mt-1">
                     {background}
                   </p>
                 )}
                 {/* Speaking Indicator */}
-                <div className="flex items-center gap-2 mt-2">
-                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                  <div className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
-                  <div className="w-1 h-1 bg-primary/40 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+                <div className="flex items-center gap-1 sm:gap-2 mt-1 sm:mt-2">
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-primary rounded-full animate-pulse" />
+                  <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-primary/60 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                  <div className="w-0.5 h-0.5 sm:w-1 sm:h-1 bg-primary/40 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
                 </div>
               </div>
             </div>
@@ -155,18 +156,18 @@ export function DialogueSystem({
             {/* Enhanced Dialogue Text */}
             <div className="relative">
               <div className="prose prose-invert max-w-none">
-                <p className="text-foreground leading-relaxed text-lg font-prose">
+                <p className="text-foreground leading-relaxed text-sm sm:text-base lg:text-lg font-prose">
                   {text}
                 </p>
               </div>
-              <div className="absolute -inset-4 bg-gradient-to-r from-primary/5 via-transparent to-accent/5 rounded-lg -z-10" />
+              <div className="absolute -inset-2 sm:-inset-4 bg-gradient-to-r from-primary/5 via-transparent to-accent/5 rounded-lg -z-10" />
             </div>
           </div>
         </Card>
       </div>
 
       {/* Enhanced Choices */}
-      <div className="space-y-3 max-h-96 overflow-y-auto pr-2 scrollbar-thin scrollbar-track-card scrollbar-thumb-primary/30">
+      <div className="space-y-2 sm:space-y-3 max-h-80 sm:max-h-96 overflow-y-auto pr-1 sm:pr-2 scrollbar-thin scrollbar-track-card scrollbar-thumb-primary/30">
         {choices.map((choice, index) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
@@ -176,7 +177,7 @@ export function DialogueSystem({
             <div key={choice.id} className="fantasy-border hover-mystical">
               <Button
                 variant={isLocked ? "outline" : "choice"}
-                className={`w-full justify-start text-left h-auto p-6 relative ${
+                className={`w-full justify-start text-left h-auto p-3 sm:p-4 lg:p-6 relative ${
                   choice.type ? choiceStyles[choice.type] : choiceStyles.default
                 } ${isLocked ? 'opacity-60 cursor-not-allowed' : ''} 
                 border-2 backdrop-blur-sm transition-all duration-300`}
@@ -184,29 +185,29 @@ export function DialogueSystem({
                 disabled={isLocked}
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
-                <div className="flex items-start gap-4 w-full">
+                <div className="flex items-start gap-2 sm:gap-3 lg:gap-4 w-full">
                   
                   {/* Enhanced Choice Icon */}
-                  <div className="flex-shrink-0 mt-1">
+                  <div className="flex-shrink-0 mt-0.5 sm:mt-1">
                     {Icon ? (
-                      <div className={`w-6 h-6 flex items-center justify-center rounded-full 
+                      <div className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 flex items-center justify-center rounded-full 
                         ${choice.type === 'shard' ? 'bg-primary/20 text-primary-glow animate-pulse' : 
                           choice.type === 'combat' ? 'bg-destructive/20 text-destructive' :
                           choice.type === 'insight' ? 'bg-primary/20 text-primary' :
                           choice.type === 'charm' ? 'bg-accent/20 text-accent' :
                           'bg-muted/20 text-muted-foreground'}`}>
-                        <Icon className="w-4 h-4" />
+                        <Icon className="w-2.5 h-2.5 sm:w-3 sm:h-3 lg:w-4 lg:h-4" />
                       </div>
                     ) : (
-                      <div className="w-6 h-6 rounded-full border-2 border-current opacity-60 flex items-center justify-center">
-                        <div className="w-2 h-2 rounded-full bg-current opacity-60" />
+                      <div className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 rounded-full border-2 border-current opacity-60 flex items-center justify-center">
+                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-current opacity-60" />
                       </div>
                     )}
                   </div>
 
                   {/* Enhanced Choice Content */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-base leading-relaxed font-prose">
+                    <p className="text-sm sm:text-base leading-relaxed font-prose">
                       {choice.text}
                     </p>
                     
