@@ -105,8 +105,8 @@ export function DialogueSystem({
     <div className="fixed bottom-4 left-4 right-4 z-40 space-y-4 max-w-6xl mx-auto">
       
       {/* Enhanced Speaker & Dialogue */}
-      <div className="fantasy-border hover-mystical">
-        <Card className="bg-card/98 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
+      <div className="fantasy-border">
+        <Card className="bg-card/98 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
           <div className="p-8">
             
             {/* Speaker Section with Portrait */}
@@ -130,7 +130,7 @@ export function DialogueSystem({
                   </div>
                 )}
                 {/* Character Aura Effect */}
-                <div className="absolute -inset-2 bg-primary/20 rounded-full blur-md -z-10 animate-glow-pulse" />
+                <div className="absolute -inset-2 bg-primary/20 rounded-full blur-md -z-10 animate-pulse" />
               </div>
               
               {/* Speaker Info */}
@@ -145,9 +145,9 @@ export function DialogueSystem({
                 )}
                 {/* Speaking Indicator */}
                 <div className="flex items-center gap-2 mt-2">
-                  <div className="w-2 h-2 bg-primary rounded-full animate-glow-pulse" />
-                  <div className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-glow-pulse" style={{ animationDelay: '0.2s' }} />
-                  <div className="w-1 h-1 bg-primary/40 rounded-full animate-glow-pulse" style={{ animationDelay: '0.4s' }} />
+                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                  <div className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                  <div className="w-1 h-1 bg-primary/40 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
                 </div>
               </div>
             </div>
@@ -166,7 +166,7 @@ export function DialogueSystem({
       </div>
 
       {/* Enhanced Choices */}
-      <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
+      <div className="space-y-3 max-h-96 overflow-y-auto pr-2 scrollbar-thin scrollbar-track-card scrollbar-thumb-primary/30">
         {choices.map((choice, index) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
@@ -178,8 +178,8 @@ export function DialogueSystem({
                 variant={isLocked ? "outline" : "choice"}
                 className={`w-full justify-start text-left h-auto p-6 relative ${
                   choice.type ? choiceStyles[choice.type] : choiceStyles.default
-                } ${isLocked ? 'opacity-60 cursor-not-allowed' : 'hover-mystical'} 
-                border-2 backdrop-blur-sm transition-all duration-500`}
+                } ${isLocked ? 'opacity-60 cursor-not-allowed' : ''} 
+                border-2 backdrop-blur-sm transition-all duration-300`}
                 onClick={() => !isLocked && onChoice(choice.id)}
                 disabled={isLocked}
                 style={{ animationDelay: `${index * 0.1}s` }}
@@ -190,7 +190,7 @@ export function DialogueSystem({
                   <div className="flex-shrink-0 mt-1">
                     {Icon ? (
                       <div className={`w-6 h-6 flex items-center justify-center rounded-full 
-                        ${choice.type === 'shard' ? 'bg-primary/20 text-primary-glow animate-glow-pulse' : 
+                        ${choice.type === 'shard' ? 'bg-primary/20 text-primary-glow animate-pulse' : 
                           choice.type === 'combat' ? 'bg-destructive/20 text-destructive' :
                           choice.type === 'insight' ? 'bg-primary/20 text-primary' :
                           choice.type === 'charm' ? 'bg-accent/20 text-accent' :

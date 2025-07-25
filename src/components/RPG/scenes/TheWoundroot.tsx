@@ -132,22 +132,22 @@ export function TheWoundroot() {
       case 'approach':
         return {
           speaker: 'Narrator',
-          text: 'Before you lies The Woundroot—a grove encircled by crude wooden barriers and warning totems. Beyond the makeshift fence, twisted trees writhe around crystalline formations that pulse with an unsettling crimson light. The very air seems to bleed here, reality bending around wounds carved into the earth itself.',
+          text: 'Before you rises the Woundroot Fortress—a massive stone barricade built around something the villagers refuse to name. Ancient walls topped with iron spikes surround a grove of twisted trees, while crystalline formations pulse with crimson light beyond the barrier. Runes carved deep into the stone shimmer with protective magic, yet something about this place calls to you... and the magical ward seems to part at your approach.',
           choices: [
             {
               id: 'examine-barrier',
-              text: 'Examine the barrier and warning symbols closely.',
+              text: 'Study the fortress walls and magical runes protecting this place.',
               type: 'insight' as const
             },
             {
               id: 'call-out',
-              text: 'Call out to see if anyone is guarding this place.',
+              text: 'Call out to any guards who might be watching.',
               type: 'charm' as const
             },
             {
               id: 'force-entry',
-              text: 'Force your way past the barriers.',
-              type: 'combat' as const
+              text: 'Test the magical barrier with your bare hands.',
+              type: 'shard' as const
             }
           ]
         };
@@ -156,22 +156,22 @@ export function TheWoundroot() {
         return {
           speaker: 'Narrator',
           text: understoodRunes 
-            ? 'The runes speak of binding and protection—this barrier was not built to keep people out, but to keep something in. Ancient shard-script warns of "the wound that speaks" and "echoes that devour." Your understanding fills you with both knowledge and dread.'
-            : 'The barriers are carved with strange runes that seem to shift when you\'re not looking directly at them. Some appear freshly carved, others ancient beyond measure. The wood itself feels wrong—too warm, as if alive.',
+            ? 'The fortress runes speak of ancient containment—this was built not to keep people out, but to keep something terrible within. The shard-script warns of "the wound that bleeds reality" and "echoes that devour hope." Yet the barrier recognizes something in you, allowing passage where others would be turned away.'
+            : 'The fortress walls tower above you, covered in protective runes that pulse with subtle magic. Some inscriptions appear freshly carved by master runecrafters, others seem older than the valley itself. The magical barrier shimmers like heat waves, yet somehow you sense it will allow you passage.',
           choices: [
             {
               id: 'touch-barrier',
-              text: 'Touch the barrier to sense its true nature.',
+              text: 'Place your hand on the magical ward and let it test you.',
               type: 'shard' as const
             },
             {
               id: 'study-runes',
-              text: 'Study the runic script more carefully.',
+              text: 'Study the protective runes covering the fortress walls.',
               type: 'insight' as const
             },
             {
               id: 'find-way-around',
-              text: 'Look for a way to bypass the barrier.',
+              text: 'Search for a hidden entrance around the fortress.',
               type: 'stealth' as const
             }
           ]
@@ -182,8 +182,8 @@ export function TheWoundroot() {
           speaker: 'Kael',
           background: 'Wounded Knight of the Fallen Order',
           text: hasKael 
-            ? '"You return to this cursed place, friend. I fear what drew us both here runs deeper than chance. The Woundroot calls to those marked by shard-touched fate. Are you prepared for what lies within?"'
-            : '"Hold! This place... it\'s not safe for the unprepared." A bloodied knight emerges from behind the barrier, his armor bearing the sigil of a fallen order. "I\'ve been studying this wound for days. The corruption grows stronger. Are you here to help, or merely to gawk at forbidden mysteries?"',
+            ? '"You return to this fortress of sorrows, friend. The barrier recognizes you as it does me—we are both marked by the same strange fate. The wound within grows restless. Are you prepared to face what the ancients sealed away?"'
+            : '"Wait!" A bloodied knight emerges from the fortress gatehouse, his armor bearing the sigil of a fallen order. "The barrier... it\'s letting you through. In all my days guarding this place, I\'ve never seen the wards part for anyone but..." He studies you intently. "What are you?"',
           choices: [
             {
               id: 'help-kael',
@@ -235,16 +235,16 @@ export function TheWoundroot() {
       case 'corruption':
         return {
           speaker: 'Narrator',
-          text: 'Your forced entry has disturbed something that should have remained dormant. The crimson light flares violently, and shadows begin to coalesce from the bleeding crystals. The wound screams—a sound felt rather than heard—and corrupted spirits begin manifesting from the twisted trees.',
+          text: 'Your reckless probing of the magical barrier has triggered ancient defenses. The fortress walls blaze with protective fire as the ward turns hostile, recognizing you as a threat. Crystalline guardians begin emerging from the fortress walls themselves—constructs of living stone and magic, built to destroy anything that would breach the containment.',
           choices: [
             {
               id: 'fight-corruption',
-              text: 'Stand your ground and fight the corrupted spirits.',
+              text: 'Stand your ground and fight the fortress guardians.',
               type: 'combat' as const
             },
             {
               id: 'flee-woundroot',
-              text: 'Flee before the corruption fully awakens.',
+              text: 'Retreat before the defenses fully activate.',
               type: 'stealth' as const
             }
           ]
@@ -292,35 +292,42 @@ export function TheWoundroot() {
 
   // Show combat system if in combat phase
   if (scenePhase === 'combat') {
-    const corruptedSpirits = [
+    const fortressGuardians = [
       {
-        id: 'corrupted-spirit-1',
-        name: 'Corrupted Grove Spirit',
-        maxHp: 60,
-        currentHp: 60,
-        attack: 12,
-        defense: 8,
-        speed: 15,
+        id: 'crystal-guardian-1',
+        name: 'Fortress Guardian',
+        maxHp: 80,
+        currentHp: 80,
+        attack: 15,
+        defense: 12,
+        speed: 10,
         actions: [
           {
-            id: 'shadow-strike',
-            name: 'Shadow Strike',
+            id: 'crystal-lance',
+            name: 'Crystal Lance',
             type: 'attack' as const,
-            damage: 15,
-            accuracy: 80,
-            description: 'A corrupted energy attack.'
+            damage: 18,
+            accuracy: 75,
+            description: 'A piercing magical attack that ignores some armor.'
+          },
+          {
+            id: 'fortress-ward',
+            name: 'Fortress Ward',
+            type: 'defend' as const,
+            accuracy: 100,
+            description: 'Raises magical defenses.'
           }
         ],
-        weaknesses: ['shard'],
-        resistances: ['physical']
+        weaknesses: ['combat'],
+        resistances: ['shard', 'stealth']
       }
     ];
 
     return (
       <CombatSystem
-        enemies={corruptedSpirits}
+        enemies={fortressGuardians}
         onCombatEnd={handleCombatEnd}
-        environment="forest"
+        environment="ruins"
       />
     );
   }
@@ -364,23 +371,23 @@ export function TheWoundroot() {
           <Card className="max-w-4xl mx-auto bg-card/98 backdrop-blur-lg border-2 border-destructive/40 shadow-deep mystical-glow">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="text-5xl font-decorative font-bold cinematic-text animate-mystical-pulse text-destructive-foreground">
-                  The Woundroot
+                <h1 className="text-5xl font-decorative font-bold cinematic-text animate-pulse text-destructive-foreground">
+                  The Woundroot Fortress
                 </h1>
-                <div className="w-56 h-1 bg-gradient-to-r from-destructive via-primary to-destructive mx-auto rounded-full animate-glow-pulse" />
+                <div className="w-56 h-1 bg-gradient-to-r from-destructive via-primary to-destructive mx-auto rounded-full animate-pulse" />
                 <p className="text-sm font-fantasy text-destructive/80 italic">
-                  "Where reality bleeds and echoes devour"
+                  "Ancient walls that guard forbidden sorrows"
                 </p>
               </div>
               
               <div className="prose prose-invert max-w-none space-y-4">
                 <p className="text-muted-foreground leading-relaxed font-prose text-lg">
-                  This is <span className="text-destructive font-semibold">forbidden ground</span>—a place where the 
-                  <span className="text-primary-glow font-semibold"> Sundering's echo</span> still resonates. 
-                  The villagers speak of it only in whispers, and even the bravest hunters turn away at its threshold.
+                  This <span className="text-destructive font-semibold">fortress of sorrows</span> was built by ancient masons to contain something that should never be released. 
+                  The <span className="text-primary-glow font-semibold">magical barriers</span> have stood for centuries, 
+                  yet they recognize you as worthy of passage. The villagers speak of it only in whispers.
                 </p>
                 <p className="text-accent/80 italic font-prose">
-                  Something here remembers the world's breaking, and it hungers still...
+                  Whatever lies within these walls, it has been waiting for someone like you...
                 </p>
               </div>
               
@@ -388,15 +395,15 @@ export function TheWoundroot() {
               <div className="flex justify-center space-x-8 pt-4 border-t border-destructive/20">
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
                   <div className="w-3 h-3 bg-destructive rounded-full animate-pulse" />
-                  <span className="text-destructive/80">Reality Status: Wounded</span>
+                  <span className="text-destructive/80">Containment: Sealed</span>
                 </div>
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
-                  <div className="w-3 h-3 bg-primary rounded-full animate-glow-pulse" />
-                  <span className="text-primary/80">Shard Echo: Resonant</span>
+                  <div className="w-3 h-3 bg-primary rounded-full animate-pulse" />
+                  <span className="text-primary/80">Ward Status: Permeable</span>
                 </div>
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
-                  <div className="w-3 h-3 bg-secondary rounded-full animate-slow-pulse" />
-                  <span className="text-secondary/80">Barrier Ward: Active</span>
+                  <div className="w-3 h-3 bg-secondary rounded-full animate-pulse" />
+                  <span className="text-secondary/80">Fortress: Ancient</span>
                 </div>
               </div>
               
