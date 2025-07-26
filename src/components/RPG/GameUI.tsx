@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
 import { Heart, Sword, Eye, Users, Map } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import portraitGrid from '@/assets/character-portraits-grid.jpg';
 
 export function GameUI() {
   const { state, dispatch } = useGame();
@@ -21,17 +22,30 @@ export function GameUI() {
         <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto min-w-[280px]">
           <div className="p-4 space-y-3">
             
-            {/* Character Name & Background */}
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-foreground text-sm">
+            {/* Character Name & Portrait */}
+            <div className="flex items-center gap-3">
+              {/* Character Portrait */}
+              {state.characterPortrait !== undefined && (
+                <div 
+                  className="w-12 h-12 rounded-lg border-2 border-primary/30 bg-cover bg-center pixel-perfect flex-shrink-0"
+                  style={{ 
+                    backgroundImage: `url(${portraitGrid})`,
+                    backgroundPosition: `${(state.characterPortrait % 4) * -25}% ${Math.floor(state.characterPortrait / 4) * -33.33}%`,
+                    backgroundSize: '400% 300%'
+                  }}
+                />
+              )}
+              
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-foreground text-sm truncate">
                   {state.characterName || 'Wanderer'}
                 </h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground truncate">
                   {state.background?.replace(/([A-Z])/g, ' $1').trim() || 'Unknown'}
                 </p>
               </div>
-              <Badge variant="secondary" className="text-xs">
+              
+              <Badge variant="secondary" className="text-xs flex-shrink-0">
                 {GameHelpers.getMoralityLabel(state.moralityScore)}
               </Badge>
             </div>

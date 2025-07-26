@@ -40,7 +40,8 @@ export function ThornwallVillage() {
           dispatch({ type: 'ADJUST_SKILL', skill: 'insight', value: 5 });
           dispatch({ type: 'SET_STORY_FLAG', flag: 'heardWoundrootRumors', value: true });
         } else if (choiceId === 'meet-kael') {
-          dispatch({ type: 'UNLOCK_SCENE', scene: 'companion-kael' });
+          dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'kaelJoined', value: true });
         } else if (choiceId === 'rest-at-inn') {
           dispatch({ type: 'ADJUST_HP', value: 20 });
         }
@@ -141,16 +142,11 @@ export function ThornwallVillage() {
               text: 'Buy drinks and listen to local rumors.',
               type: 'charm' as const
             },
-            {
+            ...(state.storyFlags.helpedStranger && !state.activeCompanions.includes('kael') ? [{
               id: 'meet-kael',
               text: 'Ask about the wounded knight staying here.',
-              type: 'insight' as const,
-              requirement: {
-                type: 'flag' as const,
-                target: 'heardWoundrootRumors',
-                value: false
-              }
-            },
+              type: 'insight' as const
+            }] : []),
             {
               id: 'rest-at-inn',
               text: 'Pay for a room and recover your strength.',

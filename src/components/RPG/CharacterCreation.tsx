@@ -5,42 +5,46 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useGame, GameHelpers } from './GameProvider';
-import portraitOptions from '@/assets/character-creation-portraits.jpg';
+import portraitGrid from '@/assets/character-portraits-grid.jpg';
+
+// Portrait options with consistent grid positioning
+const portraitOptions = [
+  { id: 0, row: 0, col: 0 }, { id: 1, row: 0, col: 1 }, { id: 2, row: 0, col: 2 }, { id: 3, row: 0, col: 3 },
+  { id: 4, row: 1, col: 0 }, { id: 5, row: 1, col: 1 }, { id: 6, row: 1, col: 2 }, { id: 7, row: 1, col: 3 },
+  { id: 8, row: 2, col: 0 }, { id: 9, row: 2, col: 1 }, { id: 10, row: 2, col: 2 }, { id: 11, row: 2, col: 3 }
+];
 
 const backgrounds = [
   {
     id: 'FallenNoble' as const,
     name: 'Fallen Noble',
     description: 'Once held lands and title, now cast into exile. Starts with connections to the Emberguard faction.',
-    bonus: 'Faction: Emberguard +10',
-    portraitIndex: 0
+    bonus: 'Faction: Emberguard +10'
   },
   {
     id: 'Outlander' as const,
     name: 'Outlander',
     description: 'From beyond civilization\'s reach. Knows the wild paths and forgotten ways.',
-    bonus: 'Faction: Voidwalkers +10',
-    portraitIndex: 1
+    bonus: 'Faction: Voidwalkers +10'
   },
   {
     id: 'Oracle' as const,
     name: 'Oracle',
     description: 'Touched by visions of past and future. The shards whisper their secrets to you.',
-    bonus: 'Faction: Scaled Choir +10',
-    portraitIndex: 2
+    bonus: 'Faction: Scaled Choir +10'
   },
   {
     id: 'Blacksmith' as const,
     name: 'Blacksmith',
     description: 'Master of forge and flame. Your creations are renowned across the realm.',
-    bonus: 'Morality: Neutral +5',
-    portraitIndex: 3
+    bonus: 'Morality: Neutral +5'
   }
 ];
 
 export function CharacterCreation() {
   const { state, dispatch } = useGame();
   const [selectedBackground, setSelectedBackground] = useState<string | null>(null);
+  const [selectedPortrait, setSelectedPortrait] = useState<number>(0);
   const [characterName, setCharacterName] = useState('');
 
   const selectBackground = (backgroundId: typeof backgrounds[0]['id']) => {
@@ -52,6 +56,7 @@ export function CharacterCreation() {
     if (!selectedBackground || !characterName.trim()) return;
     
     dispatch({ type: 'SET_CHARACTER_NAME', name: characterName.trim() });
+    dispatch({ type: 'SET_CHARACTER_PORTRAIT', portrait: selectedPortrait });
     
     // Apply background bonus
     const bonus = GameHelpers.getBackgroundBonus(state.background);
@@ -86,37 +91,24 @@ export function CharacterCreation() {
             <div className="w-32 h-0.5 bg-gradient-mystical mx-auto opacity-60" />
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
             
             {/* Character Portrait Display */}
-            <div className="lg:col-span-1">
-              <Card className="bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden sticky top-6">
-                  <div className="aspect-[4/5] relative">
-                  {selectedBg ? (
-                    <div 
-                      className="w-full h-full bg-cover bg-center"
-                      style={{ 
-                        backgroundImage: `url(${portraitOptions})`,
-                        backgroundPosition: `${selectedBg.portraitIndex * -25}% center`,
-                        backgroundSize: '400% auto',
-                        imageRendering: 'crisp-edges'
-                      }}
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-mystical flex items-center justify-center">
-                      <div className="text-center space-y-3">
-                        <div className="w-16 h-16 mx-auto rounded-full border-2 border-primary/40 flex items-center justify-center">
-                          <span className="text-2xl font-decorative text-primary">?</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground font-fantasy">
-                          Select a background to see your character
-                        </p>
-                      </div>
-                    </div>
-                  )}
+            <div className="lg:col-span-1 space-y-4">
+              {/* Main Portrait Display */}
+              <Card className="bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden">
+                <div className="aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] relative">
+                  <div 
+                    className="w-full h-full bg-cover bg-center pixel-perfect"
+                    style={{ 
+                      backgroundImage: `url(${portraitGrid})`,
+                      backgroundPosition: `${portraitOptions[selectedPortrait].col * -25}% ${portraitOptions[selectedPortrait].row * -33.33}%`,
+                      backgroundSize: '400% 300%'
+                    }}
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-transparent" />
                   
-                  {/* Character Name Display */}
+                  {/* Character Info Overlay */}
                   <div className="absolute bottom-4 left-4 right-4">
                     <div className="space-y-3">
                       <Label htmlFor="character-name" className="text-sm font-medium text-foreground">
@@ -141,47 +133,70 @@ export function CharacterCreation() {
                   </div>
                 </div>
               </Card>
+
+              {/* Portrait Selection Grid */}
+              <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-3 sm:p-4">
+                <h3 className="text-sm font-decorative font-semibold text-foreground mb-3">Choose Portrait</h3>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {portraitOptions.map((portrait) => (
+                    <button
+                      key={portrait.id}
+                      onClick={() => setSelectedPortrait(portrait.id)}
+                      className={`aspect-square rounded-lg border-2 transition-all duration-200 overflow-hidden ${
+                        selectedPortrait === portrait.id 
+                          ? 'border-primary shadow-mystical ring-2 ring-primary/20' 
+                          : 'border-border/30 hover:border-primary/40'
+                      }`}
+                    >
+                      <div 
+                        className="w-full h-full bg-cover bg-center pixel-perfect"
+                        style={{ 
+                          backgroundImage: `url(${portraitGrid})`,
+                          backgroundPosition: `${portrait.col * -25}% ${portrait.row * -33.33}%`,
+                          backgroundSize: '400% 300%'
+                        }}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </Card>
             </div>
 
             {/* Background Selection */}
             <div className="lg:col-span-2 space-y-4">
-              <h2 className="text-2xl font-decorative font-semibold text-foreground">Choose Your Background</h2>
+              <h2 className="text-xl sm:text-2xl font-decorative font-semibold text-foreground">Choose Your Background</h2>
               
-              <ScrollArea className="h-[600px] pr-4">
+              <ScrollArea className="h-[400px] sm:h-[500px] lg:h-[600px] pr-2 sm:pr-4">
                 <div className="space-y-4">
                   {backgrounds.map((bg) => (
                     <Card
                       key={bg.id}
-                      className={`p-6 cursor-pointer transition-all duration-300 border-2 hover:scale-[1.02] ${
+                      className={`p-4 sm:p-6 cursor-pointer transition-all duration-300 border-2 hover:scale-[1.01] sm:hover:scale-[1.02] ${
                         selectedBackground === bg.id 
                           ? 'border-primary bg-primary/10 shadow-mystical ring-2 ring-primary/20' 
                           : 'border-border/30 bg-card/60 hover:border-primary/40 hover:bg-card/80'
                       }`}
                       onClick={() => selectBackground(bg.id)}
                     >
-                      <div className="flex gap-4">
-                        {/* Mini Portrait Preview */}
+                      <div className="flex gap-3 sm:gap-4">
+                        {/* Background Icon */}
                         <div className="flex-shrink-0">
-                          <div 
-                            className="w-16 h-16 rounded-lg border-2 border-primary/30 bg-cover bg-center"
-                            style={{ 
-                              backgroundImage: `url(${portraitOptions})`,
-                              backgroundPosition: `${bg.portraitIndex * -25}% center`,
-                              backgroundSize: '400% auto',
-                              imageRendering: 'crisp-edges'
-                            }}
-                          />
+                          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg border-2 border-primary/30 bg-gradient-mystical flex items-center justify-center">
+                            <span className="text-lg sm:text-2xl font-decorative text-primary">
+                              {bg.name.charAt(0)}
+                            </span>
+                          </div>
                         </div>
                         
                         {/* Background Info */}
-                        <div className="flex-1 space-y-3">
-                          <div className="flex items-center justify-between">
-                            <h3 className="text-xl font-decorative font-semibold text-foreground">{bg.name}</h3>
-                            <span className="text-xs text-accent font-medium bg-accent/10 px-3 py-1 rounded-full border border-accent/20">
+                        <div className="flex-1 space-y-2 sm:space-y-3 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="text-lg sm:text-xl font-decorative font-semibold text-foreground truncate">{bg.name}</h3>
+                            <span className="text-xs text-accent font-medium bg-accent/10 px-2 sm:px-3 py-1 rounded-full border border-accent/20 whitespace-nowrap">
                               {bg.bonus}
                             </span>
                           </div>
-                          <p className="text-sm text-muted-foreground leading-relaxed font-prose">
+                          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-prose">
                             {bg.description}
                           </p>
                           

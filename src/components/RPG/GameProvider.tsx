@@ -48,6 +48,7 @@ export interface GameState {
   // Character Data
   background: 'FallenNoble' | 'Outlander' | 'Oracle' | 'Blacksmith' | null;
   characterName: string;
+  characterPortrait: number;
   
   // Core Stats
   hp: number;
@@ -100,6 +101,7 @@ type GameAction =
   | { type: 'START_GAME' }
   | { type: 'SET_CHARACTER_BACKGROUND'; background: GameState['background'] }
   | { type: 'SET_CHARACTER_NAME'; name: string }
+  | { type: 'SET_CHARACTER_PORTRAIT'; portrait: number }
   | { type: 'SET_SCENE'; scene: string }
   | { type: 'SET_GAME_PHASE'; phase: GameState['gamePhase'] }
   | { type: 'ADJUST_MORALITY'; value: number }
@@ -119,6 +121,7 @@ type GameAction =
 const initialState: GameState = {
   background: null,
   characterName: '',
+  characterPortrait: 0,
   hp: 100,
   maxHp: 100,
   
@@ -189,6 +192,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     
     case 'SET_CHARACTER_NAME':
       return { ...state, characterName: action.name };
+    
+    case 'SET_CHARACTER_PORTRAIT':
+      return { ...state, characterPortrait: action.portrait };
     
     case 'SET_SCENE':
       return { 

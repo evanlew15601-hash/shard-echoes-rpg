@@ -46,9 +46,12 @@ export function PrologueAwakening() {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'soughtKnowledge', value: true });
         }
         
-        // Always unlock the next main area
-        dispatch({ type: 'UNLOCK_SCENE', scene: 'hollowroot-grove' });
-        dispatch({ type: 'SET_SCENE', scene: 'hollowroot-grove' });
+        // Always unlock the next main area and add Kael if helped
+        if (state.storyFlags.helpedStranger) {
+          dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+        }
+        dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
         break;
     }
   };
@@ -105,7 +108,7 @@ export function PrologueAwakening() {
         return {
           speaker: 'Kael',
           background: 'Emberguard Scout - Grateful',
-          text: state.storyFlags.rescuedVillagers 
+          text: state.storyFlags.helpedStranger 
             ? '"Thank you for your aid. I am Kael of the Emberguard. The world has changed, and we need people like you. Where will you go now? The roads to Emberguard territories are open to you, or perhaps you wish to explore the changed lands on your own?"'
             : '"I understand your caution. The world has become dangerous. I am Kael of the Emberguard. Whatever your reasons, you should know that Embervale is no longer the realm it once was. What path calls to you?"',
           choices: [
