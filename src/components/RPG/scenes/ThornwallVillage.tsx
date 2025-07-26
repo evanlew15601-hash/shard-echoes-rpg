@@ -32,6 +32,12 @@ export function ThornwallVillage() {
         } else if (choiceId === 'investigate-woundroot') {
           dispatch({ type: 'SET_SCENE', scene: 'the-woundroot' });
           return;
+        } else if (choiceId === 'start-village-quest') {
+          dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
+          return;
+        } else if (choiceId === 'visit-training-grounds') {
+          dispatch({ type: 'SET_SCENE', scene: 'skill-training' });
+          return;
         }
         break;
 
@@ -127,6 +133,16 @@ export function ThornwallVillage() {
               id: 'investigate-woundroot',
               text: knownWoundroot ? 'Head to the Woundroot Fortress they whisper about.' : 'Investigate the mysterious place they won\'t name.',
               type: 'shard' as const
+            },
+            {
+              id: 'start-village-quest',
+              text: 'Ask Captain Aldara about urgent village matters.',
+              type: 'default' as const
+            },
+            {
+              id: 'visit-training-grounds',
+              text: 'Visit the training grounds to improve your skills.',
+              type: 'insight' as const
             }
           ]
         };

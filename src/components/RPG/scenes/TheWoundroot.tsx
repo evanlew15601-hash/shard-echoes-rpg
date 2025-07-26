@@ -298,23 +298,23 @@ export function TheWoundroot() {
 
   // Show combat system if in combat phase
   if (scenePhase === 'combat') {
-    const fortressGuardians = [
+    const crystalGuardians = [
       {
         id: 'crystal-guardian-1',
         name: 'Fortress Guardian',
-        maxHp: 80,
-        currentHp: 80,
-        attack: 15,
-        defense: 12,
+        maxHp: 60,
+        currentHp: 60,
+        attack: 12,
+        defense: 8,
         speed: 10,
         actions: [
           {
             id: 'crystal-lance',
             name: 'Crystal Lance',
             type: 'attack' as const,
-            damage: 18,
-            accuracy: 75,
-            description: 'A piercing magical attack that ignores some armor.'
+            damage: 15,
+            accuracy: 80,
+            description: 'A piercing magical attack.'
           },
           {
             id: 'fortress-ward',
@@ -325,13 +325,13 @@ export function TheWoundroot() {
           }
         ],
         weaknesses: ['combat'],
-        resistances: ['shard', 'stealth']
+        resistances: ['stealth']
       }
     ];
 
     return (
       <CombatSystem
-        enemies={fortressGuardians}
+        enemies={crystalGuardians}
         onCombatEnd={handleCombatEnd}
         environment="ruins"
       />

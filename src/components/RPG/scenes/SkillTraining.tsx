@@ -1,0 +1,285 @@
+import React, { useState } from 'react';
+import { DialogueSystem } from '../DialogueSystem';
+import { useGame } from '../GameProvider';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { Sword, Eye, Heart, Zap, Users } from 'lucide-react';
+
+export function SkillTraining() {
+  const { state, dispatch } = useGame();
+  const [trainingPhase, setTrainingPhase] = useState<'selection' | 'training' | 'completion'>('selection');
+  const [selectedSkill, setSelectedSkill] = useState<keyof typeof state.skills | null>(null);
+  const [trainingProgress, setTrainingProgress] = useState(0);
+
+  const skillInfo = {
+    combat: {
+      name: 'Combat',
+      icon: Sword,
+      description: 'Master of weapons and battle tactics. Higher combat skill increases damage and unlocks powerful attack options.',
+      trainer: 'Master Bronson',
+      location: 'Blacksmith Forge'
+    },
+    charm: {
+      name: 'Charm',
+      icon: Heart,
+      description: 'The art of persuasion and social influence. Charm opens dialogue options and helps recruit allies.',
+      trainer: 'Innkeeper Marta',
+      location: 'The Weathered Stag'
+    },
+    insight: {
+      name: 'Insight',
+      icon: Eye,
+      description: 'Perception and wisdom. Insight reveals hidden information and unlocks investigation options.',
+      trainer: 'Elder Thane',
+      location: 'Village Library'
+    },
+    stealth: {
+      name: 'Stealth',
+      icon: Users,
+      description: 'Moving unseen and avoiding conflict. Stealth provides escape options and secret pathways.',
+      trainer: 'Scout Lyra',
+      location: 'Forest Outpost'
+    },
+    arcana: {
+      name: 'Arcana',
+      icon: Zap,
+      description: 'Understanding of shard magic and ancient mysteries. Arcana unlocks magical abilities and shard manipulation.',
+      trainer: 'Hermit Sage',
+      location: 'Hidden Grove'
+    }
+  };
+
+  const handleChoice = (choiceId: string) => {
+    if (trainingPhase === 'selection') {
+      if (choiceId.startsWith('train-')) {
+        const skill = choiceId.replace('train-', '') as keyof typeof state.skills;
+        setSelectedSkill(skill);
+        setTrainingPhase('training');
+      } else if (choiceId === 'return-village') {
+        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      }
+    } else if (trainingPhase === 'training') {
+      if (choiceId === 'practice-basic') {
+        trainSkill(5);
+      } else if (choiceId === 'practice-advanced') {
+        trainSkill(10, 10); // Cost 10 skill points
+      } else if (choiceId === 'practice-master') {
+        trainSkill(20, 25); // Cost 25 skill points
+      } else if (choiceId === 'finish-training') {
+        setTrainingPhase('completion');
+      }
+    } else if (trainingPhase === 'completion') {
+      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+    }
+  };
+
+  const trainSkill = (improvement: number, cost: number = 0) => {
+    if (!selectedSkill || state.skillPoints < cost) return;
+    
+    dispatch({ type: 'ADJUST_SKILL', skill: selectedSkill, value: improvement });
+    if (cost > 0) {
+      // Spend skill points (we'll need to add this to the reducer)
+      dispatch({ type: 'SET_STORY_FLAG', flag: 'skillPointsSpent', value: (state.storyFlags.skillPointsSpent as number || 0) + cost });
+    }
+    
+    setTrainingProgress(prev => Math.min(100, prev + (improvement * 2)));
+    
+    if (trainingProgress >= 80) {
+      setTrainingPhase('completion');
+    }
+  };
+
+  const getSceneContent = () => {
+    switch (trainingPhase) {
+      case 'selection':
+        return {
+          speaker: 'Training Master',
+          background: 'Skill Development Coordinator',
+          text: 'Welcome to the village training grounds. Here you can develop your abilities with guidance from local experts. Each skill opens new possibilities in your adventures. Which area would you like to focus on?',
+          choices: Object.entries(skillInfo).map(([key, info]) => ({
+            id: `train-${key}`,
+            text: `Train ${info.name} (Current: ${state.skills[key as keyof typeof state.skills]}/100)`,
+            type: 'default' as const
+          })).concat([
+            {
+              id: 'return-village',
+              text: 'Return to the village.',
+              type: 'default' as const
+            }
+          ])
+        };
+
+      case 'training':
+        const skill = skillInfo[selectedSkill!];
+        return {
+          speaker: skill.trainer,
+          background: skill.location,
+          text: `"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources."`,
+          choices: [
+            {
+              id: 'practice-basic',
+              text: 'Basic Practice (+5 skill, Free)',
+              type: 'default' as const
+            },
+            {
+              id: 'practice-advanced',
+              text: 'Advanced Training (+10 skill, 10 skill points)',
+              type: 'insight' as const
+            },
+            {
+              id: 'practice-master',
+              text: 'Master Class (+20 skill, 25 skill points)',
+              type: 'shard' as const
+            },
+            {
+              id: 'finish-training',
+              text: 'Finish training session.',
+              type: 'default' as const
+            }
+          ]
+        };
+
+      case 'completion':
+        return {
+          speaker: skillInfo[selectedSkill!].trainer,
+          text: `"Excellent work! Your ${skillInfo[selectedSkill!].name} skills have improved significantly. Remember to practice what you've learned in real situations. The village is always safer with capable individuals like yourself."`,
+          choices: [
+            {
+              id: 'return-village',
+              text: 'Return to the village with new skills.',
+              type: 'default' as const
+            }
+          ]
+        };
+
+      default:
+        return {
+          speaker: 'Narrator',
+          text: 'Training complete.',
+          choices: []
+        };
+    }
+  };
+
+  const sceneContent = getSceneContent();
+
+  return (
+    <div className="min-h-screen atmospheric-background floating-particles relative overflow-hidden">
+      
+      {/* Training Background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/20 to-background/90" />
+      
+      {/* Skill Overview Panel */}
+      <div className="fixed top-20 left-4 z-30">
+        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[250px]">
+          <h3 className="font-decorative font-semibold text-sm mb-3">Current Skills</h3>
+          
+          <div className="space-y-3">
+            {Object.entries(skillInfo).map(([key, info]) => {
+              const Icon = info.icon;
+              const skillValue = state.skills[key as keyof typeof state.skills];
+              
+              return (
+                <div key={key} className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Icon className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-medium">{info.name}</span>
+                    <Badge variant="outline" className="text-xs ml-auto">
+                      {skillValue}/100
+                    </Badge>
+                  </div>
+                  <Progress value={skillValue} className="h-2" />
+                </div>
+              );
+            })}
+          </div>
+
+          {selectedSkill && trainingPhase === 'training' && (
+            <div className="mt-4 p-3 bg-primary/10 rounded-lg border border-primary/20">
+              <h4 className="text-sm font-medium text-primary">Training Progress</h4>
+              <Progress value={trainingProgress} className="h-2 mt-2" />
+              <p className="text-xs text-muted-foreground mt-1">
+                {trainingProgress}% complete
+              </p>
+            </div>
+          )}
+        </Card>
+      </div>
+      
+      {/* Scene Description */}
+      <div className="relative z-10 pt-24 px-4">
+        <div className="fantasy-border">
+          <Card className="max-w-4xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
+            <div className="p-8 space-y-6">
+              <div className="text-center space-y-4">
+                <h1 className="text-4xl font-decorative font-bold cinematic-text text-primary">
+                  Village Training Grounds
+                </h1>
+                <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full" />
+                <p className="text-sm font-fantasy text-primary/80 italic">
+                  "Hone your abilities with expert guidance"
+                </p>
+              </div>
+
+              {trainingPhase === 'selection' && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {Object.entries(skillInfo).map(([key, info]) => {
+                    const Icon = info.icon;
+                    const skillValue = state.skills[key as keyof typeof state.skills];
+                    
+                    return (
+                      <Card key={key} className="p-4 bg-card/60 border-border/30 hover:border-primary/40 transition-colors">
+                        <div className="text-center space-y-2">
+                          <Icon className="w-8 h-8 text-primary mx-auto" />
+                          <h3 className="font-decorative font-semibold">{info.name}</h3>
+                          <Progress value={skillValue} className="h-2" />
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                          <div className="text-xs">
+                            <p className="text-accent">{info.trainer}</p>
+                            <p className="text-muted-foreground">{info.location}</p>
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+
+              {trainingPhase === 'training' && selectedSkill && (
+                <div className="bg-primary/10 rounded-lg p-6 border border-primary/20">
+                  <h3 className="font-decorative font-semibold text-primary mb-4">
+                    Training: {skillInfo[selectedSkill].name}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    {skillInfo[selectedSkill].description}
+                  </p>
+                  <div className="text-center">
+                    <div className="inline-flex items-center gap-2 text-sm">
+                      <span>Current Level:</span>
+                      <Badge variant="outline">
+                        {state.skills[selectedSkill]}/100
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* Dialogue System */}
+      {sceneContent.choices.length > 0 && (
+        <DialogueSystem
+          speaker={sceneContent.speaker}
+          text={sceneContent.text}
+          choices={sceneContent.choices}
+          background={sceneContent.background}
+          onChoice={handleChoice}
+        />
+      )}
+    </div>
+  );
+}
