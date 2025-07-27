@@ -7,11 +7,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useGame, GameHelpers } from './GameProvider';
 import portraitGrid from '@/assets/character-portraits-grid.jpg';
 
-// Portrait options with consistent grid positioning
+// High-quality portrait options for character selection
 const portraitOptions = [
-  { id: 0, row: 0, col: 0 }, { id: 1, row: 0, col: 1 }, { id: 2, row: 0, col: 2 }, { id: 3, row: 0, col: 3 },
-  { id: 4, row: 1, col: 0 }, { id: 5, row: 1, col: 1 }, { id: 6, row: 1, col: 2 }, { id: 7, row: 1, col: 3 },
-  { id: 8, row: 2, col: 0 }, { id: 9, row: 2, col: 1 }, { id: 10, row: 2, col: 2 }, { id: 11, row: 2, col: 3 }
+  { id: 0, row: 0, col: 0 }, { id: 1, row: 0, col: 1 }, { id: 2, row: 0, col: 2 }, 
+  { id: 3, row: 0, col: 3 }, { id: 4, row: 0, col: 4 }, { id: 5, row: 0, col: 5 },
+  { id: 6, row: 1, col: 0 }, { id: 7, row: 1, col: 1 }, { id: 8, row: 1, col: 2 }, 
+  { id: 9, row: 1, col: 3 }, { id: 10, row: 1, col: 4 }, { id: 11, row: 1, col: 5 }
 ];
 
 const backgrounds = [
@@ -102,8 +103,8 @@ export function CharacterCreation() {
                     className="w-full h-full bg-cover bg-center pixel-perfect"
                     style={{ 
                       backgroundImage: `url(${portraitGrid})`,
-                      backgroundPosition: `${portraitOptions[selectedPortrait].col * -25}% ${portraitOptions[selectedPortrait].row * -33.33}%`,
-                      backgroundSize: '400% 300%'
+                      backgroundPosition: `${portraitOptions[selectedPortrait].col * -16.66}% ${portraitOptions[selectedPortrait].row * -50}%`,
+                      backgroundSize: '600% 200%'
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-transparent" />
@@ -152,8 +153,8 @@ export function CharacterCreation() {
                         className="w-full h-full bg-cover bg-center pixel-perfect"
                         style={{ 
                           backgroundImage: `url(${portraitGrid})`,
-                          backgroundPosition: `${portrait.col * -25}% ${portrait.row * -33.33}%`,
-                          backgroundSize: '400% 300%'
+                          backgroundPosition: `${portrait.col * -16.66}% ${portrait.row * -50}%`,
+                          backgroundSize: '600% 200%'
                         }}
                       />
                     </button>

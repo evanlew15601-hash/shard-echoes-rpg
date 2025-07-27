@@ -9,6 +9,7 @@ import { TheWoundroot } from './scenes/TheWoundroot';
 import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 import { VillageQuest } from './scenes/VillageQuest';
 import { SkillTraining } from './scenes/SkillTraining';
+import { TutorialEnding } from './scenes/TutorialEnding';
 
 function GameRenderer() {
   const { state } = useGame();
@@ -26,6 +27,8 @@ function GameRenderer() {
         return <VillageQuest />;
       case 'skill-training':
         return <SkillTraining />;
+      case 'tutorial-ending':
+        return <TutorialEnding />;
       default:
         return (
           <div className="min-h-screen atmospheric-background floating-particles flex items-center justify-center">
