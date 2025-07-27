@@ -157,8 +157,8 @@ const initialState: GameState = {
   activeCompanions: [],
   
   // Story Progress
-  currentScene: 'intro',
-  unlockedScenes: ['intro'],
+  currentScene: 'prologue-awakening',
+  unlockedScenes: ['prologue-awakening'],
   completedScenes: [],
   sceneHistory: [],
   shardPowerUnlocked: false,
@@ -196,12 +196,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_CHARACTER_PORTRAIT':
       return { ...state, characterPortrait: action.portrait };
     
-    case 'SET_SCENE':
-      return { 
-        ...state, 
-        currentScene: action.scene,
-        sceneHistory: [...state.sceneHistory, action.scene]
-      };
+    case 'SET_SCENE': 
+      // Only allow moving to a scene if it's unlocked and not already completed
+      if (state.unlockedScenes.includes(action.scene) && !state.completedScenes.includes(action.scene)) {
+        return {
+          ...state,
+          currentScene: action.scene,
+          sceneHistory: [...state.sceneHistory, action.scene]
+        };
+      }
+      return state;
     
     case 'SET_GAME_PHASE':
       return { ...state, gamePhase: action.phase };

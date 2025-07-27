@@ -5,14 +5,25 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useGame, GameHelpers } from './GameProvider';
-import portraitGrid from '@/assets/character-portraits-grid.jpg';
+import portrait01 from '@/assets/portrait-01.jpg';
+import portrait02 from '@/assets/portrait-02.jpg';
+import portrait03 from '@/assets/portrait-03.jpg';
+import portrait04 from '@/assets/portrait-04.jpg';
+import portrait05 from '@/assets/portrait-05.jpg';
+import portrait06 from '@/assets/portrait-06.jpg';
+import portrait07 from '@/assets/portrait-07.jpg';
+import portrait08 from '@/assets/portrait-08.jpg';
+import portrait09 from '@/assets/portrait-09.jpg';
+import portrait10 from '@/assets/portrait-10.jpg';
+import portrait11 from '@/assets/portrait-11.jpg';
+import portrait12 from '@/assets/portrait-12.jpg';
 
-// High-quality portrait options for character selection
+// Individual high-quality portrait options
 const portraitOptions = [
-  { id: 0, row: 0, col: 0 }, { id: 1, row: 0, col: 1 }, { id: 2, row: 0, col: 2 }, 
-  { id: 3, row: 0, col: 3 }, { id: 4, row: 0, col: 4 }, { id: 5, row: 0, col: 5 },
-  { id: 6, row: 1, col: 0 }, { id: 7, row: 1, col: 1 }, { id: 8, row: 1, col: 2 }, 
-  { id: 9, row: 1, col: 3 }, { id: 10, row: 1, col: 4 }, { id: 11, row: 1, col: 5 }
+  { id: 0, image: portrait01 }, { id: 1, image: portrait02 }, { id: 2, image: portrait03 },
+  { id: 3, image: portrait04 }, { id: 4, image: portrait05 }, { id: 5, image: portrait06 },
+  { id: 6, image: portrait07 }, { id: 7, image: portrait08 }, { id: 8, image: portrait09 },
+  { id: 9, image: portrait10 }, { id: 10, image: portrait11 }, { id: 11, image: portrait12 }
 ];
 
 const backgrounds = [
@@ -99,14 +110,14 @@ export function CharacterCreation() {
               {/* Main Portrait Display */}
               <Card className="bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden">
                 <div className="aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] relative">
-                  <div 
-                    className="w-full h-full bg-cover bg-center pixel-perfect"
-                    style={{ 
-                      backgroundImage: `url(${portraitGrid})`,
-                      backgroundPosition: `${portraitOptions[selectedPortrait].col * -16.66}% ${portraitOptions[selectedPortrait].row * -50}%`,
-                      backgroundSize: '600% 200%'
-                    }}
-                  />
+                    <div 
+                      className="w-full h-full bg-cover bg-center pixel-perfect rounded-lg"
+                      style={{ 
+                        backgroundImage: `url(${portraitOptions[selectedPortrait].image})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center'
+                      }}
+                    />
                   <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-transparent" />
                   
                   {/* Character Info Overlay */}
@@ -152,9 +163,9 @@ export function CharacterCreation() {
                       <div 
                         className="w-full h-full bg-cover bg-center pixel-perfect"
                         style={{ 
-                          backgroundImage: `url(${portraitGrid})`,
-                          backgroundPosition: `${portrait.col * -16.66}% ${portrait.row * -50}%`,
-                          backgroundSize: '600% 200%'
+                          backgroundImage: `url(${portrait.image})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center'
                         }}
                       />
                     </button>

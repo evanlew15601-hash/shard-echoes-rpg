@@ -51,6 +51,7 @@ export function PrologueAwakening() {
           dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
         }
         dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+        dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
         dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
         break;
     }
