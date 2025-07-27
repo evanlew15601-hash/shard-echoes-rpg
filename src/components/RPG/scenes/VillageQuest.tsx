@@ -101,12 +101,9 @@ export function VillageQuest() {
         dispatch({ type: 'COMPLETE_SCENE', scene: 'village-quest' });
         
         // Return to village or world map
-        if (choiceId === 'return-to-village') {
-          dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
-        } else if (choiceId === 'explore-woundroot') {
-          dispatch({ type: 'SET_SCENE', scene: 'the-woundroot' });
-        } else {
-          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+        if (choiceId === 'prepare-departure') {
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'village-quest-completed', value: true });
+          dispatch({ type: 'SET_SCENE', scene: 'tutorial-ending' });
         }
         break;
     }
@@ -226,18 +223,8 @@ export function VillageQuest() {
             : `"The matter is resolved, though some question your methods. Still, the village is secure, and that's what matters. Your investigation has opened new paths for exploration."`,
           choices: [
             {
-              id: 'return-to-village',
-              text: 'Return to the village to rest and resupply.',
-              type: 'default' as const
-            },
-            {
-              id: 'explore-woundroot',
-              text: 'Investigate the Woundroot Fortress immediately.',
-              type: 'shard' as const
-            },
-            {
-              id: 'open-worldmap',
-              text: 'Open the world map to plan your next move.',
+              id: 'prepare-departure',
+              text: 'Prepare to leave Thornwall Village and explore the wider world.',
               type: 'default' as const
             }
           ]

@@ -38,6 +38,8 @@ export function ThornwallVillage() {
         } else if (choiceId === 'visit-training-grounds') {
           dispatch({ type: 'SET_SCENE', scene: 'skill-training' });
           return;
+        } else if (choiceId === 'inn') {
+          setScenePhase('inn');
         }
         break;
 
@@ -131,18 +133,23 @@ export function ThornwallVillage() {
             },
             {
               id: 'investigate-woundroot',
-              text: knownWoundroot ? 'Head to the Woundroot Fortress they whisper about.' : 'Investigate the mysterious place they won\'t name.',
+              text: knownWoundroot ? '🏰 Head to the Woundroot Fortress they whisper about.' : '❓ Investigate the mysterious place they won\'t name.',
               type: 'shard' as const
             },
             {
               id: 'start-village-quest',
-              text: 'Ask Captain Aldara about urgent village matters.',
+              text: '📋 Ask Captain Aldara about urgent village matters.',
               type: 'default' as const
             },
             {
               id: 'visit-training-grounds',
-              text: 'Visit the training grounds to improve your skills.',
+              text: '⚔️ Visit the training grounds to improve your skills.',
               type: 'insight' as const
+            },
+            {
+              id: 'inn',
+              text: '🍺 Return to The Weathered Stag for information.',
+              type: 'charm' as const
             }
           ]
         };

@@ -109,8 +109,8 @@ export function TheWoundroot() {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'hermit-cave' });
         }
         
-        // Return to world map after resolution
-        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+        // Complete the scene and move to village quest
+        dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
         break;
     }
   };
