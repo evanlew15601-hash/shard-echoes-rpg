@@ -73,48 +73,48 @@ export function EmberforgeRuins() {
     switch (scenePhase) {
       case 'exploration':
         return {
-          title: '🔥 The Emberforge Ruins',
+          title: 'The Emberforge Ruins',
           description: `Ancient stone pillars rise from ashen ground, their surfaces still warm to the touch. This was once a great forge where the first Ember Shards were crafted. Now only whispers of flame dance between the crumbling stones.
 
 The air hums with residual magic, and you sense something powerful still lies hidden among the ruins.`,
           choices: [
-            { id: 'search-ruins', text: '🔍 Search the ruins thoroughly', consequences: 'Might find powerful artifacts' },
-            { id: 'return-to-map', text: '↩️ Return to world map', consequences: 'Leave the ruins unexplored' }
+            { id: 'search-ruins', text: 'Search the ruins thoroughly', consequences: 'Might find powerful artifacts' },
+            { id: 'return-to-map', text: 'Return to world map', consequences: 'Leave the ruins unexplored' }
           ]
         };
         
       case 'artifact':
         return {
-          title: '✨ The Ember Shard',
+          title: 'The Ember Shard',
           description: `Deep within the central forge, you discover a pulsing Ember Shard—a fragment of pure fire magic that radiates warmth and power. The shard calls to you, promising great strength to those who wield it.
 
 But ancient warnings carved into the stone speak of guardians who protect such treasures.`,
           choices: [
-            { id: 'take-ember-shard', text: '⚡ Take the Ember Shard', consequences: '+Ember Shard, +15 Emberguard faction, awaken guardian' },
-            { id: 'leave-shard', text: '🙏 Leave the shard undisturbed', consequences: '+10 Morality, respect ancient laws' }
+            { id: 'take-ember-shard', text: 'Take the Ember Shard', consequences: '+Ember Shard, +15 Emberguard faction, awaken guardian' },
+            { id: 'leave-shard', text: 'Leave the shard undisturbed', consequences: '+10 Morality, respect ancient laws' }
           ]
         };
         
       case 'guardian':
         return {
-          title: '⚔️ The Flame Guardian',
+          title: 'The Flame Guardian',
           description: `A towering figure of living flame and molten stone emerges from the forge's heart. The Guardian's eyes burn with ancient wisdom and protective fury. It speaks in a voice like crackling fire:
 
 "Mortal, you have claimed what was not yours to take. Face my trial or return what you have stolen."`,
           choices: [
-            { id: 'fight-guardian', text: '⚔️ Fight the Guardian', consequences: '-20 HP, +Guardian\'s Blessing if victorious' },
-            { id: 'negotiate', text: '🤝 Seek to negotiate', consequences: '+15 Morality, +Ancient Knowledge' }
+            { id: 'fight-guardian', text: 'Fight the Guardian', consequences: '-20 HP, +Guardian\'s Blessing if victorious' },
+            { id: 'negotiate', text: 'Seek to negotiate', consequences: '+15 Morality, +Ancient Knowledge' }
           ]
         };
         
       case 'completion':
         return {
-          title: '🏛️ Ruins Explored',
+          title: 'Ruins Explored',
           description: `The Emberforge Ruins have revealed their secrets to you. Whether through combat or wisdom, you have proven yourself worthy of the ancient powers that still linger here.
 
 The flames seem to burn brighter as you prepare to leave, as if acknowledging your presence.`,
           choices: [
-            { id: 'continue', text: '🗺️ Return to the world map', consequences: 'Continue your journey' }
+            { id: 'continue', text: 'Return to the world map', consequences: 'Continue your journey' }
           ]
         };
     }
