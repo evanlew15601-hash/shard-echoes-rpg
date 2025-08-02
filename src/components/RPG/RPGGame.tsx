@@ -6,10 +6,12 @@ import { GameUI } from './GameUI';
 import { WorldMap } from './WorldMap';
 import { PrologueAwakening } from './scenes/PrologueAwakening';
 import { TheWoundroot } from './scenes/TheWoundroot';
-import { EmberforgeRuins } from './scenes/EmberforgeRuins';
+import { ThornwallVillage } from './scenes/ThornwallVillage';
 import { VillageQuest } from './scenes/VillageQuest';
 import { SkillTraining } from './scenes/SkillTraining';
 import { TutorialEnding } from './scenes/TutorialEnding';
+import { EmberforgeRuins } from './scenes/EmberforgeRuins';
+import { HermitCave } from './scenes/HermitCave';
 
 function GameRenderer() {
   const { state } = useGame();
@@ -21,14 +23,18 @@ function GameRenderer() {
         return <PrologueAwakening />;
       case 'the-woundroot':
         return <TheWoundroot />;
-      case 'emberforge-ruins':
-        return <EmberforgeRuins />;
+      case 'thornwall-village':
+        return <ThornwallVillage />;
       case 'village-quest':
         return <VillageQuest />;
       case 'skill-training':
         return <SkillTraining />;
       case 'tutorial-ending':
         return <TutorialEnding />;
+      case 'emberforge-ruins':
+        return <EmberforgeRuins />;
+      case 'hermit-cave':
+        return <HermitCave />;
       default:
         return (
           <div className="min-h-screen atmospheric-background floating-particles flex items-center justify-center">

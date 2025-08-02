@@ -1,266 +1,194 @@
-import React from 'react';
-import { SceneBuilder, SceneDefinition, SceneUtils } from '../SceneBuilder';
-import sceneEmberforge from '@/assets/scene-hollowroot.jpg'; // Reusing asset for now
+import React, { useState } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { useGame } from '../GameProvider';
+import { Flame, Shield, Search, ArrowLeft } from 'lucide-react';
+import sceneImage from '@/assets/scene-emberforge.jpg';
 
 export function EmberforgeRuins() {
-  const sceneDefinition: SceneDefinition = {
-    config: {
-      id: 'emberforge-ruins',
-      title: 'Emberforge Ruins',
-      backgroundImage: sceneEmberforge,
-      atmosphereType: 'ancient',
-      description: 'Ancient forges lie silent, their fires extinguished by time and the Sundering Echo. Broken weapons and armor litter the ground, testament to a once-great civilization.',
-      lore: 'Here, the master smiths of old crafted legendary weapons imbued with shard power...',
-      statusIndicators: [
-        { label: 'Ancient Magic: Dormant', color: 'bg-secondary', animation: 'animate-ember-flicker' },
-        { label: 'Forge Spirits: Restless', color: 'bg-accent', animation: 'animate-float-orb' },
-        { label: 'Danger Level: Moderate', color: 'bg-destructive', animation: 'animate-glow-pulse' }
-      ]
-    },
-    phases: [
-      {
-        id: 'entrance',
-        speaker: 'Narrator',
-        text: (state) => {
-          const hasKael = state.activeCompanions.includes('kael');
-          return hasKael 
-            ? 'Kael surveys the ruins with a mixture of awe and sorrow. "My grandfather spoke of this place. The Emberforge was where heroes were equipped for their greatest battles. Perhaps we can rekindle its power."'
-            : 'The Emberforge Ruins stretch before you—a labyrinth of shattered stone and rusted metal. The air still hums with residual magic, and you sense something valuable lies hidden here.';
-        },
-        choices: [
-          {
-            id: 'search-carefully',
-            text: 'Search the ruins methodically for artifacts.',
-            type: 'insight',
-            requirements: [
-              SceneUtils.createChoiceRequirement('skill', 15, '>=')
-            ]
-          },
-          {
-            id: 'examine-forge',
-            text: 'Examine the central forge for shard energy.',
-            type: 'shard',
-            requirements: [
-              SceneUtils.createChoiceRequirement('flag', true, '==')
-            ]
-          },
-          {
-            id: 'climb-tower',
-            text: 'Climb the ruined tower for a better view.',
-            type: 'stealth'
-          },
-          {
-            id: 'call-out',
-            text: 'Call out to see if anyone is here.',
-            type: 'charm',
-            requirements: [
-              SceneUtils.createChoiceRequirement('companion', 'kael', '==')
-            ]
-          }
-        ],
-        onChoice: (choiceId, state) => {
-          switch (choiceId) {
-            case 'search-carefully':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('skill', 'insight', 2, '+'),
-                  SceneUtils.createConsequence('flag', 'foundAncientWeapon', true, '=')
-                ],
-                nextPhase: 'discovery'
-              };
-            case 'examine-forge':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('skill', 'arcana', 3, '+'),
-                  SceneUtils.createConsequence('flag', 'understoodForge', true, '=')
-                ],
-                nextPhase: 'forge-awakening'
-              };
-            case 'climb-tower':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('skill', 'stealth', 1, '+')
-                ],
-                nextPhase: 'tower-view'
-              };
-            case 'call-out':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('companion', 'kael', 5, '+')
-                ],
-                nextPhase: 'ghost-encounter'
-              };
-            default:
-              return { consequences: [], nextPhase: 'discovery' };
-          }
+  const { state, dispatch } = useGame();
+  const [scenePhase, setScenePhase] = useState<'exploration' | 'artifact' | 'guardian' | 'completion'>('exploration');
+
+  const handleChoice = (choiceId: string) => {
+    switch (scenePhase) {
+      case 'exploration':
+        if (choiceId === 'search-ruins') {
+          setScenePhase('artifact');
+        } else if (choiceId === 'return-to-map') {
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         }
-      },
-      {
-        id: 'discovery',
-        speaker: 'Narrator',
-        text: (state) => {
-          if (state.storyFlags.foundAncientWeapon) {
-            return 'Your methodical search reveals a chamber hidden beneath rubble. Inside, you discover an ancient weapon—the Emberblade—still glowing with residual shard energy. However, disturbing it has awakened something in the ruins.';
-          }
-          return 'You find scattered artifacts and coins among the debris, but your hurried search has triggered ancient defensive wards. Stone guardians begin to stir...';
-        },
-        choices: [
-          {
-            id: 'take-emberblade',
-            text: 'Claim the Emberblade despite the danger.',
-            type: 'combat',
-            isVisible: (state) => !!state.storyFlags.foundAncientWeapon,
-            skillCheck: {
-              skill: 'combat',
-              difficulty: 25,
-              successConsequences: [
-                SceneUtils.createConsequence('flag', 'hasEmberBlade', true, '='),
-                SceneUtils.createConsequence('skill', 'combat', 5, '+')
-              ],
-              failureConsequences: [
-                SceneUtils.createConsequence('hp', 'current', -15, '+'),
-                SceneUtils.createConsequence('morality', 'score', -5, '+')
-              ]
-            }
-          },
-          {
-            id: 'negotiate-guardians',
-            text: 'Try to communicate with the stone guardians.',
-            type: 'charm',
-            requirements: [
-              SceneUtils.createChoiceRequirement('skill', 20, '>=')
-            ]
-          },
-          {
-            id: 'flee-ruins',
-            text: 'Retreat from the awakened guardians.',
-            type: 'stealth'
-          }
-        ],
-        onChoice: (choiceId, state) => {
-          switch (choiceId) {
-            case 'negotiate-guardians':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('morality', 'score', 10, '+'),
-                  SceneUtils.createConsequence('faction', 'scaledchoir', 5, '+'),
-                  SceneUtils.createConsequence('flag', 'guardianAlliance', true, '=')
-                ],
-                nextPhase: 'guardian-wisdom'
-              };
-            case 'flee-ruins':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('morality', 'score', -5, '+')
-                ],
-                nextScene: 'hollowroot-grove'
-              };
-            default:
-              return { consequences: [], nextPhase: 'completion' };
-          }
+        break;
+        
+      case 'artifact':
+        if (choiceId === 'take-ember-shard') {
+          dispatch({ type: 'ADD_EQUIPMENT', equipment: {
+            id: 'ember-shard',
+            name: 'Ember Shard',
+            type: 'accessory',
+            stats: { attack: 10, insight: 5 },
+            description: 'A fragment of pure fire magic that pulses with ancient power'
+          }});
+          dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 15 });
+          setScenePhase('guardian');
+        } else if (choiceId === 'leave-shard') {
+          dispatch({ type: 'ADJUST_MORALITY', value: 10 });
+          setScenePhase('completion');
         }
-      },
-      {
-        id: 'forge-awakening',
-        speaker: 'Ancient Forge Spirit',
-        background: 'Ethereal Guardian of the Emberforge',
-        text: 'Your touch awakens me from centuries of slumber. I am the guardian of this forge, keeper of the old ways. The shard energy you carry resonates with ancient purpose. Will you help restore what was lost, or merely take what you desire?',
-        choices: [
-          {
-            id: 'offer-restoration',
-            text: 'Offer to help restore the forge to its former glory.',
-            type: 'insight',
-            requirements: [
-              SceneUtils.createChoiceRequirement('background', 'Blacksmith', '==')
-            ]
-          },
-          {
-            id: 'seek-knowledge',
-            text: 'Ask the spirit to teach you ancient smithing secrets.',
-            type: 'charm'
-          },
-          {
-            id: 'demand-power',
-            text: 'Demand the forge spirit grant you its power.',
-            type: 'combat'
-          }
-        ],
-        onChoice: (choiceId, state) => {
-          switch (choiceId) {
-            case 'offer-restoration':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('morality', 'score', 20, '+'),
-                  SceneUtils.createConsequence('skill', 'arcana', 10, '+'),
-                  SceneUtils.createConsequence('flag', 'forgeRestored', true, '='),
-                  SceneUtils.createConsequence('flag', 'hasLegendaryForgeAccess', true, '=')
-                ],
-                nextPhase: 'completion'
-              };
-            case 'seek-knowledge':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('skill', 'insight', 5, '+'),
-                  SceneUtils.createConsequence('skill', 'arcana', 3, '+'),
-                  SceneUtils.createConsequence('flag', 'learnedAncientSecrets', true, '=')
-                ],
-                nextPhase: 'completion'
-              };
-            case 'demand-power':
-              return {
-                consequences: [
-                  SceneUtils.createConsequence('morality', 'score', -15, '+'),
-                  SceneUtils.createConsequence('hp', 'current', -10, '+'),
-                  SceneUtils.createConsequence('skill', 'combat', 3, '+')
-                ],
-                nextPhase: 'hostile-spirit'
-              };
-            default:
-              return { consequences: [], nextPhase: 'completion' };
-          }
+        break;
+        
+      case 'guardian':
+        if (choiceId === 'fight-guardian') {
+          dispatch({ type: 'ADJUST_HP', value: -20 });
+          dispatch({ type: 'ADD_EQUIPMENT', equipment: {
+            id: 'guardian-blessing',
+            name: 'Guardian\'s Blessing',
+            type: 'accessory',
+            stats: { defense: 15, attack: 5 },
+            description: 'The blessing of an ancient fire guardian, granting protection and strength'
+          }});
+          setScenePhase('completion');
+        } else if (choiceId === 'negotiate') {
+          dispatch({ type: 'ADJUST_MORALITY', value: 15 });
+          dispatch({ type: 'ADD_EQUIPMENT', equipment: {
+            id: 'ancient-knowledge',
+            name: 'Ancient Knowledge',
+            type: 'tool',
+            stats: { insight: 10, charm: 5 },
+            description: 'Deep understanding of the ancient arts and forgotten lore'
+          }});
+          setScenePhase('completion');
         }
-      },
-      {
-        id: 'completion',
-        speaker: 'Narrator',
-        text: (state) => {
-          if (state.storyFlags.forgeRestored) {
-            return 'The forge roars back to life, ancient fires rekindling with your help. The spirit bestows upon you knowledge of legendary crafting techniques and access to the forge for future use. New paths have opened across the realm.';
-          } else if (state.storyFlags.guardianAlliance) {
-            return 'The stone guardians bow in respect, recognizing your wisdom and peaceful intent. They grant you safe passage and reveal hidden paths through the realm.';
-          }
-          return 'You emerge from the ruins changed by your experience. The ancient power of the Emberforge has left its mark on your journey.';
-        },
-        choices: [],
-        onEnter: (state) => {
-          const consequences = [];
-          
-          // Unlock new scenes based on actions
-          if (state.storyFlags.forgeRestored) {
-            consequences.push(SceneUtils.createConsequence('scene', 'shardspire-citadel', 'unlock', '='));
-            consequences.push(SceneUtils.createConsequence('scene', 'crystal-caverns', 'unlock', '='));
-          }
-          
-          if (state.storyFlags.guardianAlliance) {
-            consequences.push(SceneUtils.createConsequence('scene', 'hidden-sanctuary', 'unlock', '='));
-          }
-          
-          // Always unlock basic progression
-          consequences.push(SceneUtils.createConsequence('scene', 'merchant-crossroads', 'unlock', '='));
-          
-          return consequences;
-        }
-      }
-    ],
-    initialPhase: 'entrance',
-    onSceneEnter: (state) => {
-      // Grant companion if Kael loyalty is high enough
-      if (state.companionKaelLoyalty > 60 && !state.activeCompanions.includes('kael')) {
-        return [SceneUtils.createConsequence('companion', 'kael', 'add', '=')];
-      }
-      return [];
+        break;
+        
+      case 'completion':
+        dispatch({ type: 'SET_STORY_FLAG', flag: 'emberforge-explored', value: true });
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+        break;
     }
   };
 
-  return <SceneBuilder sceneDefinition={sceneDefinition} />;
+  const getContent = () => {
+    switch (scenePhase) {
+      case 'exploration':
+        return {
+          title: '🔥 The Emberforge Ruins',
+          description: `Ancient stone pillars rise from ashen ground, their surfaces still warm to the touch. This was once a great forge where the first Ember Shards were crafted. Now only whispers of flame dance between the crumbling stones.
+
+The air hums with residual magic, and you sense something powerful still lies hidden among the ruins.`,
+          choices: [
+            { id: 'search-ruins', text: '🔍 Search the ruins thoroughly', consequences: 'Might find powerful artifacts' },
+            { id: 'return-to-map', text: '↩️ Return to world map', consequences: 'Leave the ruins unexplored' }
+          ]
+        };
+        
+      case 'artifact':
+        return {
+          title: '✨ The Ember Shard',
+          description: `Deep within the central forge, you discover a pulsing Ember Shard—a fragment of pure fire magic that radiates warmth and power. The shard calls to you, promising great strength to those who wield it.
+
+But ancient warnings carved into the stone speak of guardians who protect such treasures.`,
+          choices: [
+            { id: 'take-ember-shard', text: '⚡ Take the Ember Shard', consequences: '+Ember Shard, +15 Emberguard faction, awaken guardian' },
+            { id: 'leave-shard', text: '🙏 Leave the shard undisturbed', consequences: '+10 Morality, respect ancient laws' }
+          ]
+        };
+        
+      case 'guardian':
+        return {
+          title: '⚔️ The Flame Guardian',
+          description: `A towering figure of living flame and molten stone emerges from the forge's heart. The Guardian's eyes burn with ancient wisdom and protective fury. It speaks in a voice like crackling fire:
+
+"Mortal, you have claimed what was not yours to take. Face my trial or return what you have stolen."`,
+          choices: [
+            { id: 'fight-guardian', text: '⚔️ Fight the Guardian', consequences: '-20 HP, +Guardian\'s Blessing if victorious' },
+            { id: 'negotiate', text: '🤝 Seek to negotiate', consequences: '+15 Morality, +Ancient Knowledge' }
+          ]
+        };
+        
+      case 'completion':
+        return {
+          title: '🏛️ Ruins Explored',
+          description: `The Emberforge Ruins have revealed their secrets to you. Whether through combat or wisdom, you have proven yourself worthy of the ancient powers that still linger here.
+
+The flames seem to burn brighter as you prepare to leave, as if acknowledging your presence.`,
+          choices: [
+            { id: 'continue', text: '🗺️ Return to the world map', consequences: 'Continue your journey' }
+          ]
+        };
+    }
+  };
+
+  const content = getContent();
+
+  return (
+    <div className="min-h-screen atmospheric-background floating-particles">
+      <div className="max-w-4xl mx-auto space-y-6 p-4 pt-20">
+        
+        {/* Scene Image */}
+        <Card className="overflow-hidden border-primary/20">
+          <div className="aspect-[16/9] relative">
+            <div 
+              className="w-full h-full bg-cover bg-center"
+              style={{ backgroundImage: `url(${sceneImage})` }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
+            
+            <div className="absolute bottom-4 left-4 right-4">
+              <h1 className="text-2xl md:text-3xl font-decorative font-bold text-primary mb-2 drop-shadow-lg">
+                {content.title}
+              </h1>
+            </div>
+          </div>
+        </Card>
+
+        {/* Scene Content */}
+        <Card className="bg-card/95 backdrop-blur-sm border-primary/20">
+          <div className="p-6 space-y-6">
+            
+            {/* Description */}
+            <div className="prose prose-invert max-w-none">
+              <p className="text-foreground text-base leading-relaxed whitespace-pre-line">
+                {content.description}
+              </p>
+            </div>
+
+            <Separator className="bg-border/30" />
+
+            {/* Choices */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-decorative font-semibold text-primary">Choose Your Action</h3>
+              
+              <div className="grid gap-3">
+                {content.choices.map((choice) => (
+                  <Card 
+                    key={choice.id}
+                    className="bg-background/60 border-border/40 hover:border-primary/50 transition-all duration-200 cursor-pointer hover:bg-background/80"
+                    onClick={() => handleChoice(choice.id)}
+                  >
+                    <div className="p-4">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <p className="text-foreground font-medium mb-1 text-base">
+                            {choice.text}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {choice.consequences}
+                          </p>
+                        </div>
+                        <Button variant="outline" size="sm">
+                          Choose
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
 }
