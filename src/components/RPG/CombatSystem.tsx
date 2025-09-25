@@ -46,8 +46,8 @@ const playerActions: CombatAction[] = [
     id: 'basic-attack',
     name: 'Strike',
     type: 'attack',
-    damage: 15,
-    accuracy: 85,
+    damage: 18,
+    accuracy: 90,
     description: 'A basic weapon attack.'
   },
   {
@@ -208,7 +208,8 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
         if (enemyAction.type === 'attack') {
           if (Math.random() * 100 <= enemyAction.accuracy) {
-            damage = (enemyAction.damage || enemy.attack) + Math.floor(Math.random() * 5);
+            const base = (enemyAction.damage || enemy.attack);
+            damage = Math.max(1, Math.floor(base * 0.7)) + Math.floor(Math.random() * 3);
             dispatch({ type: 'ADJUST_HP', value: -damage });
             message = `${enemy.name} attacks you for ${damage} damage!`;
           } else {

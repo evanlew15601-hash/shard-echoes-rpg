@@ -79,8 +79,8 @@ export function DialogueSystem({
         return state.background === req.value;
       
       case 'flag':
-        const flagKey = req.target as keyof typeof state;
-        return state[flagKey] === req.value;
+        if (!req.target) return false;
+        return state.storyFlags?.[req.target] === req.value;
       
       default:
         return true;

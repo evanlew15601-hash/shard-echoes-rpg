@@ -130,11 +130,25 @@ const mapLocations: MapLocation[] = [
 export function WorldMap() {
   const { state, dispatch } = useGame();
 
+  // Only allow travel to implemented scenes to avoid "Scene Not Found"
+  const implementedScenes = new Set([
+    'prologue-awakening',
+    'the-woundroot',
+    'thornwall-village',
+    'village-quest',
+    'skill-training',
+    'tutorial-ending',
+    'emberforge-ruins',
+    'hermit-cave'
+  ]);
+
   const closeMap = () => {
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
   };
 
   const travelToLocation = (locationId: string) => {
+    if (!implementedScenes.has(locationId)) return;
+    dispatch({ type: 'UNLOCK_SCENE', scene: locationId });
     dispatch({ type: 'SET_SCENE', scene: locationId });
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
   };

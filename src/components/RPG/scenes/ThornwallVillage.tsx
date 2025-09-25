@@ -30,12 +30,15 @@ export function ThornwallVillage() {
         } else if (choiceId === 'guard-post') {
           setScenePhase('guard-post');
         } else if (choiceId === 'investigate-woundroot') {
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'the-woundroot' });
           dispatch({ type: 'SET_SCENE', scene: 'the-woundroot' });
           return;
         } else if (choiceId === 'start-village-quest') {
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
           dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
           return;
         } else if (choiceId === 'visit-training-grounds') {
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'skill-training' });
           dispatch({ type: 'SET_SCENE', scene: 'skill-training' });
           return;
         } else if (choiceId === 'inn') {
