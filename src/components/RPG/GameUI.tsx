@@ -26,7 +26,38 @@ const portraitOptions = [
 export function GameUI() {
   const { state, dispatch } = useGame();
 
+  const worldMapUnlocked =
+    state.storyFlags.worldMapUnlocked === true ||
+    state.storyFlags['tutorial-completed'] === true;
+
+  const getCompanionName = (id: string) => {
+    switch (id) {
+      case 'kael':
+        return 'Kael';
+      case 'lyra':
+        return 'Lyra';
+      case 'thorn':
+        return 'Thorn';
+      default:
+        return id;
+    }
+  };
+
+  const getCompanionLoyalty = (id: string) => {
+    switch (id) {
+      case 'kael':
+        return state.companionKaelLoyalty;
+      case 'lyra':
+        return state.companionLyraLoyalty;
+      case 'thorn':
+        return state.companionThornLoyalty;
+      default:
+        return 0;
+    }
+  };
+
   const openWorldMap = () => {
+    if (!worldMapUnlocked) return;
     dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
   };
 
@@ -100,17 +131,19 @@ export function GameUI() {
 
         {/* Action Buttons */}
         <div className="flex gap-2 pointer-events-auto">
-          <Button 
-            variant="dialogue" 
-            size="icon"
-            onClick={openWorldMap}
-            className="shadow-deep"
-          >
-            <Map className="w-4 h-4" />
-          </Button>
+          {worldMapUnlocked && (
+            <Button 
+              variant="dialogue" 
+              size="icon"
+              onClick={openWorldMap}
+              className="shadow-deep"
+            >
+              <Map className="w-4 h-4" />
+            </Button>
+          )}
         </div>
 
-        {/* Faction Standing (Compact) */}
+        {/* Faction Standing & Party (Compact) */}
         <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto min-w-[160px] md:min-w-[200px]">
           <div className="p-2 md:p-4 space-y-2">
             <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs mb-2">
@@ -164,6 +197,27 @@ export function GameUI() {
                 </div>
               </div>
             </div>
+
+            {state.activeCompanions.length > 0 && (
+              <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
+                <div className="flex items-center gap-1">
+                  <Users className="w-3 h-3 text-primary" />
+                  <span className="text-muted-foreground font-medium">Active Companions</span>
+                </div>
+                <div className="space-y-1">
+                  {state.activeCompanions.map((companionId) => (
+                    <div key={companionId} className="flex items-center justify-between">
+                      <span className="text-foreground">
+                        {getCompanionName(companionId)}
+                      </span>
+                      <Badge variant="outline" className="text-[10px] md:text-[11px]">
+                        Loyalty: {getCompanionLoyalty(companionId)}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </Card>
       </div>

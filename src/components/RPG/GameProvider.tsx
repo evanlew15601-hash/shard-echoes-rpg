@@ -116,6 +116,7 @@ type GameAction =
   | { type: 'EQUIP_ITEM'; item: Equipment }
   | { type: 'SET_MAIN_QUEST_PATH'; path: GameState['mainQuestPath'] }
   | { type: 'ADD_COMPANION'; companion: string }
+  | { type: 'ADJUST_SKILL_POINTS'; value: number }
   | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] };
 
 const initialState: GameState = {
@@ -185,7 +186,12 @@ const initialState: GameState = {
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'START_GAME':
-      return { ...state, gameStarted: true, gamePhase: 'character-creation' };
+      // Reset to a fresh game state while entering character creation
+      return { 
+        ...initialState, 
+        gameStarted: true, 
+        gamePhase: 'character-creation' 
+      };
     
     case 'SET_CHARACTER_BACKGROUND':
       return { ...state, background: action.background };
@@ -267,6 +273,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           ...state.skills,
           [action.skill]: Math.max(0, Math.min(100, state.skills[action.skill] + action.value))
         }
+      };
+
+    case 'ADJUST_SKILL_POINTS':
+      return {
+        ...state,
+        skillPoints: Math.max(0, state.skillPoints + action.value)
       };
 
     case 'ADD_EQUIPMENT':

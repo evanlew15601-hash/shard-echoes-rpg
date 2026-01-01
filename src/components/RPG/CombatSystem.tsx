@@ -77,10 +77,10 @@ const playerActions: CombatAction[] = [
     type: 'attack',
     damage: 20,
     accuracy: 95,
-    description: 'A careful, aimed attack with high accuracy.',
+    description: 'A careful, aimed attack with high accuracy. Favored by outlanders who have learned to survive on the blade\'s edge.',
     requirements: {
       type: 'background',
-      value: 'Ranger'
+      value: 'Outlander'
     }
   }
 ];
@@ -268,11 +268,19 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       {/* Combat Header */}
       <div className="relative z-10 p-4">
         <Card className="bg-card/95 backdrop-blur-sm border-destructive/30 shadow-deep">
-          <div className="p-4">
-            <div className="flex items-center justify-between mb-4">
+          <div className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-destructive">Combat</h2>
               <Badge variant="destructive">Turn: {currentTurn === 'player' ? 'Your Turn' : 'Enemy Turn'}</Badge>
             </div>
+
+            {/* Lightweight tutorial hint */}
+            <p className="text-xs text-muted-foreground">
+              Use <span className="font-semibold">attacks</span> to damage foes,{" "}
+              <span className="font-semibold">Guard</span> to recover stamina, and{" "}
+              <span className="font-semibold">Shard</span> abilities when you have shard power or fragments. You can always{" "}
+              <span className="font-semibold">attempt to escape</span> if the fight turns against you.
+            </p>
             
             {/* Player Status */}
             <div className="grid grid-cols-2 gap-4">

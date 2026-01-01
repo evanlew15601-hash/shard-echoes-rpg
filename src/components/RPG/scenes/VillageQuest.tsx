@@ -99,10 +99,13 @@ export function VillageQuest() {
         dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestComplete', value: true });
         dispatch({ type: 'UNLOCK_SCENE', scene: 'the-woundroot' });
         dispatch({ type: 'COMPLETE_SCENE', scene: 'village-quest' });
+        // Reward the player with a few skill points for completing their first major investigation
+        dispatch({ type: 'ADJUST_SKILL_POINTS', value: 3 });
         
-        // Return to village or world map
+        // Return to village or move toward the wider world
         if (choiceId === 'prepare-departure') {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'village-quest-completed', value: true });
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'tutorial-ending' });
           dispatch({ type: 'SET_SCENE', scene: 'tutorial-ending' });
         }
         break;

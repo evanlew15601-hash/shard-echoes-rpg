@@ -73,7 +73,8 @@ export function ThornwallVillage() {
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
           dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 15 });
         } else if (choiceId === 'ask-about-dangers') {
-          dispatch({ type: 'UNLOCK_SCENE', scene: 'bandit-camp' });
+          // Bandit activity is real, but the camp itself will be explored in a later chapter
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'heardBanditRumors', value: true });
         }
         setScenePhase('exploration');
         break;
@@ -92,6 +93,9 @@ export function ThornwallVillage() {
   const getSceneContent = () => {
     const hasKael = state.activeCompanions.includes('kael');
     const knownWoundroot = state.storyFlags.knownWoundrootLocation;
+    const worldMapUnlocked =
+      state.storyFlags.worldMapUnlocked === true ||
+      state.storyFlags['tutorial-completed'] === true;
     
     switch (scenePhase) {
       case 'arrival':
@@ -309,15 +313,17 @@ export function ThornwallVillage() {
                 </div>
               )}
               
-              <div className="text-center">
-                <Button 
-                  variant="outline" 
-                  onClick={() => dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' })}
-                  className="mt-4"
-                >
-                  Open World Map
-                </Button>
-              </div>
+              {worldMapUnlocked && (
+                <div className="text-center">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' })}
+                    className="mt-4"
+                  >
+                    Open World Map
+                  </Button>
+                </div>
+              )}
             </div>
           </Card>
         </div>

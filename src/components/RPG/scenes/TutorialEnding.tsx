@@ -16,7 +16,11 @@ export function TutorialEnding() {
 
       case 'farewell':
         if (choiceId === 'leave-thornwall') {
+          // Mark the tutorial as complete and unlock the world map for free exploration
           dispatch({ type: 'SET_STORY_FLAG', flag: 'tutorial-completed', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
+          // Optionally unlock the northern gate as the symbolic exit from the valley
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'north-gate' });
           dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         }
         break;
@@ -24,6 +28,8 @@ export function TutorialEnding() {
   };
 
   const getSceneData = () => {
+    const hasKael = state.activeCompanions.includes('kael');
+
     switch (scenePhase) {
       case 'departure':
         return {
@@ -32,16 +38,16 @@ export function TutorialEnding() {
 
 "You have proven yourself capable, young one. The corruption at the Woundroot has been contained, and the village is safer for your efforts. But this is only the beginning of your journey."
 
-${state.storyFlags['kael-companion'] ? 'Kael adjusts his pack beside you, ready for whatever lies ahead.' : ''}
+${hasKael ? 'Kael adjusts his pack beside you, ready for whatever lies ahead.' : ''}
 
-The elder unfurls an ancient map showing the broader realm of Embervale. "Greater challenges await beyond our borders. Ancient ruins hold forgotten secrets, and the corruption you've witnessed here spreads from a deeper source."`,
+The elder unfurls an ancient map showing the broader realm of Embervale. "Greater challenges await beyond our borders. Ancient ruins hold forgotten secrets, and the corruption you\'ve witnessed here spreads from a deeper source."`,
           choices: [
             { id: 'continue-journey', text: 'Accept the map and prepare to leave' }
           ]
         };
 
       case 'farewell':
-        const companionText = state.storyFlags['kael-companion'] 
+        const companionText = hasKael 
           ? '"Where you go, I follow," Kael says with determination. "We make a good team."'
           : 'You may be traveling alone, but the skills you\'ve learned will serve you well.';
 

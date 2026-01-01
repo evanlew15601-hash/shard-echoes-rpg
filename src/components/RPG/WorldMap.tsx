@@ -130,6 +130,10 @@ const mapLocations: MapLocation[] = [
 export function WorldMap() {
   const { state, dispatch } = useGame();
 
+  const worldMapUnlocked =
+    state.storyFlags.worldMapUnlocked === true ||
+    state.storyFlags['tutorial-completed'] === true;
+
   // Only allow travel to implemented scenes to avoid "Scene Not Found"
   const implementedScenes = new Set([
     'prologue-awakening',
@@ -139,7 +143,8 @@ export function WorldMap() {
     'skill-training',
     'tutorial-ending',
     'emberforge-ruins',
-    'hermit-cave'
+    'hermit-cave',
+    'north-gate'
   ]);
 
   const closeMap = () => {
@@ -147,6 +152,7 @@ export function WorldMap() {
   };
 
   const travelToLocation = (locationId: string) => {
+    if (!worldMapUnlocked) return;
     if (!implementedScenes.has(locationId)) return;
     dispatch({ type: 'UNLOCK_SCENE', scene: locationId });
     dispatch({ type: 'SET_SCENE', scene: locationId });
@@ -189,12 +195,17 @@ export function WorldMap() {
         {/* Header */}
         <div className="absolute top-4 left-4 right-4 z-10">
           <Card className="bg-card/90 backdrop-blur-sm border-primary/20">
-            <div className="p-4 flex items-center justify-between">
+            <div className="p-4 flex items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-bold text-foreground">Thornwall Valley</h1>
                 <p className="text-sm text-muted-foreground">
                   A remote frontier settlement at the edge of the known world
                 </p>
+                {!worldMapUnlocked && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    The map is not yet fully available. Complete your time in Thornwall to unlock free travel.
+                  </p>
+                )}
               </div>
               <Button variant="outline" size="icon" onClick={closeMap}>
                 <X className="w-4 h-4" />
@@ -208,7 +219,8 @@ export function WorldMap() {
           {mapLocations.map((location) => {
             const Icon = getLocationIcon(location.type);
             const isCurrentLocation = state.currentScene === location.id;
-            const isUnlocked = location.unlocked || state.unlockedScenes.includes(location.id);
+            const isUnlockedFromState = state.unlockedScenes.includes(location.id);
+            const isUnlocked = worldMapUnlocked && (location.unlocked || isUnlockedFromState);
             
             return (
               <button
