@@ -116,6 +116,7 @@ type GameAction =
   | { type: 'EQUIP_ITEM'; item: Equipment }
   | { type: 'SET_MAIN_QUEST_PATH'; path: GameState['mainQuestPath'] }
   | { type: 'ADD_COMPANION'; companion: string }
+  | { type: 'REMOVE_COMPANION'; companion: string }
   | { type: 'ADJUST_SKILL_POINTS'; value: number }
   | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] };
 
@@ -306,6 +307,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         };
       }
       return state;
+
+    case 'REMOVE_COMPANION':
+      return {
+        ...state,
+        activeCompanions: state.activeCompanions.filter(
+          companionId => companionId !== action.companion
+        )
+      };
 
     case 'APPLY_CONSEQUENCES':
       let newState = { ...state };

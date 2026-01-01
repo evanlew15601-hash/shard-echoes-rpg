@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
 import { Heart, Sword, Eye, Users, Map } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PartyManager } from './PartyManager';
 import portrait01 from '@/assets/portrait-01.jpg';
 import portrait02 from '@/assets/portrait-02.jpg';
 import portrait03 from '@/assets/portrait-03.jpg';
@@ -25,6 +26,7 @@ const portraitOptions = [
 
 export function GameUI() {
   const { state, dispatch } = useGame();
+  const [showPartyManager, setShowPartyManager] = React.useState(false);
 
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
@@ -62,12 +64,16 @@ export function GameUI() {
   };
 
   return (
-    <div className="fixed top-2 left-2 right-2 z-50 pointer-events-none">
-      <div className="flex justify-between items-start gap-2 md:gap-4">
+    <>
+      {showPartyManager && (
+        <PartyManager onClose={() => setShowPartyManager(false)} />
+      )}
+      <div className="fixed top-2 left-2 right-2 z-50 pointer-events-none">
+        <div className="flex justify-between items-start gap-2 md:gap-4">
         
-        {/* Character Info Panel */}
-        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto min-w-[240px] md:min-w-[280px]">
-          <div className="p-2 md:p-4 space-y-2 md:space-y-3">
+          {/* Character Info Panel */}
+          <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto min-w-[240px] md:min-w-[280px]">
+            <div className="p-2 md:p-4 space-y-2 md:space-y-3">
             
             {/* Character Name & Portrait */}
             <div className="flex items-center gap-2 md:gap-3">
@@ -141,6 +147,14 @@ export function GameUI() {
               <Map className="w-4 h-4" />
             </Button>
           )}
+          <Button
+            variant="dialogue"
+            size="icon"
+            onClick={() => setShowPartyManager(true)}
+            className="shadow-deep"
+          >
+            <Users className="w-4 h-4" />
+          </Button>
         </div>
 
         {/* Faction Standing & Party (Compact) */}
@@ -222,5 +236,6 @@ export function GameUI() {
         </Card>
       </div>
     </div>
+    </>
   );
 }
