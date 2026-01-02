@@ -1,6 +1,6 @@
 import React from 'react';
 import { SceneBuilder, SceneDefinition, SceneUtils } from '../SceneBuilder';
-import sceneImage from '@/assets/embervale-hero.jpg';
+import sceneImage from '@/assets/scene-awakening.jpg';
 
 const hermitSceneDefinition: SceneDefinition = {
   config: {

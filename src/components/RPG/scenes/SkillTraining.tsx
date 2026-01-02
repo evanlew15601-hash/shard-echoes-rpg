@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Sword, Eye, Heart, Zap, Users } from 'lucide-react';
+import sceneTraining from '@/assets/scene-emberforge.jpg';
 
 export function SkillTraining() {
   const { state, dispatch } = useGame();
@@ -171,7 +172,20 @@ export function SkillTraining() {
     <div className="min-h-screen atmospheric-background floating-particles relative overflow-hidden">
       
       {/* Training Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/20 to-background/90" />
+      <div className="absolute inset-0">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-55 parallax-layer-1 pixel-perfect"
+          style={{ backgroundImage: `url(${sceneTraining})` }}
+        />
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
+          style={{
+            backgroundImage: `url(${sceneTraining})`,
+            filter: 'blur(2px) contrast(1.2) saturate(1.1)'
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/25 to-background/90" />
+      </div>
       
       {/* Skill Overview Panel */}
       <div className="fixed top-20 left-4 z-30">

@@ -20,6 +20,7 @@ interface CombatAction {
     type: 'background' | 'equipment' | 'shard';
     value: string;
   };
+  companion?: 'kael' | 'lyra' | 'thorn';
 }
 
 interface Enemy {
@@ -83,8 +84,30 @@ const playerActions: CombatAction[] = [
       type: 'background',
       value: 'Outlander'
     }
-  }
-];
+  },
+  {
+    id: 'kael-shield-bash',
+    name: 'Kael: Shield Bash',
+    type: 'special',
+    damage: 22,
+    accuracy: 85,
+    cooldown: 2,
+    description: 'Kael surges forward with a brutal shield bash that staggers the foe.',
+    companion: 'kael'
+  },
+  {
+    id: 'lyra-pin-down',
+    name: 'Lyra: Pinning Shot',
+    type: 'special',
+    damage: 18,
+    accuracy: 95,
+    cooldown: 1,
+    description: 'Lyra looses a precise arrow that pins the enemy in place.',
+    companion: 'lyra'
+  },
+  {
+    id: 'thorn-verdant-ward',
+    name: 'Thorn: Verdant
 
 export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: CombatSystemProps) {
   const { state, dispatch } = useGame();
@@ -138,6 +161,13 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
   const getAvailableActions = () => {
     return playerActions.filter(action => {
+      // Companion-specific actions only appear if that companion is active
+      if (action.companion) {
+        if (action.companion === 'kael' && !hasKael) return false;
+        if (action.companion === 'lyra' && !hasLyra) return false;
+        if (action.companion === 'thorn' && !hasThorn) return false;
+      }
+
       // Check requirements
       if (action.requirements) {
         const { type, value } = action.requirements;
@@ -168,6 +198,15 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       case 'attack': {
         const accuracyBonus = hasLyra ? 5 : 0;
         const effectiveAccuracy = Math.min(99, action.accuracy + accuracyBonus);
+        const actorName =
+          action.companion === 'kael'
+            ? 'Kael'
+            : action.companion === 'lyra'
+            ? 'Lyra'
+            : action.companion === 'thorn'
+            ? 'Thorn'
+            : 'You';
+
         if (Math.random() * 100 <= effectiveAccuracy) {
           const base = action.damage || 0;
           const skillBonus = Math.floor(combatSkill / 5); // +0 to +20
@@ -178,9 +217,9 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
               ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
               : enemy
           ));
-          message = `You hit ${target!.name} for ${damage} damage!`;
+          message = `${actorName} hits ${target!.name} for ${damage} damage!`;
         } else {
-          message = `Your attack on ${target!.name} missed!`;
+          message = `${actorName}'s attack on ${target!.name} misses!`;
         }
         break;
       }
@@ -213,6 +252,57 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
           message = 'The shard energy fizzles out harmlessly.';
         }
         if (action.cost) setPlayerStamina(prev => prev - action.cost);
+        break;
+      }
+
+      case 'special': {
+        const actorName =
+          action.companion === 'kael'
+            ? 'Kael'
+            : action.companion === 'lyra'
+            ? 'Lyra'
+            : action.companion === 'thorn'
+            ? 'Thorn'
+            : 'You';
+
+        if (action.id === 'thorn-verdant-ward') {
+          const healBase = 15;
+          const loyaltyBonus = Math.floor(state.companionThornLoyalty / 20);
+          const healAmount = healBase + loyaltyBonus;
+          dispatch({ type: 'ADJUST_HP', value: healAmount });
+          setPlayerStamina(prev => Math.min(100, prev + 20));
+          message = `${actorName} calls up a verdant ward, restoring ${healAmount} health and bolstering your stamina.`;
+          break;
+        }
+
+        const effectiveAccuracy = Math.min(99, action.accuracy);
+        if (!target) {
+          message = `${actorName} looks for an enemy, but the battle is already over.`;
+          break;
+        }
+
+        if (Math.random() * 100 <= effectiveAccuracy) {
+          const base = action.damage || 0;
+          let loyaltyBonus = 0;
+          if (action.companion === 'kael') {
+            loyaltyBonus = Math.floor(state.companionKaelLoyalty / 20);
+          } else if (action.companion === 'lyra') {
+            loyaltyBonus = Math.floor(state.companionLyraLoyalty / 20);
+          }
+          const skillBonus = Math.floor(combatSkill / 6);
+          damage = base + loyaltyBonus + skillBonus + Math.floor(Math.random() * 5);
+
+          setCombatEnemies(prev =>
+            prev.map(enemy =>
+              enemy.id === target.id
+                ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
+                : enemy
+            )
+          );
+          message = `${actorName} unleashes a signature maneuver on ${target.name}, dealing ${damage} damage!`;
+        } else {
+          message = `${actorName}'s special maneuver fails to connect with ${target.name}.`;
+        }
         break;
       }
     }

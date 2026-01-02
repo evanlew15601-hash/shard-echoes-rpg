@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
+import { ChoiceEngine } from '../ChoiceEngine';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import sceneVillageQuest from '@/assets/scene-awakening.jpg';
 
 export function VillageQuest() {
   const { state, dispatch } = useGame();
@@ -13,6 +15,20 @@ export function VillageQuest() {
     mysteriousFootprints: false,
     corruptedCrystal: false
   });
+
+  const runSkillCheck = (skill: keyof typeof state.skills, difficulty: number) => {
+    const skillValue = ChoiceEngine.getSkillBonus(skill, state);
+    const roll = Math.random() * 100;
+    const total = roll + skillValue;
+    const success = total >= difficulty;
+
+    return {
+      success,
+      skillValue,
+      roll: Math.round(roll),
+      total: Math.round(total)
+    };
+  };
 
   const handleChoice = (choiceId: string) => {
     const currentPhase = questPhase;
@@ -67,41 +83,98 @@ export function VillageQuest() {
         }
         break;
 
-      case 'discovery':
+      case 'discovery': {
         if (choiceId === 'confront-directly') {
-          dispatch({ type: 'ADJUST_MORALITY', value: 5 });
+          const result = runSkillCheck('combat', 65);
+          if (result.success) {
+            dispatch({ type: 'ADJUST_MORALITY', value: 8 });
+            dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 10 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestConfrontSuccess', value: true });
+          } else {
+            dispatch({ type: 'ADJUST_MORALITY', value: 2 });
+            dispatch({ type: 'ADJUST_HP', value: -10 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestConfrontSuccess', value: false });
+          }
           dispatch({ type: 'SET_STORY_FLAG', flag: 'confrontedDirectly', value: true });
         } else if (choiceId === 'gather-more-evidence') {
-          dispatch({ type: 'ADJUST_SKILL', skill: 'stealth', value: 10 });
+          const result = runSkillCheck('stealth', 55);
           dispatch({ type: 'SET_STORY_FLAG', flag: 'gatheredSecretEvidence', value: true });
+          if (result.success) {
+            dispatch({ type: 'ADJUST_SKILL', skill: 'stealth', value: 10 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestStealthSuccess', value: true });
+          } else {
+            dispatch({ type: 'ADJUST_SKILL', skill: 'stealth', value: 5 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestStealthSuccess', value: false });
+          }
         } else if (choiceId === 'negotiate-peaceful') {
-          dispatch({ type: 'ADJUST_SKILL', skill: 'charm', value: 10 });
-          dispatch({ type: 'ADJUST_MORALITY', value: 15 });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'negotiatedPeacefully', value: true });
+          const result = runSkillCheck('charm', 65);
+          if (result.success) {
+            dispatch({ type: 'ADJUST_SKILL', skill: 'charm', value: 10 });
+            dispatch({ type: 'ADJUST_MORALITY', value: 20 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'negotiatedPeacefully', value: true });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestNegotiationSuccess', value: true });
+          } else {
+            dispatch({ type: 'ADJUST_SKILL', skill: 'charm', value: 5 });
+            dispatch({ type: 'ADJUST_MORALITY', value: 8 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'negotiatedPeacefully', value: true });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestNegotiationSuccess', value: false });
+          }
         }
+        dispatch({ type: 'SET_STORY_FLAG', flag: 'discoveredConspiracy', value: true });
         setQuestPhase('choice');
         break;
+      }
 
-      case 'choice':
+      case 'choice': {
         if (choiceId === 'expose-corruption') {
-          dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 20 });
-          dispatch({ type: 'ADJUST_MORALITY', value: 20 });
+          const result = runSkillCheck('insight', 70);
+          if (result.success) {
+            dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 25 });
+            dispatch({ type: 'ADJUST_MORALITY', value: 20 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestExposeSuccess', value: true });
+          } else {
+            dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 15 });
+            dispatch({ type: 'ADJUST_MORALITY', value: 10 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestExposeSuccess', value: false });
+          }
           dispatch({ type: 'SET_STORY_FLAG', flag: 'exposedCorruption', value: true });
         } else if (choiceId === 'offer-redemption') {
-          dispatch({ type: 'ADJUST_MORALITY', value: 15 });
+          const result = runSkillCheck('charm', 60);
+          if (result.success) {
+            dispatch({ type: 'ADJUST_MORALITY', value: 18 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestRedemptionSuccess', value: true });
+          } else {
+            dispatch({ type: 'ADJUST_MORALITY', value: 10 });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestRedemptionSuccess', value: false });
+          }
           dispatch({ type: 'SET_STORY_FLAG', flag: 'offeredRedemption', value: true });
         } else if (choiceId === 'demand-compensation') {
-          dispatch({ type: 'ADJUST_MORALITY', value: -10 });
-          dispatch({ type: 'ADD_EQUIPMENT', equipment: {
-            id: 'village-reward-gold',
-            name: 'Village Treasury',
-            type: 'accessory',
-            stats: { charm: 5 },
-            description: 'Gold coins from the village treasury.'
-          }});
+          const result = runSkillCheck('charm', 55);
+          if (result.success) {
+            dispatch({ type: 'ADJUST_MORALITY', value: -8 });
+            dispatch({ type: 'ADD_EQUIPMENT', equipment: {
+              id: 'village-reward-gold',
+              name: 'Village Treasury',
+              type: 'accessory',
+              stats: { charm: 5 },
+              description: 'Gold coins from the village treasury.'
+            }});
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestCompensationSuccess', value: true });
+          } else {
+            dispatch({ type: 'ADJUST_MORALITY', value: -12 });
+            dispatch({ type: 'ADD_EQUIPMENT', equipment: {
+              id: 'village-reward-gold',
+              name: 'Partial Village Treasury',
+              type: 'accessory',
+              stats: { charm: 3 },
+              description: 'A smaller purse of coins begrudgingly handed over.'
+            }});
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestCompensationSuccess', value: false });
+          }
         }
         setQuestPhase('resolution');
         break;
+      }
 
       case 'resolution':
         // Complete the quest and unlock next areas
@@ -124,6 +197,9 @@ export function VillageQuest() {
   const getSceneContent = () => {
     const hasKael = state.activeCompanions.includes('kael');
     const evidenceCount = Object.values(evidenceGathered).filter(Boolean).length;
+    const exposeSuccess = state.storyFlags.villageQuestExposeSuccess === true;
+    const redemptionSuccess = state.storyFlags.villageQuestRedemptionSuccess === true;
+    const compensationSuccess = state.storyFlags.villageQuestCompensationSuccess === true;
     
     switch (questPhase) {
       case 'briefing':
@@ -183,17 +259,20 @@ export function VillageQuest() {
             {
               id: 'confront-directly',
               text: 'Confront the conspirators publicly.',
-              type: 'combat' as const
+              type: 'combat' as const,
+              description: ChoiceEngine.getChoiceDescription('combat', state)
             },
             {
               id: 'gather-more-evidence',
               text: 'Gather irrefutable proof first.',
-              type: 'stealth' as const
+              type: 'stealth' as const,
+              description: ChoiceEngine.getChoiceDescription('stealth', state)
             },
             {
               id: 'negotiate-peaceful',
               text: 'Attempt to resolve this peacefully.',
-              type: 'charm' as const
+              type: 'charm' as const,
+              description: ChoiceEngine.getChoiceDescription('charm', state)
             }
           ]
         };
@@ -209,17 +288,20 @@ export function VillageQuest() {
             {
               id: 'expose-corruption',
               text: 'Expose the corruption and demand justice.',
-              type: 'default' as const
+              type: 'insight' as const,
+              description: ChoiceEngine.getChoiceDescription('insight', state)
             },
             {
               id: 'offer-redemption',
               text: 'Offer the conspirators a chance to make amends.',
-              type: 'charm' as const
+              type: 'charm' as const,
+              description: ChoiceEngine.getChoiceDescription('charm', state)
             },
             {
               id: 'demand-compensation',
               text: 'Demand payment from the guilty parties.',
-              type: 'default' as const
+              type: 'charm' as const,
+              description: ChoiceEngine.getChoiceDescription('charm', state)
             }
           ]
         };
@@ -229,10 +311,16 @@ export function VillageQuest() {
           speaker: 'Captain Aldara',
           background: 'Grateful Village Guard',
           text: state.storyFlags.exposedCorruption 
-            ? `"Justice has been served, and the village is safer for your actions. The Emberguard has taken note of your dedication to protecting the innocent. Your next path awaits—perhaps it's time to investigate the source of these shard corruptions."`
+            ? (exposeSuccess
+              ? `"\"Justice has been served cleanly, and the village is safer for your actions. The Emberguard has taken note of your keen eye and steady resolve. Your next path awaits—perhaps it's time to investigate the source of these shard corruptions.\""`
+              : `"\"The corruption has been dragged into the light, though not without turmoil. Some whisper about how harshly events unfolded, but the village is safer for your efforts. The Emberguard will remember that you acted when others hesitated.\""`)
             : state.storyFlags.offeredRedemption 
-            ? `"Your mercy has given these people a second chance, and sometimes that's more powerful than punishment. The village is healing, and your reputation for wisdom precedes you. The path ahead offers new challenges."`
-            : `"The matter is resolved, though some question your methods. Still, the village is secure, and that's what matters. Your investigation has opened new paths for exploration."`,
+            ? (redemptionSuccess
+              ? `"\"Your mercy has given these people a genuine chance to make amends. The village is healing, and your reputation for wisdom precedes you. The path ahead offers new challenges.\""`
+              : `"\"You offered redemption, though not all were ready to accept it. Still, your attempt to temper justice with mercy has not gone unnoticed. The valley will test that compassion again.\""`)
+            : (compensationSuccess
+              ? `"\"The matter is resolved, and the coffers are heavier for it. Some may question your priorities, but no one can deny that you secured tangible aid for the village's recovery.\""`
+              : `"\"The matter is resolved, though some question your methods. Still, the village is secure, and that's what matters. Your investigation has opened new paths for exploration.\""`),
           choices: [
             {
               id: 'prepare-departure',
@@ -257,7 +345,20 @@ export function VillageQuest() {
     <div className="min-h-screen atmospheric-background floating-particles relative overflow-hidden">
       
       {/* Quest Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-secondary/20 via-background/20 to-background/90" />
+      <div className="absolute inset-0">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-55 parallax-layer-1 pixel-perfect"
+          style={{ backgroundImage: `url(${sceneVillageQuest})` }}
+        />
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
+          style={{
+            backgroundImage: `url(${sceneVillageQuest})`,
+            filter: 'blur(2px) contrast(1.2) saturate(1.1)'
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-secondary/20 via-background/25 to-background/90" />
+      </div>
       
       {/* Quest Progress Indicator */}
       <div className="fixed top-20 left-4 z-30">
