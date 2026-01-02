@@ -52,9 +52,28 @@ This must be the dwelling of the hermit the villagers spoke of—the one who kno
       id: 'meeting',
       speaker: 'Hermit',
       background: 'Mountain Sage of Thornwall',
-      text: `Inside the cave, an elderly figure sits cross-legged before a small fire. His eyes are clouded with age, but his gaze seems to see far more than most. Ancient texts and curious artifacts line the cave walls.
+      text: (state) => {
+        const base = `Inside the cave, an elderly figure sits cross-legged before a small fire. His eyes are clouded with age, but his gaze seems to see far more than most. Ancient texts and curious artifacts line the cave walls.
 
-"I have been expecting you, young one," he says in a voice like rustling leaves. "The corruption spreads, and the valley calls for heroes. What brings you to my humble dwelling?"`,
+"I have been expecting you, young one," he says in a voice like rustling leaves. "The corruption spreads, and the valley calls for heroes. What brings you to my humble dwelling?"`;
+
+        const hasKael = state.activeCompanions.includes('kael');
+        const hasLyra = state.activeCompanions.includes('lyra');
+
+        if (hasKael) {
+          return `${base}
+
+His gaze lingers on Kael's armor. "And you bring a knight touched by the old orders," he notes. "The past walks beside you."`;
+        }
+
+        if (hasLyra) {
+          return `${base}
+
+He inclines his head to Lyra. "A watcher of the groves as well. Good. The land needs its guardians now more than ever."`;
+        }
+
+        return base;
+      },
       choices: [
         {
           id: 'ask-about-corruption',
@@ -97,7 +116,10 @@ This must be the dwelling of the hermit the villagers spoke of—the one who kno
       background: 'Keeper of Old Paths',
       text: (state) => {
         const hasScaledChoir = state.factionScaledChoir > 20;
-        return hasScaledChoir
+        const hasKael = state.activeCompanions.includes('kael');
+        const hasLyra = state.activeCompanions.includes('lyra');
+
+        const base = hasScaledChoir
           ? `The hermit nods thoughtfully and reaches for an ancient tome bound in weathered leather.
 
 "The corruption you see is but a symptom," he explains. "Long ago, three powers held the valley in balance—the Emberguard who protected, the Scaled Choir who preserved knowledge, and the Voidwalkers who sought to understand the spaces between."
@@ -108,12 +130,46 @@ He studies you for a long moment. "You already carry the Choir's favor. That pat
 "The corruption you see is but a symptom," he explains. "Long ago, three powers held the valley in balance—the Emberguard who protected, the Scaled Choir who preserved knowledge, and the Voidwalkers who sought to understand the spaces between."
 
 He offers you a small, glowing stone. "This contains a fragment of the old wisdom. It will sharpen your insight into shard-warped places. Will you accept this burden?"`;
+
+        if (hasKael) {
+          return `${base}
+
+Kael listens in respectful silence, jaw tight. "Balance," he murmurs. "We used to talk about that in the Emberguard. Before everything broke."`;
+        }
+
+        if (hasLyra) {
+          return `${base}
+
+Lyra relaxes slightly as the hermit speaks. "The groves feel that imbalance," she says quietly. "The trees lean away from places like Woundroot now."`;
+        }
+
+        return base;
       },
       choices: [
         {
           id: 'accept-wisdom',
           text: 'Accept the hermit’s wisdom and the burden that comes with it.',
-          type: 'insight'
+          type: 'insight',
+          skillCheck: {
+            skill: 'insight',
+            difficulty: 50,
+            successConsequences: [
+              SceneUtils.createConsequence('morality', 'morality', 15, '+'),
+              SceneUtils.createConsequence('equipment', 'hermit-wisdom', {
+                id: 'hermit-wisdom',
+                name: "Hermit's Wisdom",
+                type: 'accessory',
+                stats: { insight: 5 },
+                description: 'Ancient knowledge that grants clarity of thought'
+              }),
+              SceneUtils.createConsequence('flag', 'learned-hermit-wisdom', true),
+              SceneUtils.createConsequence('flag', 'met-hermit', true)
+            ],
+            failureConsequences: [
+              SceneUtils.createConsequence('morality', 'morality', 5, '+'),
+              SceneUtils.createConsequence('flag', 'met-hermit', true)
+            ]
+          }
         },
         {
           id: 'decline-wisdom',
@@ -121,31 +177,10 @@ He offers you a small, glowing stone. "This contains a fragment of the old wisdo
           type: 'default'
         }
       ],
-      onChoice: (choiceId, state) => {
-        if (choiceId === 'accept-wisdom') {
-          const consequences = [
-            SceneUtils.createConsequence('morality', 'morality', 15, '+'),
-            SceneUtils.createConsequence('equipment', 'hermit-wisdom', {
-              id: 'hermit-wisdom',
-              name: "Hermit's Wisdom",
-              type: 'accessory',
-              stats: { insight: 5 },
-              description: 'Ancient knowledge that grants clarity of thought'
-            }),
-            SceneUtils.createConsequence('flag', 'learned-hermit-wisdom', true),
-            SceneUtils.createConsequence('flag', 'met-hermit', true)
-          ];
-          return { consequences, nextPhase: 'departure' };
+      onChoice: (choiceId) => {
+        if (choiceId === 'accept-wisdom' || choiceId === 'decline-wisdom') {
+          return { consequences: [], nextPhase: 'departure' };
         }
-
-        if (choiceId === 'decline-wisdom') {
-          const consequences = [
-            SceneUtils.createConsequence('morality', 'morality', 5, '-'),
-            SceneUtils.createConsequence('flag', 'met-hermit', true)
-          ];
-          return { consequences, nextPhase: 'departure' };
-        }
-
         return { consequences: [] };
       }
     },
@@ -155,13 +190,30 @@ He offers you a small, glowing stone. "This contains a fragment of the old wisdo
       text: (state) => {
         const learned =
           state.storyFlags['learned-hermit-wisdom'] === true;
-        return learned
+        const hasKael = state.activeCompanions.includes('kael');
+        const hasLyra = state.activeCompanions.includes('lyra');
+
+        let base = learned
           ? `The hermit's wisdom weighs heavily in your mind as you prepare to leave. The glowing stone pulses gently in your pack, a reminder of the greater purpose that now guides your steps.
 
 "Use this knowledge well," the hermit calls after you. "The valley's fate may depend on it."`
           : `The hermit watches you with understanding eyes as you take your leave.
 
 "Not all are ready for such burdens," he says gently. "Perhaps our paths will cross again when the time is right."`;
+
+        if (hasKael) {
+          base = `${base}
+
+Kael walks beside you in thoughtful silence for a time. "I didn't expect to hear the Emberguard mentioned up here," he admits. "Maybe we weren't the only ones trying to hold the line."`;
+        }
+
+        if (hasLyra) {
+          base = `${base}
+
+Lyra breathes in the cold mountain air. "The valley keeps sending us guides," she says quietly. "We should listen while we still can."`;
+        }
+
+        return base;
       },
       choices: [
         {

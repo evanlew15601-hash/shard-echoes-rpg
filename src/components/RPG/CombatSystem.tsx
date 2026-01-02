@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { useGame } from './GameProvider';
+import { ChoiceEngine } from './ChoiceEngine';
 import { Sword, Shield, Zap, Heart, Eye, Skull } from 'lucide-react';
 
 interface CombatAction {
@@ -95,6 +96,13 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
   const [combatLog, setCombatLog] = useState<string[]>(['Combat begins!']);
   const [actionCooldowns, setActionCooldowns] = useState<Record<string, number>>({});
 
+  // Derived combat stats based on skills and companions
+  const combatSkill = ChoiceEngine.getSkillBonus('combat', state);
+  const arcanaSkill = ChoiceEngine.getSkillBonus('arcana', state);
+  const hasKael = state.activeCompanions.includes('kael');
+  const hasLyra = state.activeCompanions.includes('lyra');
+  const hasThorn = state.activeCompanions.includes('thorn');
+
   // Initialize turn order based on speed
   useEffect(() => {
     const turnOrder = ['player', ...combatEnemies.map(e => e.id)];
@@ -157,9 +165,14 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
     let message = '';
 
     switch (action.type) {
-      case 'attack':
-        if (Math.random() * 100 <= action.accuracy) {
-          damage = (action.damage || 0) + Math.floor(Math.random() * 5);
+      case 'attack': {
+        const accuracyBonus = hasLyra ? 5 : 0;
+        const effectiveAccuracy = Math.min(99, action.accuracy + accuracyBonus);
+        if (Math.random() * 100 <= effectiveAccuracy) {
+          const base = action.damage || 0;
+          const skillBonus = Math.floor(combatSkill / 5); // +0 to +20
+          const companionBonus = hasKael ? 3 : 0;
+          damage = base + skillBonus + companionBonus + Math.floor(Math.random() * 4);
           setCombatEnemies(prev => prev.map(enemy => 
             enemy.id === target!.id 
               ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
@@ -170,15 +183,26 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
           message = `Your attack on ${target!.name} missed!`;
         }
         break;
+      }
         
-      case 'defend':
-        setPlayerStamina(prev => Math.min(100, prev + 20));
-        message = 'You raise your guard and recover stamina.';
+      case 'defend': {
+        const staminaGain = hasThorn ? 30 : 25;
+        setPlayerStamina(prev => Math.min(100, prev + staminaGain));
+        if (hasThorn) {
+          dispatch({ type: 'ADJUST_HP', value: 5 });
+          message = 'You center yourself and let Thorn steady your breathing, recovering stamina and a little strength.';
+        } else {
+          message = 'You raise your guard and recover stamina.';
+        }
         break;
+      }
         
-      case 'shard':
-        if (Math.random() * 100 <= action.accuracy) {
-          damage = (action.damage || 0) + Math.floor(Math.random() * 10);
+      case 'shard': {
+        const effectiveAccuracy = Math.min(98, action.accuracy + Math.floor(arcanaSkill / 10));
+        if (Math.random() * 100 <= effectiveAccuracy) {
+          const base = action.damage || 0;
+          const skillBonus = Math.floor(arcanaSkill / 4); // +0 to +25
+          damage = base + skillBonus + Math.floor(Math.random() * 8);
           setCombatEnemies(prev => prev.map(enemy => 
             enemy.id === target!.id 
               ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
@@ -190,6 +214,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
         }
         if (action.cost) setPlayerStamina(prev => prev - action.cost);
         break;
+      }
     }
 
     addToCombatLog(message);
@@ -219,10 +244,18 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
         if (enemyAction.type === 'attack') {
           if (Math.random() * 100 <= enemyAction.accuracy) {
-            const base = (enemyAction.damage || enemy.attack);
-            damage = Math.max(1, Math.floor(base * 0.7)) + Math.floor(Math.random() * 3);
-            dispatch({ type: 'ADJUST_HP', value: -damage });
-            message = `${enemy.name} attacks you for ${damage} damage!`;
+            const base = enemyAction.damage || enemy.attack;
+            const variance = Math.floor(Math.random() * 3);
+            let rawDamage = Math.max(1, Math.floor(base * 0.7) + variance);
+
+            // Mitigate damage based on your combat skill and active companions
+            const defenseFromSkill = Math.floor(combatSkill / 15); // up to ~6 at high skill
+            const companionMitigation = (hasKael ? 2 : 0) + (hasThorn ? 1 : 0);
+            let finalDamage = rawDamage - defenseFromSkill - companionMitigation;
+            finalDamage = Math.max(1, finalDamage);
+
+            dispatch({ type: 'ADJUST_HP', value: -finalDamage });
+            message = `${enemy.name} attacks you for ${finalDamage} damage!`;
           } else {
             message = `${enemy.name}'s attack misses!`;
           }
