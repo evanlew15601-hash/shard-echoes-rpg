@@ -99,6 +99,7 @@ export interface GameState {
 
 type GameAction =
   | { type: 'START_GAME' }
+  | { type: 'LOAD_GAME'; state: GameState }
   | { type: 'SET_CHARACTER_BACKGROUND'; background: GameState['background'] }
   | { type: 'SET_CHARACTER_NAME'; name: string }
   | { type: 'SET_CHARACTER_PORTRAIT'; portrait: number }
@@ -193,6 +194,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         gameStarted: true, 
         gamePhase: 'character-creation' 
       };
+
+    case 'LOAD_GAME':
+      // Replace the entire game state with a previously saved state
+      return action.state;
     
     case 'SET_CHARACTER_BACKGROUND':
       return { ...state, background: action.background };

@@ -101,6 +101,17 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
     setTurnQueue(turnOrder);
   }, [combatEnemies]);
 
+  // Mark that the player has seen the combat tutorial at least once
+  useEffect(() => {
+    if (!state.storyFlags['seenCombatTutorial']) {
+      dispatch({
+        type: 'SET_STORY_FLAG',
+        flag: 'seenCombatTutorial',
+        value: true
+      });
+    }
+  }, [state.storyFlags, dispatch]);
+
   // Check if combat is over
   useEffect(() => {
     const aliveEnemies = combatEnemies.filter(e => e.currentHp > 0);
@@ -274,13 +285,15 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
               <Badge variant="destructive">Turn: {currentTurn === 'player' ? 'Your Turn' : 'Enemy Turn'}</Badge>
             </div>
 
-            {/* Lightweight tutorial hint */}
-            <p className="text-xs text-muted-foreground">
-              Use <span className="font-semibold">attacks</span> to damage foes,{" "}
-              <span className="font-semibold">Guard</span> to recover stamina, and{" "}
-              <span className="font-semibold">Shard</span> abilities when you have shard power or fragments. You can always{" "}
-              <span className="font-semibold">attempt to escape</span> if the fight turns against you.
-            </p>
+            {/* Lightweight tutorial hint (only shown once) */}
+            {!state.storyFlags['seenCombatTutorial'] && (
+              <p className="text-xs text-muted-foreground">
+                Use <span className="font-semibold">attacks</span> to damage foes,{" "}
+                <span className="font-semibold">Guard</span> to recover stamina, and{" "}
+                <span className="font-semibold">Shard</span> abilities when you have shard power or fragments. You can always{" "}
+                <span className="font-semibold">attempt to escape</span> if the fight turns against you.
+              </p>
+            )}
             
             {/* Player Status */}
             <div className="grid grid-cols-2 gap-4">

@@ -46,6 +46,15 @@ export function VillageQuest() {
           setEvidenceGathered(prev => ({ ...prev, corruptedCrystal: true }));
         }
         
+        // After the first investigation choice, mark that we've shown the tutorial
+        if (!state.storyFlags['seenInvestigationTutorial']) {
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'seenInvestigationTutorial',
+            value: true
+          });
+        }
+        
         // Check if enough evidence gathered
         const newEvidence = { ...evidenceGathered };
         if (choiceId === 'interview-witnesses') newEvidence.banditWitness = true;
@@ -298,7 +307,7 @@ export function VillageQuest() {
                 </p>
               </div>
 
-              {questPhase === 'investigation' && (
+              {questPhase === 'investigation' && !state.storyFlags['seenInvestigationTutorial'] && (
                 <div className="bg-secondary/10 rounded-lg p-4 border border-secondary/20">
                   <h3 className="font-decorative font-semibold text-secondary mb-2">Tutorial: Investigation Skills</h3>
                   <p className="text-sm text-muted-foreground">

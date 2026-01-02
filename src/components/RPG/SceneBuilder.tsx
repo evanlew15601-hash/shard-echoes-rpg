@@ -62,11 +62,31 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   
   const handleChoice = (choiceId: string) => {
     const phase = sceneDefinition.phases.find(p => p.id === currentPhase);
-    if (!phase?.onChoice) return;
+    if (!phase) return;
+
+    // Find the underlying AdvancedChoice definition for potential skill checks
+    const baseChoice = phase.choices.find(c => c.id === choiceId);
+
+    // Resolve skill checks, if any
+    if (baseChoice?.skillCheck) {
+      const { skillCheck } = baseChoice;
+      const skillValue = ChoiceEngine.getSkillBonus(skillCheck.skill, state);
+      const roll = Math.random() * 100;
+      const success = roll + skillValue >= skillCheck.difficulty;
+      const extraConsequences = success
+        ? (skillCheck.successConsequences as Consequence[])
+        : (skillCheck.failureConsequences as Consequence[]);
+
+      if (extraConsequences.length > 0) {
+        dispatch({ type: 'APPLY_CONSEQUENCES', consequences: extraConsequences });
+      }
+    }
+
+    if (!phase.onChoice) return;
     
     const result = phase.onChoice(choiceId, state);
     
-    // Apply consequences
+    // Apply consequences from the scene definition
     if (result.consequences.length > 0) {
       dispatch({ type: 'APPLY_CONSEQUENCES', consequences: result.consequences });
     }

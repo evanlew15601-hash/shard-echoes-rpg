@@ -148,6 +148,13 @@ export function WorldMap() {
   ]);
 
   const closeMap = () => {
+    if (worldMapUnlocked && !state.storyFlags['seenMapTutorial']) {
+      dispatch({
+        type: 'SET_STORY_FLAG',
+        flag: 'seenMapTutorial',
+        value: true
+      });
+    }
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
   };
 
@@ -204,6 +211,11 @@ export function WorldMap() {
                 {!worldMapUnlocked && (
                   <p className="mt-1 text-xs text-muted-foreground">
                     The map is not yet fully available. Complete your time in Thornwall to unlock free travel.
+                  </p>
+                )}
+                {worldMapUnlocked && !state.storyFlags['seenMapTutorial'] && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Click on locations you have discovered to travel there. Main story sites are marked with a star.
                   </p>
                 )}
               </div>
