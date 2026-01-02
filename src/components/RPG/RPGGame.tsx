@@ -88,10 +88,42 @@ function GameRenderer() {
   }
 }
 
+function GameWithSave() {
+  const { state, dispatch } = useGame();
+
+  // Load saved game on first mount if we are still in the menu and a save exists
+  React.useEffect(() => {
+    if (state.gamePhase !== 'menu') return;
+    if (typeof window === 'undefined') return;
+    const raw = window.localStorage.getItem('embervale_pending_load');
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      dispatch({ type: 'LOAD_GAME', state: parsed });
+      window.localStorage.removeItem('embervale_pending_load');
+    } catch {
+      // Ignore malformed data
+      window.localStorage.removeItem('embervale_pending_load');
+    }
+  }, [state.gamePhase, dispatch]);
+
+  // Auto-save on any state change
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem('embervale_save', JSON.stringify(state));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [state]);
+
+  return <GameRenderer />;
+}
+
 export function RPGGame() {
   return (
     <GameProvider>
-      <GameRenderer />
+      <GameWithSave />
     </GameProvider>
   );
 }

@@ -80,15 +80,17 @@ export function SkillTraining() {
     
     dispatch({ type: 'ADJUST_SKILL', skill: selectedSkill, value: improvement });
     if (cost > 0) {
-      // Spend skill points (we'll need to add this to the reducer)
-      dispatch({ type: 'SET_STORY_FLAG', flag: 'skillPointsSpent', value: (state.storyFlags.skillPointsSpent as number || 0) + cost });
+      // Spend actual skill points from the pool
+      dispatch({ type: 'ADJUST_SKILL_POINTS', value: -cost });
     }
     
-    setTrainingProgress(prev => Math.min(100, prev + (improvement * 2)));
-    
-    if (trainingProgress >= 80) {
-      setTrainingPhase('completion');
-    }
+    setTrainingProgress(prev => {
+      const next = Math.min(100, prev + improvement * 2);
+      if (next >= 80) {
+        setTrainingPhase('completion');
+      }
+      return next;
+    });
   };
 
   const getSceneContent = () => {

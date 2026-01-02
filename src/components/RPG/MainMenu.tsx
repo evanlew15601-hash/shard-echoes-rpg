@@ -11,6 +11,26 @@ export function MainMenu() {
     dispatch({ type: 'START_GAME' });
   };
 
+  const hasSave =
+    typeof window !== 'undefined' &&
+    !!window.localStorage.getItem('embervale_save');
+
+  const continueGame = () => {
+    if (!hasSave) return;
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = window.localStorage.getItem('embervale_save');
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      // Stash the saved state for GameWithSave to pick up on next render
+      window.localStorage.setItem('embervale_pending_load', JSON.stringify(parsed));
+      // Trigger the game to move out of the menu; GameWithSave will then load the pending state
+      dispatch({ type: 'LOAD_GAME', state: parsed });
+    } catch {
+      // Ignore malformed saves
+    }
+  };
+
   return (
     <div className="min-h-screen atmospheric-background floating-particles mystical-orbs relative overflow-hidden">
       {/* Dynamic Hero Background with Parallax */}
@@ -69,9 +89,10 @@ export function MainMenu() {
                   variant="outline" 
                   size="lg"
                   className="w-full text-lg font-fantasy border-accent/40 hover:border-accent/70 hover-ember py-3"
-                  disabled
+                  onClick={continueGame}
+                  disabled={!hasSave}
                 >
-                  Continue (Coming Soon)
+                  {hasSave ? 'Continue' : 'Continue (No Save)'}
                 </Button>
                 
                 <Button 

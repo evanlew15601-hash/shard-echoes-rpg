@@ -38,9 +38,8 @@ export function PrologueAwakening() {
       case 'choice':
         if (choiceId === 'emberguard') {
           dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 15 });
-          dispatch({ type: 'UNLOCK_SCENE', scene: 'ember-sanctum' });
         } else if (choiceId === 'explore') {
-          dispatch({ type: 'UNLOCK_SCENE', scene: 'hollowroot-grove' });
+          // Intentionally left as a freeform, independent path choice for later consequences
         } else if (choiceId === 'information') {
           dispatch({ type: 'ADJUST_FACTION', faction: 'scaledchoir', value: 10 });
           dispatch({ type: 'SET_STORY_FLAG', flag: 'soughtKnowledge', value: true });
@@ -54,15 +53,30 @@ export function PrologueAwakening() {
         dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
         dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
         break;
+
+      case 'departure':
+        if (choiceId === 'head-to-village') {
+          // You chose to ignore the cries, but the valley still pulls you toward Thornwall
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+          dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
+          dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+        }
+        break;
     }
   };
 
   const getSceneContent = () => {
+    // Helper to present the chosen background in a readable way
+    const formattedBackground =
+      state.background ? state.background.replace(/([A-Z])/g, ' $1').trim() : 'sharpened';
+
     switch (scenePhase) {
       case 'awakening':
         return {
           speaker: 'Narrator',
-          text: `You awaken in a field of ash and broken stone. The last thing you remember is a brilliant purple light tearing across the sky—the Sundering Echo. Your ${state.background?.toLowerCase().replace(/([A-Z])/g, ' $1').trim()} instincts tell you something has changed fundamentally in the world. In the distance, you hear someone crying for help.`,
+          text: `You awaken in a field of ash and broken stone. The last thing you remember is a brilliant purple light tearing across the sky—the Sundering Echo. Your ${formattedBackground} instincts tell you something has changed fundamentally in the world. In the distance, you hear someone crying for help.
+
+In Embervale, your choices shape who you become. Some options are tied to skills or backgrounds, others to simple instinct. There is rarely only one \"right\" path.`,
           choices: [
             {
               id: 'investigate',
@@ -120,13 +134,26 @@ export function PrologueAwakening() {
             },
             {
               id: 'explore',
-              text: 'Explore the changed lands alone.',
+              text: 'Explore the changed lands alone for a while before settling anywhere.',
               type: 'stealth' as const
             },
             {
               id: 'information',
               text: 'Ask about the Scaled Choir and their discovery.',
               type: 'insight' as const
+            }
+          ]
+        };
+
+      case 'departure':
+        return {
+          speaker: 'Narrator',
+          text: 'You turn away from the cries and follow the broken road instead. The sky still glows faintly with the afterimage of the Sundering Echo, and the land bears its scars.\n\nYou recall talk of a frontier village in this valley—Thornwall—where travelers once stopped before heading deeper into Embervale. Whatever else you ignore today, you cannot ignore the need for shelter and answers.',
+          choices: [
+            {
+              id: 'head-to-village',
+              text: 'Head toward the distant lights of Thornwall Village.',
+              type: 'default' as const
             }
           ]
         };

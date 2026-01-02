@@ -39,7 +39,7 @@ export interface ChoiceRequirement {
 export interface Consequence {
   type: 'morality' | 'faction' | 'skill' | 'equipment' | 'flag' | 'companion' | 'scene' | 'hp';
   target: string;
-  value: number | string | boolean;
+  value: any;
   operator?: '+' | '-' | '=';
 }
 
@@ -99,6 +99,7 @@ export interface GameState {
 
 type GameAction =
   | { type: 'START_GAME' }
+  | { type: 'LOAD_GAME'; state: GameState }
   | { type: 'SET_CHARACTER_BACKGROUND'; background: GameState['background'] }
   | { type: 'SET_CHARACTER_NAME'; name: string }
   | { type: 'SET_CHARACTER_PORTRAIT'; portrait: number }
@@ -116,6 +117,8 @@ type GameAction =
   | { type: 'EQUIP_ITEM'; item: Equipment }
   | { type: 'SET_MAIN_QUEST_PATH'; path: GameState['mainQuestPath'] }
   | { type: 'ADD_COMPANION'; companion: string }
+  | { type: 'REMOVE_COMPANION'; companion: string }
+  | { type: 'ADJUST_SKILL_POINTS'; value: number }
   | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] };
 
 const initialState: GameState = {
@@ -185,7 +188,16 @@ const initialState: GameState = {
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'START_GAME':
-      return { ...state, gameStarted: true, gamePhase: 'character-creation' };
+      // Reset to a fresh game state while entering character creation
+      return { 
+        ...initialState, 
+        gameStarted: true, 
+        gamePhase: 'character-creation' 
+      };
+
+    case 'LOAD_GAME':
+      // Replace the entire game state with a previously saved state
+      return action.state;
     
     case 'SET_CHARACTER_BACKGROUND':
       return { ...state, background: action.background };
@@ -269,6 +281,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         }
       };
 
+    case 'ADJUST_SKILL_POINTS':
+      return {
+        ...state,
+        skillPoints: Math.max(0, state.skillPoints + action.value)
+      };
+
     case 'ADD_EQUIPMENT':
       return {
         ...state,
@@ -295,41 +313,98 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       }
       return state;
 
+    case 'REMOVE_COMPANION':
+      return {
+        ...state,
+        activeCompanions: state.activeCompanions.filter(
+          companionId => companionId !== action.companion
+        )
+      };
+
     case 'APPLY_CONSEQUENCES':
       let newState = { ...state };
       
       for (const consequence of action.consequences) {
         switch (consequence.type) {
-          case 'morality':
-            const moralityChange = consequence.operator === '+' ? (consequence.value as number) : 
-                                 consequence.operator === '-' ? -(consequence.value as number) : 
-                                 (consequence.value as number);
-            newState.moralityScore = Math.max(-100, Math.min(100, newState.moralityScore + moralityChange));
+          case 'morality': {
+            const delta =
+              consequence.operator === '+'
+                ? (consequence.value as number)
+                : consequence.operator === '-'
+                ? -(consequence.value as number)
+                : (consequence.value as number);
+            newState.moralityScore = Math.max(
+              -100,
+              Math.min(100, newState.moralityScore + delta)
+            );
             break;
-          
-          case 'faction':
+          }
+
+          case 'faction': {
             const factionProp = `faction${consequence.target.charAt(0).toUpperCase() + consequence.target.slice(1)}` as keyof GameState;
-            const factionChange = consequence.operator === '+' ? (consequence.value as number) : 
-                                 consequence.operator === '-' ? -(consequence.value as number) : 
-                                 (consequence.value as number);
+            const delta =
+              consequence.operator === '+'
+                ? (consequence.value as number)
+                : consequence.operator === '-'
+                ? -(consequence.value as number)
+                : (consequence.value as number);
             newState = {
               ...newState,
-              [factionProp]: Math.max(0, Math.min(100, (newState[factionProp] as number) + factionChange))
+              [factionProp]: Math.max(
+                0,
+                Math.min(100, (newState[factionProp] as number) + delta)
+              )
             };
             break;
-          
-          case 'skill':
-            const skillChange = consequence.operator === '+' ? (consequence.value as number) : 
-                               consequence.operator === '-' ? -(consequence.value as number) : 
-                               (consequence.value as number);
+          }
+
+          case 'skill': {
+            const delta =
+              consequence.operator === '+'
+                ? (consequence.value as number)
+                : consequence.operator === '-'
+                ? -(consequence.value as number)
+                : (consequence.value as number);
             newState.skills = {
               ...newState.skills,
-              [consequence.target]: Math.max(0, Math.min(100, newState.skills[consequence.target as keyof Skills] + skillChange))
+              [consequence.target]: Math.max(
+                0,
+                Math.min(
+                  100,
+                  newState.skills[consequence.target as keyof Skills] + delta
+                )
+              )
             };
             break;
+          }
+
+          case 'hp': {
+            const delta =
+              consequence.operator === '+'
+                ? (consequence.value as number)
+                : consequence.operator === '-'
+                ? -(consequence.value as number)
+                : (consequence.value as number);
+            newState.hp = Math.max(
+              0,
+              Math.min(newState.maxHp, newState.hp + delta)
+            );
+            break;
+          }
+
+          case 'equipment': {
+            newState = {
+              ...newState,
+              inventory: [...newState.inventory, consequence.value as Equipment]
+            };
+            break;
+          }
           
           case 'flag':
-            newState.storyFlags = { ...newState.storyFlags, [consequence.target]: consequence.value };
+            newState.storyFlags = {
+              ...newState.storyFlags,
+              [consequence.target]: consequence.value
+            };
             break;
         }
       }

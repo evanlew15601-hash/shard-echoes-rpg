@@ -110,6 +110,7 @@ export function TheWoundroot() {
         }
         
         // Complete the scene and move to village quest
+        dispatch({ type: 'COMPLETE_SCENE', scene: 'the-woundroot' });
         dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
         dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
         break;

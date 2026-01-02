@@ -23,6 +23,8 @@ interface DialogueChoice {
     value: any;
   }>;
   locked?: boolean;
+  disabled?: boolean;
+  description?: string;
 }
 
 interface DialogueProps {
@@ -171,7 +173,7 @@ export function DialogueSystem({
         {choices.map((choice, index) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
-          const isLocked = choice.locked || !isAvailable;
+          const isLocked = choice.locked || !isAvailable || choice.disabled;
           
           return (
             <div key={choice.id} className="fantasy-border hover-mystical">
@@ -211,8 +213,15 @@ export function DialogueSystem({
                       {choice.text}
                     </p>
                     
+                    {/* Description / Skill info */}
+                    {choice.description && (
+                      <p className="mt-1 text-[11px] sm:text-xs text-muted-foreground">
+                        {choice.description}
+                      </p>
+                    )}
+                    
                     {/* Enhanced Choice Metadata */}
-                    {(choice.type && choice.type !== 'default') || choice.requirement && (
+                    {((choice.type && choice.type !== 'default') || choice.requirement) && (
                       <div className="flex items-center gap-3 mt-3">
                         {choice.type && choice.type !== 'default' && (
                           <Badge 

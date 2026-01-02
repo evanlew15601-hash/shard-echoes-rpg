@@ -46,6 +46,15 @@ export function VillageQuest() {
           setEvidenceGathered(prev => ({ ...prev, corruptedCrystal: true }));
         }
         
+        // After the first investigation choice, mark that we've shown the tutorial
+        if (!state.storyFlags['seenInvestigationTutorial']) {
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'seenInvestigationTutorial',
+            value: true
+          });
+        }
+        
         // Check if enough evidence gathered
         const newEvidence = { ...evidenceGathered };
         if (choiceId === 'interview-witnesses') newEvidence.banditWitness = true;
@@ -99,10 +108,13 @@ export function VillageQuest() {
         dispatch({ type: 'SET_STORY_FLAG', flag: 'villageQuestComplete', value: true });
         dispatch({ type: 'UNLOCK_SCENE', scene: 'the-woundroot' });
         dispatch({ type: 'COMPLETE_SCENE', scene: 'village-quest' });
+        // Reward the player with a few skill points for completing their first major investigation
+        dispatch({ type: 'ADJUST_SKILL_POINTS', value: 3 });
         
-        // Return to village or world map
+        // Return to village or move toward the wider world
         if (choiceId === 'prepare-departure') {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'village-quest-completed', value: true });
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'tutorial-ending' });
           dispatch({ type: 'SET_SCENE', scene: 'tutorial-ending' });
         }
         break;
@@ -295,7 +307,7 @@ export function VillageQuest() {
                 </p>
               </div>
 
-              {questPhase === 'investigation' && (
+              {questPhase === 'investigation' && !state.storyFlags['seenInvestigationTutorial'] && (
                 <div className="bg-secondary/10 rounded-lg p-4 border border-secondary/20">
                   <h3 className="font-decorative font-semibold text-secondary mb-2">Tutorial: Investigation Skills</h3>
                   <p className="text-sm text-muted-foreground">
