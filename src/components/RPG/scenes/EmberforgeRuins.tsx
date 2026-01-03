@@ -40,22 +40,53 @@ const emberforgeSceneDefinition: SceneDefinition = {
 
 The air hums with residual magic, and you sense something powerful still lies hidden among the ruins.`;
 
+        const woundrootSealed = state.storyFlags.woundrootSealed === true;
+        const woundrootHarnessed = state.storyFlags.woundrootHarnessed === true;
+        const woundrootUntouched = state.storyFlags.woundrootUntouched === true;
+        const mainPath = state.mainQuestPath;
+
+        let extra = '';
+
+        if (woundrootSealed) {
+          extra +=
+            '\n\nFaint emberlight shimmers in the cracks between stones, steadier than the bleeding glow you witnessed at Woundroot. Whatever you sealed there has quieted some echoes even this far away.';
+        } else if (woundrootHarnessed) {
+          extra +=
+            '\n\nThe forge’s dormant fire stirs as you approach, shardheat thrumming in time with the power you drew from Woundroot—as if the ruins recognize what you carry.';
+        } else if (woundrootUntouched) {
+          extra +=
+            '\n\nThe silence here feels uneasy, like a forge banked but not cold. It reminds you of the wound at the fortress: dangerous, observed, but left to smolder.';
+        }
+
+        if (mainPath === 'emberguard') {
+          extra +=
+            "\n\nHalf-buried Emberguard sigils mark this site as one your chosen order once watched over.";
+        } else if (mainPath === 'scaledchoir') {
+          extra +=
+            "\n\nFaded ink lines along a broken plinth bear the mark of the Scaled Choir; someone from your favored scholars once catalogued these flames.";
+        } else if (mainPath === 'independent') {
+          extra +=
+            '\n\nNo banner flies here now. For an unaffiliated wanderer, that makes this place both opportunity and unclaimed risk.';
+        }
+
         const hasKael = state.activeCompanions.includes('kael');
         const hasLyra = state.activeCompanions.includes('lyra');
 
+        const description = `${base}${extra}`;
+
         if (hasKael) {
-          return `${base}
+          return `${description}
 
 Kael runs a gloved hand along scorched stone. "Whoever built this knew exactly what they were doing," he mutters. "Forges like this were meant for war, not trade."`;
         }
 
         if (hasLyra) {
-          return `${base}
+          return `${description}
 
 Lyra scans the ruined battlements with a scout's eye. "Too many blind spots," she says softly. "Whoever held this place expected trouble... and got more than they bargained for."`;
         }
 
-        return base;
+        return description;
       },
       choices: [
         {

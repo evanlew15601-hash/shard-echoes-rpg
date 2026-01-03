@@ -178,8 +178,15 @@ Lyra relaxes slightly as the hermit speaks. "The groves feel that imbalance," sh
         }
       ],
       onChoice: (choiceId) => {
-        if (choiceId === 'accept-wisdom' || choiceId === 'decline-wisdom') {
+        if (choiceId === 'accept-wisdom') {
           return { consequences: [], nextPhase: 'departure' };
+        }
+        if (choiceId === 'decline-wisdom') {
+          const consequences = [
+            SceneUtils.createConsequence('flag', 'met-hermit', true),
+            SceneUtils.createConsequence('flag', 'declined-hermit-wisdom', true)
+          ];
+          return { consequences, nextPhase: 'departure' };
         }
         return { consequences: [] };
       }
@@ -190,16 +197,26 @@ Lyra relaxes slightly as the hermit speaks. "The groves feel that imbalance," sh
       text: (state) => {
         const learned =
           state.storyFlags['learned-hermit-wisdom'] === true;
+        const declined =
+          state.storyFlags['declined-hermit-wisdom'] === true;
         const hasKael = state.activeCompanions.includes('kael');
         const hasLyra = state.activeCompanions.includes('lyra');
 
-        let base = learned
-          ? `The hermit's wisdom weighs heavily in your mind as you prepare to leave. The glowing stone pulses gently in your pack, a reminder of the greater purpose that now guides your steps.
+        let base: string;
 
-"Use this knowledge well," the hermit calls after you. "The valley's fate may depend on it."`
-          : `The hermit watches you with understanding eyes as you take your leave.
+        if (learned) {
+          base = `The hermit's wisdom weighs heavily in your mind as you prepare to leave. The glowing stone pulses gently in your pack, a reminder of the greater purpose that now guides your steps.
+
+"Use this knowledge well," the hermit calls after you. "The valley's fate may depend on it."`;
+        } else if (declined) {
+          base = `The hermit watches you with understanding eyes as you decline his offer.
+
+"Not all are ready for such burdens," he says gently. "Knowing your limits is its own kind of wisdom. The valley will still find you when you are prepared."`;
+        } else {
+          base = `The hermit watches you with understanding eyes as you take your leave.
 
 "Not all are ready for such burdens," he says gently. "Perhaps our paths will cross again when the time is right."`;
+        }
 
         if (hasKael) {
           base = `${base}
