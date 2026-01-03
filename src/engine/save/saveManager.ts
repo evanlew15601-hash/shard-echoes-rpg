@@ -1,4 +1,4 @@
-import type { GameState } from '@/components/RPG/GameProvider';
+import type { GameState } from '@/engine/state/gameState';
 import type { SaveGame, SaveMeta } from './saveTypes';
 import { SAVE_VERSION } from './saveTypes';
 import { migrateSave } from './saveMigration';

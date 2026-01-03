@@ -1,4 +1,4 @@
-import type { GameState } from '@/components/RPG/GameProvider';
+import type { GameState } from '@/engine/state/gameState';
 
 export type SaveVersion = 1;
 
