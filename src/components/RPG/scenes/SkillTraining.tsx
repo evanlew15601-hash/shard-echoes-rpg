@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
@@ -13,6 +13,15 @@ export function SkillTraining() {
   const [trainingPhase, setTrainingPhase] = useState<'selection' | 'training' | 'completion'>('selection');
   const [selectedSkill, setSelectedSkill] = useState<keyof typeof state.skills | null>(null);
   const [trainingProgress, setTrainingProgress] = useState(0);
+
+  // Mark this as a side-quest style path when first entered
+  useEffect(() => {
+    dispatch({
+      type: 'SET_STORY_FLAG',
+      flag: 'trainingQuestStarted',
+      value: true
+    });
+  }, [dispatch]);
 
   const skillInfo = {
     combat: {
@@ -72,25 +81,43 @@ export function SkillTraining() {
         setTrainingPhase('completion');
       }
     } else if (trainingPhase === 'completion') {
-      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      if (choiceId === 'return-village') {
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: 'trainingQuestComplete',
+          value: true
+        });
+        // Do not mark the training grounds as a completed scene so it remains revisitable.
+        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      }
     }
   };
 
   const trainSkill = (improvement: number, cost: number = 0) => {
-    if (!selectedSkill || state.skillPoints < cost) return;
+    if (!selectedSkill || state.skillPoints &lt; cost) return;
     
+    const before = state.skills[selectedSkill];
+    const after = Math.min(100, before + improvement);
+
     dispatch({ type: 'ADJUST_SKILL', skill: selectedSkill, value: improvement });
-    if (cost > 0) {
+    if (cost &gt; 0) {
       // Spend actual skill points from the pool
       dispatch({ type: 'ADJUST_SKILL_POINTS', value: -cost });
     }
     
-    setTrainingProgress(prev => {
+    setTrainingProgress(prev =&gt; {
       const next = Math.min(100, prev + improvement * 2);
-      if (next >= 80) {
+      if (next &gt;= 80) {
         setTrainingPhase('completion');
       }
       return next;
+    });
+
+    // Store the most recent change in story flags so later scenes can reference it
+    dispatch({
+      type: 'SET_STORY_FLAG',
+      flag: 'lastTrainingSummary',
+      value: `Your ${skillInfo[selectedSkill].name} skill rose from ${before} to ${after}.`
     });
   };
 
@@ -116,10 +143,12 @@ export function SkillTraining() {
 
       case 'training':
         const skill = skillInfo[selectedSkill!];
+        const canAdvanced = state.skillPoints >= 10;
+        const canMaster = state.skillPoints >= 25;
         return {
           speaker: skill.trainer,
           background: skill.location,
-          text: `"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources."`,
+          text: `\"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources.\"`,
           choices: [
             {
               id: 'practice-basic',
@@ -128,13 +157,15 @@ export function SkillTraining() {
             },
             {
               id: 'practice-advanced',
-              text: 'Advanced Training (+10 skill, 10 skill points)',
-              type: 'insight' as const
+              text: `Advanced Training (+10 skill, 10 skill points)${!canAdvanced ? ` — Requires 10 skill points (you have ${state.skillPoints})` : ''}`,
+              type: 'insight' as const,
+              disabled: !canAdvanced
             },
             {
               id: 'practice-master',
-              text: 'Master Class (+20 skill, 25 skill points)',
-              type: 'shard' as const
+              text: `Master Class (+20 skill, 25 skill points)${!canMaster ? ` — Requires 25 skill points (you have ${state.skillPoints})` : ''}`,
+              type: 'shard' as const,
+              disabled: !canMaster
             },
             {
               id: 'finish-training',
@@ -144,10 +175,14 @@ export function SkillTraining() {
           ]
         };
 
-      case 'completion':
+      case 'completion': {
+        const summary =
+          typeof state.storyFlags.lastTrainingSummary === 'string'
+            ? state.storyFlags.lastTrainingSummary
+            : '';
         return {
           speaker: skillInfo[selectedSkill!].trainer,
-          text: `"Excellent work! Your ${skillInfo[selectedSkill!].name} skills have improved significantly. Remember to practice what you've learned in real situations. The village is always safer with capable individuals like yourself."`,
+          text: `\"Excellent work! Your ${skillInfo[selectedSkill!].name} skills have improved significantly. ${summary} Remember to practice what you've learned in real situations. The village is always safer with capable individuals like yourself.\"`,
           choices: [
             {
               id: 'return-village',
@@ -156,6 +191,7 @@ export function SkillTraining() {
             }
           ]
         };
+      }
 
       default:
         return {

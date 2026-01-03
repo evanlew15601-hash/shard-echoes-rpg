@@ -107,7 +107,15 @@ const playerActions: CombatAction[] = [
   },
   {
     id: 'thorn-verdant-ward',
-    name: 'Thorn: Verdant
+    name: 'Thorn: Verdant Ward',
+    type: 'special',
+    accuracy: 100,
+    cooldown: 3,
+    description:
+      'Thorn calls up a verdant ward of living growth to mend your wounds and restore stamina.',
+    companion: 'thorn'
+  }
+];
 
 export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: CombatSystemProps) {
   const { state, dispatch } = useGame();

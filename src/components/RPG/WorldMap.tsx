@@ -64,7 +64,7 @@ const mapLocations: MapLocation[] = [
 
   // === TRAINING & TUTORIAL AREAS ===
   {
-    id: 'practice-grounds',
+    id: 'skill-training',
     name: 'Village Training Grounds',
     description: 'Where local militia practice and travelers hone their skills before venturing into dangerous territory.',
     position: { x: 55, y: 45 }, // Just northeast of village
@@ -232,48 +232,64 @@ export function WorldMap() {
             const Icon = getLocationIcon(location.type);
             const isCurrentLocation = state.currentScene === location.id;
             const isUnlockedFromState = state.unlockedScenes.includes(location.id);
-            const isUnlocked = worldMapUnlocked && (location.unlocked || isUnlockedFromState);
-            
+            const isCompleted = state.completedScenes.includes(location.id);
+            const isUnlocked =
+              worldMapUnlocked &&
+              (location.unlocked || isUnlockedFromState) &&
+              implementedScenes.has(location.id);
+            const isClickable = isUnlocked && (!isCompleted || isCurrentLocation);
+            const colorClass = getLocationColor({
+              ...location,
+              unlocked: isUnlocked,
+              completed: isCompleted
+            });
+
             return (
               <button
                 key={location.id}
                 className={`absolute transform -translate-x-1/2 -translate-y-1/2 group ${
-                  isUnlocked ? 'cursor-pointer' : 'cursor-not-allowed'
+                  isClickable ? 'cursor-pointer' : 'cursor-not-allowed'
                 }`}
                 style={{
                   left: `${location.position.x}%`,
                   top: `${location.position.y}%`
                 }}
-                onClick={() => isUnlocked && travelToLocation(location.id)}
-                disabled={!isUnlocked}
+                onClick={() => isClickable && travelToLocation(location.id)}
+                disabled={!isClickable}
               >
                 {/* Location Pin with Special Grove Effects */}
                 <div className={`relative ${isUnlocked ? 'animate-float' : ''}`}>
-                  <div className={`
+                  <div
+                    className={`
                     w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300
-                    ${isCurrentLocation 
-                      ? 'bg-primary border-primary-glow shadow-mystical scale-125' 
-                      : isUnlocked 
-                        ? 'bg-card border-primary/40 hover:border-primary hover:scale-110 hover:shadow-mystical' 
+                    ${
+                      isCurrentLocation
+                        ? 'bg-primary border-primary-glow shadow-mystical scale-125'
+                        : isUnlocked
+                        ? 'bg-card border-primary/40 hover:border-primary hover:scale-110 hover:shadow-mystical'
                         : 'bg-muted border-muted-foreground/30'
                     }
-                  `}>
+                  `}
+                  >
                     {isUnlocked ? (
-                      <Icon className={`w-4 h-4 ${getLocationColor(location)}`} />
+                      <Icon className={`w-4 h-4 ${colorClass}`} />
                     ) : (
                       <Lock className="w-3 h-3 text-muted-foreground" />
                     )}
                   </div>
-                  
+
                   {/* Special Woundroot Visual Effects */}
                   {location.id === 'the-woundroot' && isUnlocked && (
                     <>
                       <div className="absolute -inset-3 rounded-full bg-destructive/15 animate-pulse opacity-70" />
                       <div className="absolute -inset-5 rounded-full border border-destructive/20 animate-ping opacity-30" />
-                      <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-destructive/10 to-primary/10 animate-pulse" style={{ animationDelay: '1s' }} />
+                      <div
+                        className="absolute -inset-2 rounded-full bg-gradient-to-r from-destructive/10 to-primary/10 animate-pulse"
+                        style={{ animationDelay: '1s' }}
+                      />
                     </>
                   )}
-                  
+
                   {/* Pulse Effect for Current Location */}
                   {isCurrentLocation && (
                     <div className="absolute inset-0 rounded-full border-2 border-primary animate-ping opacity-30" />
@@ -281,21 +297,20 @@ export function WorldMap() {
                 </div>
 
                 {/* Location Info Card */}
-                <Card className={`
+                <Card
+                  className={`
                   absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 w-48 
                   opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none
                   bg-card/95 backdrop-blur-sm border-primary/20 shadow-deep
                   ${!isUnlocked ? 'hidden' : ''}
-                `}>
+                `}
+                >
                   <div className="p-3 space-y-2">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold text-sm text-foreground">
                         {location.name}
                       </h3>
-                      <Badge 
-                        variant="secondary" 
-                        className="text-xs"
-                      >
+                      <Badge variant="secondary" className="text-xs">
                         {location.type}
                       </Badge>
                     </div>
@@ -305,6 +320,11 @@ export function WorldMap() {
                     {isCurrentLocation && (
                       <Badge variant="outline" className="text-xs">
                         Current Location
+                      </Badge>
+                    )}
+                    {isCompleted && !isCurrentLocation && (
+                      <Badge variant="outline" className="text-xs">
+                        Completed
                       </Badge>
                     )}
                   </div>

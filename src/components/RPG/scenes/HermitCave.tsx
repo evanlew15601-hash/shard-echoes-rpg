@@ -52,6 +52,9 @@ This must be the dwelling of the hermit the villagers spoke of—the one who kno
       id: 'meeting',
       speaker: 'Hermit',
       background: 'Mountain Sage of Thornwall',
+      onEnter: () => [
+        SceneUtils.createConsequence('flag', 'hermitQuestStarted', true)
+      ],
       text: (state) => {
         const base = `Inside the cave, an elderly figure sits cross-legged before a small fire. His eyes are clouded with age, but his gaze seems to see far more than most. Ancient texts and curious artifacts line the cave walls.
 
@@ -118,8 +121,9 @@ He inclines his head to Lyra. "A watcher of the groves as well. Good. The land n
         const hasScaledChoir = state.factionScaledChoir > 20;
         const hasKael = state.activeCompanions.includes('kael');
         const hasLyra = state.activeCompanions.includes('lyra');
+        const mainPath = state.mainQuestPath;
 
-        const base = hasScaledChoir
+        let base = hasScaledChoir
           ? `The hermit nods thoughtfully and reaches for an ancient tome bound in weathered leather.
 
 "The corruption you see is but a symptom," he explains. "Long ago, three powers held the valley in balance—the Emberguard who protected, the Scaled Choir who preserved knowledge, and the Voidwalkers who sought to understand the spaces between."
@@ -130,6 +134,16 @@ He studies you for a long moment. "You already carry the Choir's favor. That pat
 "The corruption you see is but a symptom," he explains. "Long ago, three powers held the valley in balance—the Emberguard who protected, the Scaled Choir who preserved knowledge, and the Voidwalkers who sought to understand the spaces between."
 
 He offers you a small, glowing stone. "This contains a fragment of the old wisdom. It will sharpen your insight into shard-warped places. Will you accept this burden?"`;
+
+        if (mainPath === 'emberguard') {
+          base += `
+
+He gives you a searching look. "You walk a soldier's road," he says softly. "Remember that not every wound in this valley can be sealed with steel alone."`;
+        } else if (mainPath === 'independent') {
+          base += `
+
+"You stand between oaths and banners," he observes. "That distance can help you see clearly—if you do not let it turn into isolation."`;
+        }
 
         if (hasKael) {
           return `${base}
@@ -178,8 +192,15 @@ Lyra relaxes slightly as the hermit speaks. "The groves feel that imbalance," sh
         }
       ],
       onChoice: (choiceId) => {
-        if (choiceId === 'accept-wisdom' || choiceId === 'decline-wisdom') {
+        if (choiceId === 'accept-wisdom') {
           return { consequences: [], nextPhase: 'departure' };
+        }
+        if (choiceId === 'decline-wisdom') {
+          const consequences = [
+            SceneUtils.createConsequence('flag', 'met-hermit', true),
+            SceneUtils.createConsequence('flag', 'declined-hermit-wisdom', true)
+          ];
+          return { consequences, nextPhase: 'departure' };
         }
         return { consequences: [] };
       }
@@ -190,16 +211,26 @@ Lyra relaxes slightly as the hermit speaks. "The groves feel that imbalance," sh
       text: (state) => {
         const learned =
           state.storyFlags['learned-hermit-wisdom'] === true;
+        const declined =
+          state.storyFlags['declined-hermit-wisdom'] === true;
         const hasKael = state.activeCompanions.includes('kael');
         const hasLyra = state.activeCompanions.includes('lyra');
 
-        let base = learned
-          ? `The hermit's wisdom weighs heavily in your mind as you prepare to leave. The glowing stone pulses gently in your pack, a reminder of the greater purpose that now guides your steps.
+        let base: string;
 
-"Use this knowledge well," the hermit calls after you. "The valley's fate may depend on it."`
-          : `The hermit watches you with understanding eyes as you take your leave.
+        if (learned) {
+          base = `The hermit's wisdom weighs heavily in your mind as you prepare to leave. The glowing stone pulses gently in your pack, a reminder of the greater purpose that now guides your steps.
+
+"Use this knowledge well," the hermit calls after you. "The valley's fate may depend on it."`;
+        } else if (declined) {
+          base = `The hermit watches you with understanding eyes as you decline his offer.
+
+"Not all are ready for such burdens," he says gently. "Knowing your limits is its own kind of wisdom. The valley will still find you when you are prepared."`;
+        } else {
+          base = `The hermit watches you with understanding eyes as you take your leave.
 
 "Not all are ready for such burdens," he says gently. "Perhaps our paths will cross again when the time is right."`;
+        }
 
         if (hasKael) {
           base = `${base}
@@ -224,7 +255,10 @@ Lyra breathes in the cold mountain air. "The valley keeps sending us guides," sh
       ],
       onChoice: (choiceId) => {
         if (choiceId === 'continue') {
-          return { consequences: [], nextScene: 'thornwall-village' };
+          const consequences = [
+            SceneUtils.createConsequence('flag', 'hermitQuestComplete', true)
+          ];
+          return { consequences, nextScene: 'thornwall-village' };
         }
         return { consequences: [] };
       }

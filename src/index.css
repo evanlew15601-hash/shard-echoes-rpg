@@ -8,6 +8,10 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    /* Global UI scale (used for font and spacing adjustments) */
+    --ui-font-multiplier: 1;
+    font-size: calc(16px * var(--ui-font-multiplier));
+
     /* Fantasy RPG Color Palette */
     --background: 230 15% 8%;
     --foreground: 45 100% 90%;
@@ -119,6 +123,18 @@ All colors MUST be HSL.
 }
 
 @layer base {
+  :root[data-ui-scale='compact'] {
+    --ui-font-multiplier: 0.9;
+  }
+
+  :root[data-ui-scale='standard'] {
+    --ui-font-multiplier: 1;
+  }
+
+  :root[data-ui-scale='large'] {
+    --ui-font-multiplier: 1.1;
+  }
+
   * {
     @apply border-border;
   }

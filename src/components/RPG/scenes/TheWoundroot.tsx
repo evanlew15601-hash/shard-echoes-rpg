@@ -43,15 +43,40 @@ export function TheWoundroot() {
 
       case 'kael-encounter':
         if (choiceId === 'help-kael') {
-          dispatch({ type: 'ADJUST_COMPANION_LOYALTY', companion: 'kael', value: 20 });
+          dispatch({
+            type: 'ADJUST_COMPANION_LOYALTY',
+            companion: 'kael',
+            value: 20
+          });
           dispatch({ type: 'ADJUST_MORALITY', value: 15 });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'kaelTrustsPlayer', value: true });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'kaelTrustsPlayer',
+            value: true
+          });
           dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'kaelJoined',
+            value: true
+          });
         } else if (choiceId === 'question-kael') {
-          dispatch({ type: 'ADJUST_COMPANION_LOYALTY', companion: 'kael', value: 5 });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'kaelQuestioned', value: true });
+          dispatch({
+            type: 'ADJUST_COMPANION_LOYALTY',
+            companion: 'kael',
+            value: 5
+          });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'kaelQuestioned',
+            value: true
+          });
         } else if (choiceId === 'demand-answers') {
-          dispatch({ type: 'ADJUST_COMPANION_LOYALTY', companion: 'kael', value: -10 });
+          dispatch({
+            type: 'ADJUST_COMPANION_LOYALTY',
+            companion: 'kael',
+            value: -10
+          });
           dispatch({ type: 'ADJUST_MORALITY', value: -5 });
         }
         setScenePhase('wound-investigation');
@@ -100,9 +125,16 @@ export function TheWoundroot() {
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
         }
         
+        // Mark this major encounter as a completed quest path
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: 'woundrootQuestComplete',
+          value: true
+        });
+        
         // Unlock next areas based on choices
         dispatch({ type: 'UNLOCK_SCENE', scene: 'emberforge-ruins' });
-        if (state.activeCompanions.includes('kael')) {
+        if (state.storyFlags.kaelJoined === true) {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'companion-kael' });
         }
         if (state.factionScaledChoir > 20) {
@@ -135,12 +167,32 @@ export function TheWoundroot() {
     const hasKael = state.activeCompanions.includes('kael');
     const understoodRunes = state.storyFlags.understoodBarrierRunes;
     const touchedWound = state.storyFlags.touchedTheWound;
+    const metKaelBefore =
+      state.storyFlags.helpedStranger === true ||
+      state.storyFlags.kaelJoined === true;
+    const heardWoundrootRumors =
+      state.storyFlags.heardWoundrootRumors === true;
+    const knownWoundrootLocation =
+      state.storyFlags.knownWoundrootLocation === true;
+    const guardHelpOffered = state.storyFlags.guardHelpOffered === true;
     
     switch (scenePhase) {
-      case 'approach':
+      case 'approach': {
+        const baseText =
+          'Before you rises the Woundroot Fortress—a massive stone barricade built around something the villagers refuse to name. Ancient walls topped with iron spikes surround a grove of twisted trees, while crystalline formations pulse with crimson light beyond the barrier. Runes carved deep into the stone shimmer with protective magic, yet something about this place calls to you... and the magical ward seems to part at your approach.';
+        const hasVillageKnowledge = heardWoundrootRumors || knownWoundrootLocation;
+        let extraText = '';
+
+        if (hasVillageKnowledge) {
+          extraText += ' The villagers\' warnings about this place suddenly feel painfully literal now that you stand before it.';
+        }
+        if (guardHelpOffered) {
+          extraText += ' You remember promising Captain Aldara you\'d help defend Thornwall; every shard-lit crack in the stone here feels like the root of that promise.';
+        }
+
         return {
           speaker: 'Narrator',
-          text: 'Before you rises the Woundroot Fortress—a massive stone barricade built around something the villagers refuse to name. Ancient walls topped with iron spikes surround a grove of twisted trees, while crystalline formations pulse with crimson light beyond the barrier. Runes carved deep into the stone shimmer with protective magic, yet something about this place calls to you... and the magical ward seems to part at your approach.',
+          text: extraText ? `${baseText}\n\n${extraText}` : baseText,
           choices: [
             {
               id: 'examine-barrier',
@@ -159,6 +211,7 @@ export function TheWoundroot() {
             }
           ]
         };
+      }
 
       case 'barrier-discovery':
         return {
@@ -189,8 +242,10 @@ export function TheWoundroot() {
         return {
           speaker: 'Kael',
           background: 'Wounded Knight of the Fallen Order',
-          text: hasKael 
+          text: hasKael
             ? '"You return to this fortress of sorrows, friend. The barrier recognizes you as it does me—we are both marked by the same strange fate. The wound within grows restless. Are you prepared to face what the ancients sealed away?"'
+            : metKaelBefore
+            ? '"You again," the bloodied knight says, a flicker of recognition cutting through the pain. "The wards remember you as they do me. Whatever spared us at the crash site clearly was not finished with either of us. If you\'re here, the valley wants us both at this wound. Will you stand with me this time?"'
             : '"Wait!" A bloodied knight emerges from the fortress gatehouse, his armor bearing the sigil of a fallen order. "The barrier... it\'s letting you through. In all my days guarding this place, I\'ve never seen the wards part for anyone but..." He studies you intently. "What are you?"',
           choices: [
             {

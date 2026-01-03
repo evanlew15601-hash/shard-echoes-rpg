@@ -12,6 +12,8 @@ import { SkillTraining } from './scenes/SkillTraining';
 import { TutorialEnding } from './scenes/TutorialEnding';
 import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 import { HermitCave } from './scenes/HermitCave';
+import { NorthGate } from './scenes/NorthGate';
+import { UISettingsProvider } from './UISettingsContext';
 
 function GameRenderer() {
   const { state } = useGame();
@@ -35,6 +37,8 @@ function GameRenderer() {
         return <EmberforgeRuins />;
       case 'hermit-cave':
         return <HermitCave />;
+      case 'north-gate':
+        return <NorthGate />;
       default:
         return (
           <div className="min-h-screen atmospheric-background floating-particles flex items-center justify-center">
@@ -123,7 +127,9 @@ function GameWithSave() {
 export function RPGGame() {
   return (
     <GameProvider>
-      <GameWithSave />
+      <UISettingsProvider>
+        <GameWithSave />
+      </UISettingsProvider>
     </GameProvider>
   );
 }
