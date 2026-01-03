@@ -125,6 +125,13 @@ export function TheWoundroot() {
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
         }
         
+        // Mark this major encounter as a completed quest path
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: 'woundrootQuestComplete',
+          value: true
+        });
+        
         // Unlock next areas based on choices
         dispatch({ type: 'UNLOCK_SCENE', scene: 'emberforge-ruins' });
         if (state.storyFlags.kaelJoined === true) {

@@ -30,6 +30,9 @@ const emberforgeSceneDefinition: SceneDefinition = {
       }
     ]
   },
+  onSceneEnter: () => [
+    SceneUtils.createConsequence('flag', 'emberforgeQuestStarted', true)
+  ],
   initialPhase: 'exploration',
   phases: [
     {
@@ -269,6 +272,11 @@ The flames seem to burn brighter as you prepare to leave, as if acknowledging yo
             SceneUtils.createConsequence(
               'flag',
               'emberforge-explored',
+              true
+            ),
+            SceneUtils.createConsequence(
+              'flag',
+              'emberforgeQuestComplete',
               true
             )
           ];

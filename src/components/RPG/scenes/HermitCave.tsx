@@ -52,6 +52,9 @@ This must be the dwelling of the hermit the villagers spoke of—the one who kno
       id: 'meeting',
       speaker: 'Hermit',
       background: 'Mountain Sage of Thornwall',
+      onEnter: () => [
+        SceneUtils.createConsequence('flag', 'hermitQuestStarted', true)
+      ],
       text: (state) => {
         const base = `Inside the cave, an elderly figure sits cross-legged before a small fire. His eyes are clouded with age, but his gaze seems to see far more than most. Ancient texts and curious artifacts line the cave walls.
 
@@ -241,7 +244,10 @@ Lyra breathes in the cold mountain air. "The valley keeps sending us guides," sh
       ],
       onChoice: (choiceId) => {
         if (choiceId === 'continue') {
-          return { consequences: [], nextScene: 'thornwall-village' };
+          const consequences = [
+            SceneUtils.createConsequence('flag', 'hermitQuestComplete', true)
+          ];
+          return { consequences, nextScene: 'thornwall-village' };
         }
         return { consequences: [] };
       }
