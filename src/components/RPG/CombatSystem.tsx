@@ -416,7 +416,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
         <Card className="bg-card/95 backdrop-blur-sm border-destructive/30 shadow-deep">
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-destructive">Combat</h2>
+              <h2 className="heading-scene text-destructive">Combat</h2>
               <Badge variant="destructive">Turn: {currentTurn === 'player' ? 'Your Turn' : 'Enemy Turn'}</Badge>
             </div>
 

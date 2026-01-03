@@ -87,6 +87,39 @@ export function GameUI() {
     }
   }, [state.moralityScore]);
 
+  const [emberguardPulse, setEmberguardPulse] = React.useState(false);
+  const emberguardRef = React.useRef(state.factionEmberguard);
+  React.useEffect(() => {
+    if (state.factionEmberguard !== emberguardRef.current) {
+      setEmberguardPulse(true);
+      emberguardRef.current = state.factionEmberguard;
+      const timeout = setTimeout(() => setEmberguardPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.factionEmberguard]);
+
+  const [scaledChoirPulse, setScaledChoirPulse] = React.useState(false);
+  const scaledChoirRef = React.useRef(state.factionScaledChoir);
+  React.useEffect(() => {
+    if (state.factionScaledChoir !== scaledChoirRef.current) {
+      setScaledChoirPulse(true);
+      scaledChoirRef.current = state.factionScaledChoir;
+      const timeout = setTimeout(() => setScaledChoirPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.factionScaledChoir]);
+
+  const [voidwalkersPulse, setVoidwalkersPulse] = React.useState(false);
+  const voidwalkersRef = React.useRef(state.factionVoidwalkers);
+  React.useEffect(() => {
+    if (state.factionVoidwalkers !== voidwalkersRef.current) {
+      setVoidwalkersPulse(true);
+      voidwalkersRef.current = state.factionVoidwalkers;
+      const timeout = setTimeout(() => setVoidwalkersPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.factionVoidwalkers]);
+
   type QuestEntry = {
     id: string;
     label: string;
@@ -383,7 +416,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-secondary transition-all duration-300"
+                          className={`h-full bg-secondary transition-all duration-300 ${emberguardPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionEmberguard}%` }}
                         />
                       </div>
@@ -398,7 +431,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-primary transition-all duration-300"
+                          className={`h-full bg-primary transition-all duration-300 ${scaledChoirPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionScaledChoir}%` }}
                         />
                       </div>
@@ -413,7 +446,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-destructive transition-all duration-300"
+                          className={`h-full bg-destructive transition-all duration-300 ${voidwalkersPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionVoidwalkers}%` }}
                         />
                       </div>
