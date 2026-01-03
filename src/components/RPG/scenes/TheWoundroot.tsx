@@ -413,7 +413,7 @@ export function TheWoundroot() {
         />
         
         {/* Reality Distortion Effects */}
-        <div className="absolute inset-0 bg-gradient-to-br from-destructive/10 via-transparent to-primary/15 animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-br from-destructive/10 via-transparent to-primary/15 animate-glow-pulse" />
         <div className="absolute inset-0 bg-gradient-radial from-transparent via-destructive/5 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-destructive/20 via-background/10 to-background/90" />
       </div>
