@@ -289,19 +289,18 @@ All colors MUST be HSL.
     image-rendering: crisp-edges;
   }
 
-  /* Advanced Parallax System */
+  /* Advanced Parallax System (2D-only) */
   .parallax-bg {
-    transform: translateZ(0);
     will-change: transform;
   }
 
   .parallax-layer-1 {
-    transform: translateZ(0) scale(1.1);
+    transform: scale(1.06);
     animation: float 40s ease-in-out infinite;
   }
 
   .parallax-layer-2 {
-    transform: translateZ(0) scale(1.05);
+    transform: scale(1.03);
     animation: float 60s ease-in-out infinite reverse;
   }
 
@@ -379,15 +378,15 @@ All colors MUST be HSL.
       radial-gradient(1px 1px at 40% 70%, hsl(270 80% 65% / 0.4), transparent),
       radial-gradient(1px 1px at 90% 40%, hsl(25 85% 55% / 0.3), transparent);
     background-size: 200px 200px, 150px 150px, 300px 300px;
-    animation: float 20s ease-in-out infinite;
+    animation: float 40s ease-in-out infinite;
     pointer-events: none;
   }
 
   @keyframes float {
     0%, 100% { transform: translateY(0px) translateX(0px); }
-    25% { transform: translateY(-10px) translateX(5px); }
-    50% { transform: translateY(-5px) translateX(-5px); }
-    75% { transform: translateY(-15px) translateX(3px); }
+    25% { transform: translateY(-6px) translateX(3px); }
+    50% { transform: translateY(-3px) translateX(-3px); }
+    75% { transform: translateY(-9px) translateX(2px); }
   }
 
   /* Pixel Art Scaling */
@@ -399,7 +398,6 @@ All colors MUST be HSL.
 
   /* Parallax Layers */
   .parallax-bg {
-    transform: translateZ(0);
     will-change: transform;
   }
 }

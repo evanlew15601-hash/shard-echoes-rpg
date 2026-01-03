@@ -367,10 +367,10 @@ export function VillageQuest() {
   const sceneContent = getSceneContent();
 
   return (
-    <div className="min-h-screen atmospheric-background floating-particles relative overflow-hidden">
+    <div className="game-screen atmospheric-background floating-particles">
       
       {/* Quest Background */}
-      <div className="absolute inset-0">
+      <div className="game-background">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-55 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneVillageQuest})` }}
@@ -385,10 +385,14 @@ export function VillageQuest() {
         <div className="absolute inset-0 bg-gradient-to-b from-secondary/20 via-background/25 to-background/90" />
       </div>
       
+      {/* Cinematic framing */}
+      <div className="game-vignette" />
+      <div className="game-letterbox" />
+
       {/* Quest Progress Indicator */}
       <div className="fixed top-20 left-4 z-30">
         <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[200px]">
-          <h3 className="font-decorative font-semibold text-sm mb-3">Village Investigation</h3>
+          <h3 className="heading-ui mb-3">Village Investigation</h3>
           
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
@@ -419,12 +423,12 @@ export function VillageQuest() {
       </div>
       
       {/* Scene Description */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="game-content pt-24 pb-32">
         <div className="fantasy-border">
-          <Card className="max-w-4xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-secondary/30 shadow-deep">
+          <Card className="card-scene max-w-4xl mx-auto border-secondary/30">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="text-4xl font-decorative font-bold cinematic-text text-secondary">
+                <h1 className="heading-scene cinematic-text text-secondary">
                   Village Investigation
                 </h1>
                 <div className="w-40 h-1 bg-gradient-to-r from-secondary via-primary to-secondary mx-auto rounded-full" />
@@ -435,7 +439,7 @@ export function VillageQuest() {
 
               {questPhase === 'investigation' && !state.storyFlags['seenInvestigationTutorial'] && (
                 <div className="bg-secondary/10 rounded-lg p-4 border border-secondary/20">
-                  <h3 className="font-decorative font-semibold text-secondary mb-2">Tutorial: Investigation Skills</h3>
+                  <h3 className="heading-ui text-secondary mb-2">Tutorial: Investigation Skills</h3>
                   <p className="text-sm text-muted-foreground">
                     Each investigation choice trains different skills that will be useful throughout your journey. 
                     <strong className="text-secondary"> Charm</strong> helps with social interactions, 
