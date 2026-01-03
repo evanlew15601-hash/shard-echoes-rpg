@@ -145,6 +145,35 @@ All colors MUST be HSL.
     overflow-x: hidden; /* Prevent horizontal scrolling from effects */
   }
 
+  /* Reduced effects mode: keep layout, tone down heavy motion and glows */
+  :root[data-effects='reduced'] {
+    --transition-magical: all 0.25s ease-out;
+  }
+
+  :root[data-effects='reduced'] .cinematic-text {
+    animation: none;
+  }
+
+  :root[data-effects='reduced'] .glow-text,
+  :root[data-effects='reduced'] .ember-text {
+    animation: none;
+  }
+
+  :root[data-effects='reduced'] .floating-particles::after,
+  :root[data-effects='reduced'] .mystical-orbs::before,
+  :root[data-effects='reduced'] .mystical-mist,
+  :root[data-effects='reduced'] .ember-sparks::after {
+    animation: none !important;
+  }
+
+  :root[data-effects='reduced'] .fantasy-border::before {
+    animation: none;
+  }
+
+  :root[data-effects='reduced'] .hud-layer {
+    backdrop-filter: blur(8px);
+  }
+
   /* Advanced Fantasy UI Effects */
   .mystical-glow {
     box-shadow: var(--glow-mystical);

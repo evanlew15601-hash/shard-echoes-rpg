@@ -129,10 +129,10 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   const atmosphereClasses = getAtmosphereClasses(sceneDefinition.config.atmosphereType);
   
   return (
-    <div className={`min-h-screen ${atmosphereClasses.background} relative overflow-hidden`}>
+    <div className={`game-screen ${atmosphereClasses.background}`}>
       
       {/* Dynamic Scene Background */}
-      <div className="absolute inset-0">
+      <div className="game-background">
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneDefinition.config.backgroundImage})` }}
@@ -144,29 +144,34 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
             filter: 'blur(2px) contrast(1.3) saturate(1.2)'
           }}
         />
+        {/* Atmospheric Overlays */}
+        <div className={`absolute inset-0 ${atmosphereClasses.overlay}`} />
+        {atmosphereClasses.effects && (
+          <div className={atmosphereClasses.effects} />
+        )}
       </div>
-      
-      {/* Atmospheric Overlays */}
-      <div className={`absolute inset-0 ${atmosphereClasses.overlay}`} />
-      <div className={atmosphereClasses.effects} />
+
+      {/* Cinematic framing */}
+      <div className="game-vignette" />
+      <div className="game-letterbox" />
       
       {/* Scene Description */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="game-content pt-24 pb-32">
         <div className="fantasy-border hover-mystical">
-          <Card className="max-w-3xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
+          <Card className="card-scene max-w-3xl mx-auto">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="text-4xl font-decorative font-bold cinematic-text animate-mystical-pulse">
+                <h1 className="heading-scene cinematic-text">
                   {sceneDefinition.config.title}
                 </h1>
-                <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full animate-glow-pulse" />
+                <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
               </div>
               
               <div className="prose prose-invert max-w-none space-y-4">
-                <p className="text-muted-foreground leading-relaxed font-prose text-lg">
+                <p className="body-dialogue text-muted-foreground">
                   {sceneDefinition.config.description}
                 </p>
-                <p className="text-accent/80 italic font-prose">
+                <p className="body-dialogue text-accent/80 italic">
                   {sceneDefinition.config.lore}
                 </p>
               </div>

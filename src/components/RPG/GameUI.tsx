@@ -322,9 +322,9 @@ export function GameUI() {
             <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[220px]">
               <div className="p-2 md:p-4 space-y-2">
                 {/* Factions */}
-                <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs mb-2">
+                <div className="flex items-center gap-1 md:gap-2 mb-2">
                   <Users className="w-3 h-3 text-accent" />
-                  <span className="text-muted-foreground font-medium">Faction Standing</span>
+                  <span className="heading-ui text-muted-foreground">Faction Standing</span>
                 </div>
 
                 <div className="space-y-2 text-[10px] md:text-xs">
@@ -379,7 +379,7 @@ export function GameUI() {
                   <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
                     <div className="flex items-center gap-1">
                       <Star className="w-3 h-3 text-primary" />
-                      <span className="text-muted-foreground font-medium">Quests</span>
+                      <span className="heading-ui text-muted-foreground">Quests</span>
                     </div>
                     <div className="space-y-1">
                       {questEntries.map((quest) => (
@@ -408,7 +408,7 @@ export function GameUI() {
                   <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
                     <div className="flex items-center gap-1">
                       <Users className="w-3 h-3 text-primary" />
-                      <span className="text-muted-foreground font-medium">
+                      <span className="heading-ui text-muted-foreground">
                         Active Companions
                       </span>
                     </div>
