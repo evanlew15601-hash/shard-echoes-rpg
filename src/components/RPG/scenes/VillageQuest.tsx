@@ -323,21 +323,28 @@ export function VillageQuest() {
           ]
         };
 
-      case 'resolution':
+      case 'resolution': {
+        const hasKael = state.activeCompanions.includes('kael');
+        const baseText = state.storyFlags.exposedCorruption 
+          ? (exposeSuccess
+            ? `"\\"Justice has been served cleanly, and the village is safer for your actions. The Emberguard has taken note of your keen eye and steady resolve. Your next path awaits—perhaps it's time to investigate the source of these shard corruptions.\\""`
+            : `"\\"The corruption has been dragged into the light, though not without turmoil. Some whisper about how harshly events unfolded, but the village is safer for your efforts. The Emberguard will remember that you acted when others hesitated.\\""`)
+          : state.storyFlags.offeredRedemption 
+          ? (redemptionSuccess
+            ? `"\\"Your mercy has given these people a genuine chance to make amends. The village is healing, and your reputation for wisdom precedes you. The path ahead offers new challenges.\\""`
+            : `"\\"You offered redemption, though not all were ready to accept it. Still, your attempt to temper justice with mercy has not gone unnoticed. The valley will test that compassion again.\\""`)
+          : (compensationSuccess
+            ? `"\\"The matter is resolved, and the coffers are heavier for it. Some may question your priorities, but no one can deny that you secured tangible aid for the village's recovery.\\""`
+            : `"\\"The matter is resolved, though some question your methods. Still, the village is secure, and that's what matters. Your investigation has opened new paths for exploration.\\""`);
+
+        const kaelLine = hasKael
+          ? '\\n\\nKael clasps your forearm as the council disperses. "You handled that better than some captains I served under," he says quietly. "If this is just the beginning, I\'m glad I\'m not facing it alone."'
+          : '';
+
         return {
           speaker: 'Captain Aldara',
           background: 'Grateful Village Guard',
-          text: state.storyFlags.exposedCorruption 
-            ? (exposeSuccess
-              ? `"\"Justice has been served cleanly, and the village is safer for your actions. The Emberguard has taken note of your keen eye and steady resolve. Your next path awaits—perhaps it's time to investigate the source of these shard corruptions.\""`
-              : `"\"The corruption has been dragged into the light, though not without turmoil. Some whisper about how harshly events unfolded, but the village is safer for your efforts. The Emberguard will remember that you acted when others hesitated.\""`)
-            : state.storyFlags.offeredRedemption 
-            ? (redemptionSuccess
-              ? `"\"Your mercy has given these people a genuine chance to make amends. The village is healing, and your reputation for wisdom precedes you. The path ahead offers new challenges.\""`
-              : `"\"You offered redemption, though not all were ready to accept it. Still, your attempt to temper justice with mercy has not gone unnoticed. The valley will test that compassion again.\""`)
-            : (compensationSuccess
-              ? `"\"The matter is resolved, and the coffers are heavier for it. Some may question your priorities, but no one can deny that you secured tangible aid for the village's recovery.\""`
-              : `"\"The matter is resolved, though some question your methods. Still, the village is secure, and that's what matters. Your investigation has opened new paths for exploration.\""`),
+          text: `${baseText}${kaelLine}`,
           choices: [
             {
               id: 'prepare-departure',
@@ -346,6 +353,7 @@ export function VillageQuest() {
             }
           ]
         };
+      }
 
       default:
         return {

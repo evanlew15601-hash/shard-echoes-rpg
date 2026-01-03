@@ -71,7 +71,21 @@ export function ThornwallVillage() {
             value: true
           });
         } else if (choiceId === 'rest-at-inn') {
+          const alreadyWellRested =
+            state.storyFlags.wellRested === true ||
+            state.storyFlags.restBonusApplied === true;
           dispatch({ type: 'ADJUST_HP', value: 20 });
+          if (!alreadyWellRested) {
+            dispatch({
+              type: 'SET_STORY_FLAG',
+              flag: 'wellRested',
+              value: true
+            });
+            dispatch({
+              type: 'ADJUST_MORALITY',
+              value: 2
+            });
+          }
         }
         // Mark that you've actually used the inn at least once
         dispatch({
@@ -284,17 +298,25 @@ export function ThornwallVillage() {
 
         if (!innVisited) {
           text =
-            '"Welcome to the Weathered Stag," Marta says, wiping down a sturdy oak counter. "We don\'t see many who come up the valley on purpose these days. If you\'re here after the Echo, you either need answers, a warm bed, or both."';
+            '\"Welcome to the Weathered Stag,\" Marta says, wiping down a sturdy oak counter. \"We don\\'t see many who come up the valley on purpose these days. If you\\'re here after the Echo, you either need answers, a warm bed, or both.\"';
           if (hasKael) {
             text +=
               ' Her gaze lingers on your Emberguard companion, curiosity softening her otherwise wary expression.';
           }
         } else if (hasKael) {
           text =
-            '"Back again, are you?" Marta says with a knowing smile. "Your Emberguard friend has been asking after you. Says the valley\'s changing faster than his old order can track."';
+            '\"Back again, are you?\" Marta says with a knowing smile. \"Your Emberguard friend has been asking after you. Says the valley\\'s changing faster than his old order can track.\"';
         } else {
+          const wellRested = state.storyFlags.wellRested === true;
           text =
-            'Marta recognizes you as you enter. "Back from the roads already?" she asks, setting out an extra cup. "Word of what you\'ve done for Thornwall is starting to spread—folk watch the door now, wondering what news you\'ll bring in next."';
+            'Marta recognizes you as you enter. \"Back from the roads already?\" she asks, setting out an extra cup.';
+          if (wellRested) {
+            text +=
+              ' \"You carry your rest well,\" she adds with approval. \"A clear head wins more fights than a sharp blade alone.\"';
+          } else {
+            text +=
+              ' \"Word of what you\\'ve done for Thornwall is starting to spread—folk watch the door now, wondering what news you\\'ll bring in next.\"';
+          }
         }
 
         return {

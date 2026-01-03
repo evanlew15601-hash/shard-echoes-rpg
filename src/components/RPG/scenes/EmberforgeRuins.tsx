@@ -63,10 +63,10 @@ The air hums with residual magic, and you sense something powerful still lies hi
 
         if (mainPath === 'emberguard') {
           extra +=
-            "\n\nHalf-buried Emberguard sigils mark this site as one your chosen order once watched over.";
+            "\n\nHalf-buried Emberguard sigils mark this site as one your chosen order once watched over. Old patrol routes you half-remember trace themselves across the broken stone in your mind.";
         } else if (mainPath === 'scaledchoir') {
           extra +=
-            "\n\nFaded ink lines along a broken plinth bear the mark of the Scaled Choir; someone from your favored scholars once catalogued these flames.";
+            "\n\nFaded ink lines along a broken plinth bear the mark of the Scaled Choir; someone from your favored scholars once catalogued these flames. You catch yourself mentally outlining how you would classify what remains here.";
         } else if (mainPath === 'independent') {
           extra +=
             '\n\nNo banner flies here now. For an unaffiliated wanderer, that makes this place both opportunity and unclaimed risk.';

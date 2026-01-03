@@ -121,8 +121,9 @@ He inclines his head to Lyra. "A watcher of the groves as well. Good. The land n
         const hasScaledChoir = state.factionScaledChoir > 20;
         const hasKael = state.activeCompanions.includes('kael');
         const hasLyra = state.activeCompanions.includes('lyra');
+        const mainPath = state.mainQuestPath;
 
-        const base = hasScaledChoir
+        let base = hasScaledChoir
           ? `The hermit nods thoughtfully and reaches for an ancient tome bound in weathered leather.
 
 "The corruption you see is but a symptom," he explains. "Long ago, three powers held the valley in balance—the Emberguard who protected, the Scaled Choir who preserved knowledge, and the Voidwalkers who sought to understand the spaces between."
@@ -133,6 +134,16 @@ He studies you for a long moment. "You already carry the Choir's favor. That pat
 "The corruption you see is but a symptom," he explains. "Long ago, three powers held the valley in balance—the Emberguard who protected, the Scaled Choir who preserved knowledge, and the Voidwalkers who sought to understand the spaces between."
 
 He offers you a small, glowing stone. "This contains a fragment of the old wisdom. It will sharpen your insight into shard-warped places. Will you accept this burden?"`;
+
+        if (mainPath === 'emberguard') {
+          base += `
+
+He gives you a searching look. "You walk a soldier's road," he says softly. "Remember that not every wound in this valley can be sealed with steel alone."`;
+        } else if (mainPath === 'independent') {
+          base += `
+
+"You stand between oaths and banners," he observes. "That distance can help you see clearly—if you do not let it turn into isolation."`;
+        }
 
         if (hasKael) {
           return `${base}

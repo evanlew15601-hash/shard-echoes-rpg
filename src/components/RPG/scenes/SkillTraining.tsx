@@ -94,20 +94,30 @@ export function SkillTraining() {
   };
 
   const trainSkill = (improvement: number, cost: number = 0) => {
-    if (!selectedSkill || state.skillPoints < cost) return;
+    if (!selectedSkill || state.skillPoints &lt; cost) return;
     
+    const before = state.skills[selectedSkill];
+    const after = Math.min(100, before + improvement);
+
     dispatch({ type: 'ADJUST_SKILL', skill: selectedSkill, value: improvement });
-    if (cost > 0) {
+    if (cost &gt; 0) {
       // Spend actual skill points from the pool
       dispatch({ type: 'ADJUST_SKILL_POINTS', value: -cost });
     }
     
-    setTrainingProgress(prev => {
+    setTrainingProgress(prev =&gt; {
       const next = Math.min(100, prev + improvement * 2);
-      if (next >= 80) {
+      if (next &gt;= 80) {
         setTrainingPhase('completion');
       }
       return next;
+    });
+
+    // Store the most recent change in story flags so later scenes can reference it
+    dispatch({
+      type: 'SET_STORY_FLAG',
+      flag: 'lastTrainingSummary',
+      value: `Your ${skillInfo[selectedSkill].name} skill rose from ${before} to ${after}.`
     });
   };
 
@@ -165,10 +175,14 @@ export function SkillTraining() {
           ]
         };
 
-      case 'completion':
+      case 'completion': {
+        const summary =
+          typeof state.storyFlags.lastTrainingSummary === 'string'
+            ? state.storyFlags.lastTrainingSummary
+            : '';
         return {
           speaker: skillInfo[selectedSkill!].trainer,
-          text: `"Excellent work! Your ${skillInfo[selectedSkill!].name} skills have improved significantly. Remember to practice what you've learned in real situations. The village is always safer with capable individuals like yourself."`,
+          text: `\"Excellent work! Your ${skillInfo[selectedSkill!].name} skills have improved significantly. ${summary} Remember to practice what you've learned in real situations. The village is always safer with capable individuals like yourself.\"`,
           choices: [
             {
               id: 'return-village',
@@ -177,6 +191,7 @@ export function SkillTraining() {
             }
           ]
         };
+      }
 
       default:
         return {
