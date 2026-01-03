@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import sceneVillage from '@/assets/scene-emberforge.jpg';
 
 export function ThornwallVillage() {
@@ -32,8 +34,15 @@ export function ThornwallVillage() {
         } else if (choiceId === 'ask-rumors') {
           setScenePhase('rumors');
         } else if (choiceId === 'start-village-quest') {
-          dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
-          dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
+          const questAlreadyComplete =
+            state.storyFlags.villageQuestComplete === true ||
+            state.storyFlags['village-quest-completed'] === true ||
+            state.completedScenes.includes('village-quest');
+
+          if (!questAlreadyComplete) {
+            dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
+            dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
+          }
         } else if (choiceId === 'open-world-map') {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
           dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
@@ -133,6 +142,10 @@ export function ThornwallVillage() {
     const guardAskedAboutDangers =
       state.storyFlags.guardAskedAboutDangers === true;
     const knownFallenOrder = state.storyFlags.knownFallenOrder === true;
+    const villageQuestComplete =
+      state.storyFlags.villageQuestComplete === true ||
+      state.storyFlags['village-quest-completed'] === true ||
+      state.completedScenes.includes('village-quest');
     const worldMapUnlocked =
       state.storyFlags.worldMapUnlocked === true ||
       state.storyFlags['tutorial-completed'] === true;
@@ -159,7 +172,9 @@ export function ThornwallVillage() {
       case 'exploration':
         return {
           speaker: 'Narrator',
-          text: 'Within Thornwall, you see several points of interest: a modest inn with a carved stag sign, a blacksmith\'s forge glowing with emberlight, a small guard post near the gate, and villagers gathered near a central well sharing hushed rumors about the Woundroot Fortress.',
+          text: villageQuestComplete
+            ? 'Within Thornwall, familiar landmarks greet you: the Weathered Stag inn, Bronson\'s forge, and the guard post near the gate. The villagers move with a little less fear now; word of your investigation into the shard attacks has spread, and a few nod in quiet gratitude as you pass.'
+            : 'Within Thornwall, you see several points of interest: a modest inn with a carved stag sign, a blacksmith\'s forge glowing with emberlight, a small guard post near the gate, and villagers gathered near a central well sharing hushed rumors about the Woundroot Fortress.',
           choices: [
             {
               id: 'visit-inn',
@@ -181,11 +196,15 @@ export function ThornwallVillage() {
               text: 'Listen to the villagers\' rumors by the well.',
               type: 'insight' as const
             },
-            {
-              id: 'start-village-quest',
-              text: 'Offer your help to investigate recent shard creature attacks.',
-              type: 'default' as const
-            },
+            ...(!villageQuestComplete
+              ? [
+                  {
+                    id: 'start-village-quest',
+                    text: 'Offer your help to investigate recent shard creature attacks.',
+                    type: 'default' as const
+                  }
+                ]
+              : []),
             ...(worldMapUnlocked
               ? [
                   {
@@ -332,34 +351,6 @@ export function ThornwallVillage() {
         return {
           speaker: 'Narrator',
           text: 'You wander the streets of Thornwall Village, weighing your options.',
-          choices: []
-        };
-    }
-  };
-
-      case 'rumors':
-        return {
-          speaker: 'Village Elder',
-          background: 'Keeper of Local Lore',
-          text: '"You ask difficult questions, outsider. Yes, there are things we don\'t speak of lightly. The fortress to the northwest... it was built by our grandparents\' grandparents. They called it necessary. And the knights who came here recently, they spoke of ancient orders and broken oaths before..."',
-          choices: [
-            {
-              id: 'ask-about-woundroot',
-              text: 'Press for details about the mysterious fortress.',
-              type: 'insight' as const
-            },
-            {
-              id: 'ask-about-knights',
-              text: 'Learn about the knights who came to the village.',
-              type: 'charm' as const
-            }
-          ]
-        };
-
-      default:
-        return {
-          speaker: 'Narrator',
-          text: 'Thornwall Village continues its daily rhythm around you...',
           choices: []
         };
     }
