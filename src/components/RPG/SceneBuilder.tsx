@@ -1,46 +1,13 @@
 import React from 'react';
 import { useGame } from './GameProvider';
 import type { GameState, Consequence } from '@/engine/state/gameState';
-import { AdvancedChoice, AdvancedChoiceBuilder, ChoiceEngine } from './ChoiceEngine';
+import type { SceneDefinition } from '@/engine/narrative/scenes';
+import { AdvancedChoiceBuilder, ChoiceEngine } from './ChoiceEngine';
 import { DialogueSystem } from './DialogueSystem';
 import { Card } from '@/components/ui/card';
 
-// Scene Configuration Types
-export interface SceneConfig {
-  id: string;
-  title: string;
-  backgroundImage: string;
-  atmosphereType: 'mystical' | 'dark' | 'ancient' | 'corrupted' | 'peaceful';
-  description: string;
-  lore: string;
-  statusIndicators: Array<{
-    label: string;
-    color: string;
-    animation: string;
-  }>;
-}
-
-export interface ScenePhase {
-  id: string;
-  speaker: string;
-  background?: string;
-  text: string | ((state: GameState) => string);
-  choices: AdvancedChoice[];
-  onEnter?: (state: GameState) => Consequence[];
-  onChoice?: (choiceId: string, state: GameState) => {
-    consequences: Consequence[];
-    nextPhase?: string;
-    nextScene?: string;
-  };
-}
-
-export interface SceneDefinition {
-  config: SceneConfig;
-  phases: ScenePhase[];
-  initialPhase: string;
-  onSceneEnter?: (state: GameState) => Consequence[];
-  onSceneExit?: (state: GameState) => Consequence[];
-}
+// Re-export core scene types for existing imports in scene components.
+export type { SceneDefinition } from '@/engine/narrative/scenes';
 
 // Scene Builder Component
 interface SceneBuilderProps {
@@ -124,8 +91,11 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     : currentPhaseData.text;
   
   // Filter and build choices
-  const availableChoices = AdvancedChoiceBuilder.filterVisibleChoices(currentPhaseData.choices, state);
-  
+  const availableChoices = AdvancedChoiceBuilder.filterVisibleChoices(
+    currentPhaseData.choices,
+    state,
+  );
+
   // Get atmosphere classes
   const atmosphereClasses = getAtmosphereClasses(sceneDefinition.config.atmosphereType);
   
@@ -247,20 +217,30 @@ export const SceneUtils = {
   createChoiceRequirement: (type: string, value: any, operator?: string): any => ({
     type,
     value,
-    operator
+    operator,
   }),
-  
-  createConsequence: (type: string, target: string, value: any, operator?: string): Consequence => ({
+
+  createConsequence: (
+    type: string,
+    target: string,
+    value: any,
+    operator?: string,
+  ): Consequence => ({
     type: type as any,
     target,
     value,
-    operator: operator as any
+    operator: operator as any,
   }),
-  
-  createSkillCheck: (skill: string, difficulty: number, successConsequences: Consequence[], failureConsequences: Consequence[]) => ({
+
+  createSkillCheck: (
+    skill: string,
+    difficulty: number,
+    successConsequences: Consequence[],
+    failureConsequences: Consequence[],
+  ) => ({
     skill: skill as any,
     difficulty,
     successConsequences,
-    failureConsequences
-  })
+    failureConsequences,
+  }),
 };

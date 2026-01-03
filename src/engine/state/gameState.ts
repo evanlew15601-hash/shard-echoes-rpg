@@ -42,6 +42,18 @@ export interface Consequence {
   operator?: '+' | '-' | '=';
 }
 
+export interface QuestProgress {
+  questId: string;
+  status: 'inactive' | 'active' | 'completed';
+  currentStageId: string | null;
+  completedStageIds: string[];
+}
+
+export interface QuestState {
+  active: QuestProgress[];
+  completed: string[];
+}
+
 // Game State Types
 export interface GameState {
   // Character Data
@@ -90,6 +102,9 @@ export interface GameState {
 
   // Major Story Branches
   mainQuestPath: 'emberguard' | 'scaledchoir' | 'independent' | 'voidwalker' | null;
+
+  // Quest System (engine-level skeleton)
+  quests: QuestState;
 
   // Game State
   gameStarted: boolean;
@@ -154,6 +169,12 @@ export const initialState: GameState = {
 
   // Major Story Path
   mainQuestPath: null,
+
+  // Quest System
+  quests: {
+    active: [],
+    completed: [],
+  },
 
   // Game State
   gameStarted: false,
