@@ -31,6 +31,31 @@ export function GameUI() {
   const [showSettings, setShowSettings] = React.useState(false);
   const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
 
+  // Subtle path / faction theming for the HUD
+  let hudTheme: 'emberguard' | 'scaledchoir' | 'voidwalker' | null = null;
+  if (state.mainQuestPath && state.mainQuestPath !== 'independent') {
+    hudTheme = state.mainQuestPath;
+  } else {
+    const factions = [
+      { key: 'emberguard' as const, value: state.factionEmberguard },
+      { key: 'scaledchoir' as const, value: state.factionScaledChoir },
+      { key: 'voidwalker' as const, value: state.factionVoidwalkers }
+    ];
+    const dominant = factions.reduce((best, current) =>
+      current.value > best.value ? current : best,
+      factions[0]
+    );
+    hudTheme = dominant.value > 20 ? dominant.key : null;
+  }
+  const hudThemeClass =
+    hudTheme === 'emberguard'
+      ? 'hud-theme-emberguard'
+      : hudTheme === 'scaledchoir'
+      ? 'hud-theme-scaledchoir'
+      : hudTheme === 'voidwalker'
+      ? 'hud-theme-voidwalker'
+      : '';
+
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
     state.storyFlags['tutorial-completed'] === true;
@@ -303,7 +328,7 @@ export function GameUI() {
         </div>
       )}
 
-      <div className="hud-layer">
+      <div className={`hud-layer ${hudThemeClass}`}>
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
           {/* Character Info Panel */}
           <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
