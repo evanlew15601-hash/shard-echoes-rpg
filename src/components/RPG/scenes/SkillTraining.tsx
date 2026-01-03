@@ -116,10 +116,12 @@ export function SkillTraining() {
 
       case 'training':
         const skill = skillInfo[selectedSkill!];
+        const canAdvanced = state.skillPoints >= 10;
+        const canMaster = state.skillPoints >= 25;
         return {
           speaker: skill.trainer,
           background: skill.location,
-          text: `"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources."`,
+          text: `\"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources.\"`,
           choices: [
             {
               id: 'practice-basic',
@@ -128,13 +130,15 @@ export function SkillTraining() {
             },
             {
               id: 'practice-advanced',
-              text: 'Advanced Training (+10 skill, 10 skill points)',
-              type: 'insight' as const
+              text: `Advanced Training (+10 skill, 10 skill points)${!canAdvanced ? ` — Requires 10 skill points (you have ${state.skillPoints})` : ''}`,
+              type: 'insight' as const,
+              disabled: !canAdvanced
             },
             {
               id: 'practice-master',
-              text: 'Master Class (+20 skill, 25 skill points)',
-              type: 'shard' as const
+              text: `Master Class (+20 skill, 25 skill points)${!canMaster ? ` — Requires 25 skill points (you have ${state.skillPoints})` : ''}`,
+              type: 'shard' as const,
+              disabled: !canMaster
             },
             {
               id: 'finish-training',

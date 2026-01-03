@@ -163,12 +163,29 @@ export function TheWoundroot() {
     const metKaelBefore =
       state.storyFlags.helpedStranger === true ||
       state.storyFlags.kaelJoined === true;
+    const heardWoundrootRumors =
+      state.storyFlags.heardWoundrootRumors === true;
+    const knownWoundrootLocation =
+      state.storyFlags.knownWoundrootLocation === true;
+    const guardHelpOffered = state.storyFlags.guardHelpOffered === true;
     
     switch (scenePhase) {
-      case 'approach':
+      case 'approach': {
+        const baseText =
+          'Before you rises the Woundroot Fortress—a massive stone barricade built around something the villagers refuse to name. Ancient walls topped with iron spikes surround a grove of twisted trees, while crystalline formations pulse with crimson light beyond the barrier. Runes carved deep into the stone shimmer with protective magic, yet something about this place calls to you... and the magical ward seems to part at your approach.';
+        const hasVillageKnowledge = heardWoundrootRumors || knownWoundrootLocation;
+        let extraText = '';
+
+        if (hasVillageKnowledge) {
+          extraText += ' The villagers\' warnings about this place suddenly feel painfully literal now that you stand before it.';
+        }
+        if (guardHelpOffered) {
+          extraText += ' You remember promising Captain Aldara you\'d help defend Thornwall; every shard-lit crack in the stone here feels like the root of that promise.';
+        }
+
         return {
           speaker: 'Narrator',
-          text: 'Before you rises the Woundroot Fortress—a massive stone barricade built around something the villagers refuse to name. Ancient walls topped with iron spikes surround a grove of twisted trees, while crystalline formations pulse with crimson light beyond the barrier. Runes carved deep into the stone shimmer with protective magic, yet something about this place calls to you... and the magical ward seems to part at your approach.',
+          text: extraText ? `${baseText}\n\n${extraText}` : baseText,
           choices: [
             {
               id: 'examine-barrier',
@@ -187,6 +204,7 @@ export function TheWoundroot() {
             }
           ]
         };
+      }
 
       case 'barrier-discovery':
         return {

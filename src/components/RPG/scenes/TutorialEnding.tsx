@@ -30,22 +30,53 @@ export function TutorialEnding() {
 
   const getSceneData = () => {
     const hasKael = state.activeCompanions.includes('kael');
+    const woundrootSealed = state.storyFlags.woundrootSealed === true;
+    const woundrootHarnessed = state.storyFlags.woundrootHarnessed === true;
+    const woundrootUntouched = state.storyFlags.woundrootUntouched === true;
+    const learnedHermitWisdom = state.storyFlags['learned-hermit-wisdom'] === true;
 
     switch (scenePhase) {
-      case 'departure':
+      case 'departure': {
+        let woundrootLine: string;
+
+        if (woundrootSealed) {
+          woundrootLine =
+            '"You have proven yourself capable, young one. The wound at the fortress has been sealed, and the village is safer for your efforts. But this is only the beginning of your journey."';
+        } else if (woundrootHarnessed) {
+          woundrootLine =
+            '"You have proven yourself capable, young one. The wound at the fortress no longer bleeds as it did, though the power you drew from it leaves some here both grateful and uneasy. This, too, is only the beginning of your journey."';
+        } else if (woundrootUntouched) {
+          woundrootLine =
+            '"You have proven yourself capable, young one. You chose to leave the wound at the fortress untouched—for now. Vigilance can be as powerful as any blade. And this is only the beginning of your journey."';
+        } else {
+          woundrootLine =
+            '"You have proven yourself capable, young one. The corruption at the Woundroot has been contained, and the village is safer for your efforts. But this is only the beginning of your journey."';
+        }
+
+        const companionLine = hasKael
+          ? 'Kael adjusts his pack beside you, ready for whatever lies ahead.'
+          : '';
+
+        const hermitLine = learnedHermitWisdom
+          ? 'The small stone the mountain hermit gave you warms faintly at the mention of corruption, a quiet reminder that knowledge can cut as sharply as any sword.'
+          : '';
+
         return {
           title: "The Road Ahead",
           text: `The morning sun rises over Thornwall Village as you stand at the village gates, your newly acquired knowledge and companions at your side. Elder Meren approaches with a weathered map and a knowing smile.
 
-"You have proven yourself capable, young one. The corruption at the Woundroot has been contained, and the village is safer for your efforts. But this is only the beginning of your journey."
+${woundrootLine}
 
-${hasKael ? 'Kael adjusts his pack beside you, ready for whatever lies ahead.' : ''}
+${companionLine}
 
-The elder unfurls an ancient map showing the broader realm of Embervale. "Greater challenges await beyond our borders. Ancient ruins hold forgotten secrets, and the corruption you\'ve witnessed here spreads from a deeper source."`,
+${hermitLine}
+
+The elder unfurls an ancient map showing the broader realm of Embervale. "Greater challenges await beyond our borders. Ancient ruins hold forgotten secrets, and the corruption you've witnessed here spreads from a deeper source."`,
           choices: [
             { id: 'continue-journey', text: 'Accept the map and prepare to leave' }
           ]
         };
+      }
 
       case 'farewell':
         const companionText = hasKael 

@@ -200,13 +200,29 @@ export function VillageQuest() {
     const exposeSuccess = state.storyFlags.villageQuestExposeSuccess === true;
     const redemptionSuccess = state.storyFlags.villageQuestRedemptionSuccess === true;
     const compensationSuccess = state.storyFlags.villageQuestCompensationSuccess === true;
+    const helpedGuards = state.storyFlags.guardHelpOffered === true;
+    const heardBanditRumors =
+      state.storyFlags.heardBanditRumors === true ||
+      state.storyFlags.guardAskedAboutDangers === true;
     
     switch (questPhase) {
-      case 'briefing':
+      case 'briefing': {
+        const intro = `"I'm glad you came. We have a situation that requires someone with your... unique abilities. Merchant caravans have been reporting strange incidents on the northern road—not just bandits, but signs of magical corruption. The attacks follow no pattern, and witnesses speak of figures that seem to shimmer like mirages. This is beyond normal banditry."`;
+
+        let extra = '';
+
+        if (helpedGuards) {
+          extra += `\n\n"You meant it when you offered to help defend Thornwall," Aldara adds with a faint, tired smile. "I'm calling in that promise now."`;
+        }
+
+        if (heardBanditRumors) {
+          extra += `\n\nWhat you learned at the guard post about bandit activity and strange sightings now aligns with her report, forming a clearer picture of the threat along the northern road.`;
+        }
+
         return {
           speaker: 'Captain Aldara',
           background: 'Village Guard Captain',
-          text: `"I'm glad you came. We have a situation that requires someone with your... unique abilities. Merchant caravans have been reporting strange incidents on the northern road—not just bandits, but signs of magical corruption. The attacks follow no pattern, and witnesses speak of figures that seem to shimmer like mirages. This is beyond normal banditry."`,
+          text: `${intro}${extra}`,
           choices: [
             {
               id: 'accept-quest',
@@ -225,6 +241,7 @@ export function VillageQuest() {
             }
           ]
         };
+      }
 
       case 'investigation':
         return {
