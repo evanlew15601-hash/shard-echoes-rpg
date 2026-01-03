@@ -41,10 +41,14 @@ function GameRenderer() {
         return <NorthGate />;
       default:
         return (
-          <div className="min-h-screen atmospheric-background floating-particles flex items-center justify-center">
-            <div className="text-center space-y-4">
-              <h2 className="text-2xl font-bold text-primary">Scene Not Found</h2>
-              <p className="text-muted-foreground">The scene "{state.currentScene}" is not yet implemented.</p>
+          <div className="game-screen atmospheric-background floating-particles flex items-center justify-center">
+            <div className="game-content">
+              <div className="text-center space-y-4">
+                <h2 className="heading-scene text-primary">Scene Not Found</h2>
+                <p className="body-dialogue text-muted-foreground">
+                  The scene "{state.currentScene}" is not yet implemented.
+                </p>
+              </div>
             </div>
           </div>
         );

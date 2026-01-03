@@ -392,23 +392,27 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
   const getEnvironmentClass = () => {
     switch (environment) {
-      case 'forest': return 'bg-gradient-to-b from-green-900/30 to-green-950/50';
-      case 'ruins': return 'bg-gradient-to-b from-stone-800/30 to-stone-900/50';
-      case 'cave': return 'bg-gradient-to-b from-slate-800/30 to-slate-900/50';
-      case 'citadel': return 'bg-gradient-to-b from-blue-900/30 to-blue-950/50';
-      default: return 'bg-gradient-to-b from-background/30 to-background/50';
+      case 'forest': return 'from-green-900/30 to-green-950/50';
+      case 'ruins': return 'from-stone-800/30 to-stone-900/50';
+      case 'cave': return 'from-slate-800/30 to-slate-900/50';
+      case 'citadel': return 'from-blue-900/30 to-blue-950/50';
+      default: return 'from-background/30 to-background/50';
     }
   };
 
   return (
-    <div className={`min-h-screen ${getEnvironmentClass()} relative overflow-hidden`}>
+    <div className="game-screen atmospheric-background">
       
       {/* Combat Background Effects */}
-      <div className="absolute inset-0 atmospheric-background" />
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/10 to-background/80" />
+      <div className="game-background">
+        <div className={`absolute inset-0 bg-gradient-to-b ${getEnvironmentClass()}`} />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/10 to-background/80" />
+      </div>
+      <div className="game-vignette" />
+      <div className="game-letterbox" />
       
       {/* Combat Header */}
-      <div className="relative z-10 p-4">
+      <div className="game-content pt-6 px-4 sm:px-6 lg:px-8">
         <Card className="bg-card/95 backdrop-blur-sm border-destructive/30 shadow-deep">
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -448,7 +452,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       </div>
 
       {/* Enemies Display */}
-      <div className="relative z-10 p-4">
+      <div className="game-content pt-4 pb-32">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
           {combatEnemies.map(enemy => (
             <Card key={enemy.id} className={`bg-card/90 backdrop-blur-sm border-2 ${
@@ -487,8 +491,8 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
       {/* Combat Actions */}
       {currentTurn === 'player' && (
-        <div className="fixed bottom-4 left-4 right-4 z-40">
-          <Card className="bg-card/95 backdrop-blur-sm border-primary/30 shadow-deep max-w-4xl mx-auto">
+        <div className="dialogue-layer">
+          <Card className="bg-card/95 backdrop-blur-sm border-primary/30 shadow-deep max-w-4xl mx-auto pointer-events-auto">
             <div className="p-6 space-y-4">
               <h3 className="font-bold text-lg text-center">Choose Your Action</h3>
               

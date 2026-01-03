@@ -90,14 +90,20 @@ export function CharacterCreation() {
   const selectedBg = backgrounds.find(bg => bg.id === selectedBackground);
 
   return (
-    <div className="min-h-screen atmospheric-background floating-particles">
+    <div className="game-screen atmospheric-background floating-particles">
+      <div className="game-background">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/20 to-background/95" />
+      </div>
+      <div className="game-vignette" />
+      <div className="game-letterbox" />
+
       <ScrollArea className="h-screen">
-        <div className="max-w-6xl mx-auto space-y-8 p-6 pt-12">
+        <div className="game-content max-w-6xl space-y-8 p-6 pt-12 pb-12">
           
           {/* Header */}
           <div className="text-center space-y-4">
-            <h1 className="text-4xl font-decorative font-bold text-primary">Create Your Character</h1>
-            <p className="text-muted-foreground text-lg">
+            <h1 className="heading-scene cinematic-text text-primary">Create Your Character</h1>
+            <p className="body-dialogue text-muted-foreground">
               Choose your background and shape your destiny in Thornwall Valley
             </p>
             <div className="w-32 h-0.5 bg-gradient-mystical mx-auto opacity-60" />
@@ -108,7 +114,7 @@ export function CharacterCreation() {
             {/* Character Portrait Display */}
             <div className="lg:col-span-1 space-y-4">
               {/* Main Portrait Display */}
-              <Card className="bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden">
+              <Card className="card-scene bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden">
                 <div className="aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] relative">
                     <div 
                       className="w-full h-full bg-cover bg-center pixel-perfect rounded-lg"
@@ -148,7 +154,7 @@ export function CharacterCreation() {
 
               {/* Portrait Selection Grid */}
               <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-3 sm:p-4">
-                <h3 className="text-sm font-decorative font-semibold text-foreground mb-3">Choose Portrait</h3>
+                <h3 className="heading-ui text-foreground mb-3">Choose Portrait</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                   {portraitOptions.map((portrait) => (
                     <button
@@ -176,7 +182,7 @@ export function CharacterCreation() {
 
             {/* Background Selection */}
             <div className="lg:col-span-2 space-y-4">
-              <h2 className="text-xl sm:text-2xl font-decorative font-semibold text-foreground">Choose Your Background</h2>
+              <h2 className="heading-ui text-foreground">Choose Your Background</h2>
               
               <ScrollArea className="h-[400px] sm:h-[500px] lg:h-[600px] pr-2 sm:pr-4">
                 <div className="space-y-4">
@@ -229,7 +235,7 @@ export function CharacterCreation() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-center gap-6 pt-8 pb-8">
+          <div className="flex justify-center gap-6 pt-8 pb-4">
             <Button 
               variant="outline" 
               size="lg"
