@@ -29,7 +29,32 @@ export function GameUI() {
   const { state, dispatch } = useGame();
   const [showPartyManager, setShowPartyManager] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
-  const { uiScale, setUiScale } = useUISettings();
+  const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
+
+  // Subtle path / faction theming for the HUD
+  let hudTheme: 'emberguard' | 'scaledchoir' | 'voidwalker' | null = null;
+  if (state.mainQuestPath && state.mainQuestPath !== 'independent') {
+    hudTheme = state.mainQuestPath;
+  } else {
+    const factions = [
+      { key: 'emberguard' as const, value: state.factionEmberguard },
+      { key: 'scaledchoir' as const, value: state.factionScaledChoir },
+      { key: 'voidwalker' as const, value: state.factionVoidwalkers }
+    ];
+    const dominant = factions.reduce((best, current) =>
+      current.value > best.value ? current : best,
+      factions[0]
+    );
+    hudTheme = dominant.value > 20 ? dominant.key : null;
+  }
+  const hudThemeClass =
+    hudTheme === 'emberguard'
+      ? 'hud-theme-emberguard'
+      : hudTheme === 'scaledchoir'
+      ? 'hud-theme-scaledchoir'
+      : hudTheme === 'voidwalker'
+      ? 'hud-theme-voidwalker'
+      : '';
 
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
@@ -63,6 +88,62 @@ export function GameUI() {
     state.unlockedScenes.includes('skill-training');
   const trainingQuestCompleted =
     state.storyFlags.trainingQuestComplete === true;
+
+  // Visual feedback for key stat changes
+  const [hpPulse, setHpPulse] = React.useState(false);
+  const hpRef = React.useRef(state.hp);
+  React.useEffect(() => {
+    if (state.hp !== hpRef.current) {
+      setHpPulse(true);
+      hpRef.current = state.hp;
+      const timeout = setTimeout(() => setHpPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.hp]);
+
+  const [moralityPulse, setMoralityPulse] = React.useState(false);
+  const moralityRef = React.useRef(state.moralityScore);
+  React.useEffect(() => {
+    if (state.moralityScore !== moralityRef.current) {
+      setMoralityPulse(true);
+      moralityRef.current = state.moralityScore;
+      const timeout = setTimeout(() => setMoralityPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.moralityScore]);
+
+  const [emberguardPulse, setEmberguardPulse] = React.useState(false);
+  const emberguardRef = React.useRef(state.factionEmberguard);
+  React.useEffect(() => {
+    if (state.factionEmberguard !== emberguardRef.current) {
+      setEmberguardPulse(true);
+      emberguardRef.current = state.factionEmberguard;
+      const timeout = setTimeout(() => setEmberguardPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.factionEmberguard]);
+
+  const [scaledChoirPulse, setScaledChoirPulse] = React.useState(false);
+  const scaledChoirRef = React.useRef(state.factionScaledChoir);
+  React.useEffect(() => {
+    if (state.factionScaledChoir !== scaledChoirRef.current) {
+      setScaledChoirPulse(true);
+      scaledChoirRef.current = state.factionScaledChoir;
+      const timeout = setTimeout(() => setScaledChoirPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.factionScaledChoir]);
+
+  const [voidwalkersPulse, setVoidwalkersPulse] = React.useState(false);
+  const voidwalkersRef = React.useRef(state.factionVoidwalkers);
+  React.useEffect(() => {
+    if (state.factionVoidwalkers !== voidwalkersRef.current) {
+      setVoidwalkersPulse(true);
+      voidwalkersRef.current = state.factionVoidwalkers;
+      const timeout = setTimeout(() => setVoidwalkersPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.factionVoidwalkers]);
 
   type QuestEntry = {
     id: string;
@@ -215,13 +296,40 @@ export function GameUI() {
                   reduces text and spacing so the top HUD and dialogue feel less crowded.
                 </p>
               </div>
+
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  Visual Effects
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={effectsMode === 'full' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setEffectsMode('full')}
+                  >
+                    Full
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={effectsMode === 'reduced' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setEffectsMode('reduced')}
+                  >
+                    Reduced
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Reduced mode tones down particle effects and glows while keeping layout and readability unchanged.
+                </p>
+              </div>
             </div>
           </Card>
         </div>
       )}
 
-      <div className="fixed top-2 left-2 right-2 z-50 pointer-events-none">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4">
+      <div className={`hud-layer ${hudThemeClass}`}>
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
           {/* Character Info Panel */}
           <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
             <div className="p-2 md:p-4 space-y-2 md:space-y-3">
@@ -264,7 +372,7 @@ export function GameUI() {
                 </div>
                 <Progress
                   value={(state.hp / state.maxHp) * 100}
-                  className="h-2 bg-muted"
+                  className={`h-2 bg-muted ${hpPulse ? 'stat-pulse' : ''}`}
                 />
               </div>
 
@@ -280,7 +388,7 @@ export function GameUI() {
                 </div>
                 <Progress
                   value={((state.moralityScore + 100) / 200) * 100}
-                  className="h-2 bg-muted"
+                  className={`h-2 bg-muted ${moralityPulse ? 'stat-pulse' : ''}`}
                 />
               </div>
             </div>
@@ -322,9 +430,9 @@ export function GameUI() {
             <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[220px]">
               <div className="p-2 md:p-4 space-y-2">
                 {/* Factions */}
-                <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs mb-2">
+                <div className="flex items-center gap-1 md:gap-2 mb-2">
                   <Users className="w-3 h-3 text-accent" />
-                  <span className="text-muted-foreground font-medium">Faction Standing</span>
+                  <span className="heading-ui text-muted-foreground">Faction Standing</span>
                 </div>
 
                 <div className="space-y-2 text-[10px] md:text-xs">
@@ -333,7 +441,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-secondary transition-all duration-300"
+                          className={`h-full bg-secondary transition-all duration-300 ${emberguardPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionEmberguard}%` }}
                         />
                       </div>
@@ -348,7 +456,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-primary transition-all duration-300"
+                          className={`h-full bg-primary transition-all duration-300 ${scaledChoirPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionScaledChoir}%` }}
                         />
                       </div>
@@ -363,7 +471,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-destructive transition-all duration-300"
+                          className={`h-full bg-destructive transition-all duration-300 ${voidwalkersPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionVoidwalkers}%` }}
                         />
                       </div>
@@ -379,7 +487,7 @@ export function GameUI() {
                   <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
                     <div className="flex items-center gap-1">
                       <Star className="w-3 h-3 text-primary" />
-                      <span className="text-muted-foreground font-medium">Quests</span>
+                      <span className="heading-ui text-muted-foreground">Quests</span>
                     </div>
                     <div className="space-y-1">
                       {questEntries.map((quest) => (
@@ -408,7 +516,7 @@ export function GameUI() {
                   <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
                     <div className="flex items-center gap-1">
                       <Users className="w-3 h-3 text-primary" />
-                      <span className="text-muted-foreground font-medium">
+                      <span className="heading-ui text-muted-foreground">
                         Active Companions
                       </span>
                     </div>

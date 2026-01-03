@@ -101,11 +101,12 @@ export default {
 					from: { height: 'var(--radix-accordion-content-height)' },
 					to: { height: '0' }
 				},
+				// Gentle background drift for atmospheric layers (2D only)
 				'float': {
 					'0%, 100%': { transform: 'translateY(0px) translateX(0px)' },
-					'25%': { transform: 'translateY(-10px) translateX(5px)' },
-					'50%': { transform: 'translateY(-5px) translateX(-5px)' },
-					'75%': { transform: 'translateY(-15px) translateX(3px)' }
+					'25%': { transform: 'translateY(-6px) translateX(3px)' },
+					'50%': { transform: 'translateY(-3px) translateX(-3px)' },
+					'75%': { transform: 'translateY(-9px) translateX(2px)' }
 				},
 				'glow-pulse': {
 					'0%, 100%': { boxShadow: 'var(--glow-mystical)' },
@@ -113,23 +114,31 @@ export default {
 				},
 				'ember-flicker': {
 					'0%, 100%': { opacity: '1', transform: 'scale(1)' },
-					'50%': { opacity: '0.8', transform: 'scale(1.05)' }
+					'50%': { opacity: '0.8', transform: 'scale(1.03)' }
 				},
+				// Standard cinematic fade used for scene/UI entry
 				'fade-in': {
 					'0%': { opacity: '0', transform: 'translateY(10px)' },
 					'100%': { opacity: '1', transform: 'translateY(0)' }
 				},
+				// Horizontal slide for subtle HUD and panel movement
 				'slide-in-right': {
-					'0%': { transform: 'translateX(100%)' },
-					'100%': { transform: 'translateX(0)' }
+					'0%': { transform: 'translateX(100%)', opacity: '0' },
+					'100%': { transform: 'translateX(0)', opacity: '1' }
 				},
+				// Vertical slide for dialogue/choice entry
+				'slide-in-up': {
+					'0%': { transform: 'translateY(12px)', opacity: '0' },
+					'100%': { transform: 'translateY(0)', opacity: '1' }
+				},
+				// Subtle hero pulses for titles and key UI
 				'mystical-pulse': {
 					'0%, 100%': { 
-						boxShadow: '0 0 20px hsl(270 80% 65% / 0.5)',
+						boxShadow: '0 0 20px hsl(270 80% 65% / 0.4)',
 						transform: 'scale(1)'
 					},
 					'50%': { 
-						boxShadow: '0 0 40px hsl(270 80% 65% / 0.8), 0 0 60px hsl(270 80% 65% / 0.4)',
+						boxShadow: '0 0 34px hsl(270 80% 65% / 0.7), 0 0 52px hsl(270 80% 65% / 0.3)',
 						transform: 'scale(1.02)'
 					}
 				},
@@ -139,14 +148,14 @@ export default {
 				},
 				'floating-orb': {
 					'0%, 100%': { transform: 'translateY(0px) translateX(0px)' },
-					'25%': { transform: 'translateY(-20px) translateX(10px)' },
-					'50%': { transform: 'translateY(-10px) translateX(-10px)' },
-					'75%': { transform: 'translateY(-30px) translateX(5px)' }
+					'25%': { transform: 'translateY(-12px) translateX(6px)' },
+					'50%': { transform: 'translateY(-6px) translateX(-6px)' },
+					'75%': { transform: 'translateY(-18px) translateX(3px)' }
 				},
 				'wind-sway': {
 					'0%, 100%': { transform: 'rotate(0deg)' },
-					'25%': { transform: 'rotate(2deg)' },
-					'75%': { transform: 'rotate(-2deg)' }
+					'25%': { transform: 'rotate(1.5deg)' },
+					'75%': { transform: 'rotate(-1.5deg)' }
 				},
 				'text-glow': {
 					'0%, 100%': { textShadow: '0 0 5px currentColor' },
@@ -156,15 +165,20 @@ export default {
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'float': 'float 20s ease-in-out infinite',
+				// Slower background float for a calmer, AAA feel
+				'float': 'float 40s ease-in-out infinite',
 				'glow-pulse': 'glow-pulse 3s ease-in-out infinite',
-				'ember-flicker': 'ember-flicker 2s ease-in-out infinite',
-				'fade-in': 'fade-in 0.3s ease-out',
-				'slide-in': 'slide-in-right 0.3s ease-out',
+				'ember-flicker': 'ember-flicker 2.4s ease-in-out infinite',
+				// Semantic cinematic helpers
+				'fade-in': 'fade-in 0.35s ease-out',
+				'slide-in': 'slide-in-right 0.35s ease-out',
+				'cinematic-fade': 'fade-in 0.4s ease-out forwards',
+				'cinematic-slide-up': 'slide-in-up 0.4s ease-out forwards',
+				'cinematic-pulse': 'mystical-pulse 1.4s ease-in-out infinite',
 				'mystical-pulse': 'mystical-pulse 4s ease-in-out infinite',
 				'shimmer': 'shimmering-text 3s ease-in-out infinite',
-				'float-orb': 'floating-orb 15s ease-in-out infinite',
-				'wind-sway': 'wind-sway 8s ease-in-out infinite',
+				'float-orb': 'floating-orb 45s ease-in-out infinite',
+				'wind-sway': 'wind-sway 10s ease-in-out infinite',
 				'text-glow': 'text-glow 2s ease-in-out infinite'
 			}
 		}

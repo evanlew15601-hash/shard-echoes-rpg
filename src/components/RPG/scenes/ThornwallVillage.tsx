@@ -492,27 +492,31 @@ export function ThornwallVillage() {
   const sceneContent = getSceneContent();
 
   return (
-    <div className="min-h-screen atmospheric-background relative overflow-hidden">
+    <div className="game-screen atmospheric-background">
       
       {/* Village Background */}
-      <div className="absolute inset-0">
+      <div className="game-background">
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-70"
           style={{ backgroundImage: `url(${sceneVillage})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/20 to-background/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/20 to-background/95" />
       </div>
       
       {/* Floating Motes */}
       <div className="floating-particles opacity-40" />
+
+      {/* Cinematic framing */}
+      <div className="game-vignette" />
+      <div className="game-letterbox" />
       
       {/* Scene Description */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="game-content pt-24 pb-32">
         <div className="fantasy-border">
-          <Card className="max-w-4xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
+          <Card className="card-scene max-w-4xl mx-auto">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="text-5xl font-decorative font-bold cinematic-text text-primary">
+                <h1 className="heading-scene cinematic-text text-primary">
                   Thornwall Village
                 </h1>
                 <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
@@ -524,7 +528,7 @@ export function ThornwallVillage() {
               {scenePhase === 'exploration' && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                   <Card className="p-4 bg-card/60 border-border/30">
-                    <h3 className="font-decorative font-semibold text-primary">Available Locations</h3>
+                    <h3 className="heading-ui text-primary">Available Locations</h3>
                     <div className="space-y-2 mt-2">
                       <Badge variant="outline" className="text-xs">Blacksmith Forge</Badge>
                       <Badge variant="outline" className="text-xs">Guard Post</Badge>
@@ -533,7 +537,7 @@ export function ThornwallVillage() {
                   </Card>
                   
                   <Card className="p-4 bg-card/60 border-border/30">
-                    <h3 className="font-decorative font-semibold text-accent">Village Status</h3>
+                    <h3 className="heading-ui text-accent">Village Status</h3>
                     <div className="space-y-1 mt-2 text-xs text-muted-foreground">
                       <p>Population: ~200</p>
                       <p>
@@ -566,7 +570,7 @@ export function ThornwallVillage() {
                   </Card>
                   
                   <Card className="p-4 bg-card/60 border-border/30">
-                    <h3 className="font-decorative font-semibold text-secondary">Your Standing</h3>
+                    <h3 className="heading-ui text-secondary">Your Standing</h3>
                     <div className="space-y-1 mt-2 text-xs text-muted-foreground">
                       <p>
                         Reputation:{' '}

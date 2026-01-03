@@ -130,9 +130,9 @@ The village gates open before you, revealing winding paths that lead to distant 
   const sceneData = getSceneData();
 
   return (
-    <div className="min-h-screen atmospheric-background floating-particles relative overflow-hidden">
+    <div className="game-screen atmospheric-background floating-particles">
       {/* Cinematic farewell background */}
-      <div className="absolute inset-0">
+      <div className="game-background">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneTutorial})` }}
@@ -146,6 +146,10 @@ The village gates open before you, revealing winding paths that lead to distant 
         />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/15 via-background/25 to-background/90" />
       </div>
+
+      {/* Cinematic framing */}
+      <div className="game-vignette" />
+      <div className="game-letterbox" />
 
       <DialogueSystem
         speaker="Elder Meren"

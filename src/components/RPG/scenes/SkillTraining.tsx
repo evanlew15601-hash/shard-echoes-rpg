@@ -205,10 +205,10 @@ export function SkillTraining() {
   const sceneContent = getSceneContent();
 
   return (
-    <div className="min-h-screen atmospheric-background floating-particles relative overflow-hidden">
+    <div className="game-screen atmospheric-background floating-particles">
       
       {/* Training Background */}
-      <div className="absolute inset-0">
+      <div className="game-background">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-55 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneTraining})` }}
@@ -223,10 +223,14 @@ export function SkillTraining() {
         <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/25 to-background/90" />
       </div>
       
+      {/* Cinematic framing */}
+      <div className="game-vignette" />
+      <div className="game-letterbox" />
+      
       {/* Skill Overview Panel */}
       <div className="fixed top-20 left-4 z-30">
         <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[250px]">
-          <h3 className="font-decorative font-semibold text-sm mb-3">Current Skills</h3>
+          <h3 className="heading-ui mb-3">Current Skills</h3>
           
           <div className="space-y-3">
             {Object.entries(skillInfo).map(([key, info]) => {
@@ -261,12 +265,12 @@ export function SkillTraining() {
       </div>
       
       {/* Scene Description */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="game-content pt-24 pb-32">
         <div className="fantasy-border">
-          <Card className="max-w-4xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
+          <Card className="card-scene max-w-4xl mx-auto">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="text-4xl font-decorative font-bold cinematic-text text-primary">
+                <h1 className="heading-scene cinematic-text text-primary">
                   Village Training Grounds
                 </h1>
                 <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full" />

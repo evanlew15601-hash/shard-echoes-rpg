@@ -49,9 +49,9 @@ Still, standing here at the edge of Thornwall Valley, you can feel the pull of w
   };
 
   return (
-    <div className="min-h-screen atmospheric-background floating-particles relative overflow-hidden">
+    <div className="game-screen atmospheric-background floating-particles">
       {/* North Gate Background */}
-      <div className="absolute inset-0">
+      <div className="game-background">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneTutorial})` }}
@@ -66,12 +66,16 @@ Still, standing here at the edge of Thornwall Valley, you can feel the pull of w
         <div className="absolute inset-0 bg-gradient-to-b from-primary/15 via-background/25 to-background/90" />
       </div>
 
+      {/* Cinematic framing */}
+      <div className="game-vignette" />
+      <div className="game-letterbox" />
+
       {/* Header Card */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="game-content pt-24 pb-32">
         <div className="fantasy-border hover-mystical">
-          <Card className="max-w-3xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
+          <Card className="card-scene max-w-3xl mx-auto">
             <div className="p-8 space-y-4 text-center">
-              <h1 className="text-4xl font-decorative font-bold cinematic-text">
+              <h1 className="heading-scene cinematic-text">
                 Royal Road North
               </h1>
               <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
