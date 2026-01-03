@@ -16,12 +16,20 @@ import { NorthGate } from './scenes/NorthGate';
 import { UISettingsProvider } from './UISettingsContext';
 import { createSaveGame } from '@/engine/save/saveManager';
 import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
+import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
 
 function GameRenderer() {
   const { state } = useGame();
 
   // Render current scene
   const renderScene = () => {
+    // First try the Embervale scene registry for data-driven / registered scenes
+    const RegisteredScene = getEmbervaleSceneComponent(state.currentScene);
+    if (RegisteredScene) {
+      return <RegisteredScene />;
+    }
+
+    // Fallback to the existing switch-based mapping for legacy scenes
     switch (state.currentScene) {
       case 'prologue-awakening':
         return <PrologueAwakening />;
