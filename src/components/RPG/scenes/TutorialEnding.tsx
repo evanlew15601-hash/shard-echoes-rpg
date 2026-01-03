@@ -34,6 +34,8 @@ export function TutorialEnding() {
     const woundrootHarnessed = state.storyFlags.woundrootHarnessed === true;
     const woundrootUntouched = state.storyFlags.woundrootUntouched === true;
     const learnedHermitWisdom = state.storyFlags['learned-hermit-wisdom'] === true;
+    const declinedHermitWisdom =
+      state.storyFlags['declined-hermit-wisdom'] === true;
     const exposedCorruption = state.storyFlags.exposedCorruption === true;
     const offeredRedemption = state.storyFlags.offeredRedemption === true;
     const demandedCompensation =
@@ -61,9 +63,15 @@ export function TutorialEnding() {
           ? 'Kael adjusts his pack beside you, ready for whatever lies ahead.'
           : '';
 
-        const hermitLine = learnedHermitWisdom
-          ? 'The small stone the mountain hermit gave you warms faintly at the mention of corruption, a quiet reminder that knowledge can cut as sharply as any sword.'
-          : '';
+        let hermitLine = '';
+
+        if (learnedHermitWisdom) {
+          hermitLine =
+            'The small stone the mountain hermit gave you warms faintly at the mention of corruption, a quiet reminder that knowledge can cut as sharply as any sword.';
+        } else if (declinedHermitWisdom) {
+          hermitLine =
+            'You think of the hermit on the mountain and the burden you refused; even without his stone, his warning about the valley lingers in the back of your mind.';
+        }
 
         let villageQuestLine = '';
 

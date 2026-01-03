@@ -153,6 +153,10 @@ export function ThornwallVillage() {
     const woundrootSealed = state.storyFlags.woundrootSealed === true;
     const woundrootHarnessed = state.storyFlags.woundrootHarnessed === true;
     const woundrootUntouched = state.storyFlags.woundrootUntouched === true;
+    const learnedHermitWisdom =
+      state.storyFlags['learned-hermit-wisdom'] === true;
+    const declinedHermitWisdom =
+      state.storyFlags['declined-hermit-wisdom'] === true;
     const worldMapUnlocked =
       state.storyFlags.worldMapUnlocked === true ||
       state.storyFlags['tutorial-completed'] === true;
@@ -428,6 +432,14 @@ export function ThornwallVillage() {
                           ? 'Uneasy (whispers in the marketplace)'
                           : 'Cautious'}
                       </p>
+                      {(learnedHermitWisdom || declinedHermitWisdom) && (
+                        <p>
+                          Guidance:{' '}
+                          {learnedHermitWisdom
+                            ? 'Hermit’s wisdom shaping local decisions'
+                            : 'A mountain sage watches and waits'}
+                        </p>
+                      )}
                     </div>
                   </Card>
                   
@@ -454,6 +466,12 @@ export function ThornwallVillage() {
                             ? 'Pragmatic fixer'
                             : 'Defender of Thornwall'}
                         </p>
+                      )}
+                      {learnedHermitWisdom && (
+                        <p>Philosophy: Guided by the hermit’s insight</p>
+                      )}
+                      {declinedHermitWisdom && !learnedHermitWisdom && (
+                        <p>Philosophy: Chooses burdens carefully</p>
                       )}
                     </div>
                   </Card>
