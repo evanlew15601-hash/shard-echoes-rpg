@@ -1,85 +1,10 @@
-import { GameState, Skills, ChoiceRequirement } from './GameProvider';
+import type { GameState, Skills, ChoiceRequirement } from '@/engine/state/gameState';
+import { checkRequirement } from '@/engine/narrative/requirements';
 
 // Choice Engine for Dynamic Requirements and Consequences
 export class ChoiceEngine {
   static checkRequirement(requirement: ChoiceRequirement, state: GameState): boolean {
-    switch (requirement.type) {
-      case 'skill':
-        if (!requirement.skill) return false;
-        const skillValue = state.skills[requirement.skill];
-        const requiredValue = requirement.value as number;
-        
-        switch (requirement.operator || '>=') {
-          case '>=': return skillValue >= requiredValue;
-          case '<=': return skillValue <= requiredValue;
-          case '>': return skillValue > requiredValue;
-          case '==': return skillValue === requiredValue;
-          case '!=': return skillValue !== requiredValue;
-          default: return skillValue >= requiredValue;
-        }
-        
-      case 'faction':
-        if (!requirement.faction) return false;
-        const factionKey = `faction${requirement.faction.charAt(0).toUpperCase() + requirement.faction.slice(1)}` as keyof GameState;
-        const factionValue = state[factionKey] as number;
-        const requiredFactionValue = requirement.value as number;
-        
-        switch (requirement.operator || '>=') {
-          case '>=': return factionValue >= requiredFactionValue;
-          case '<=': return factionValue <= requiredFactionValue;
-          case '>': return factionValue > requiredFactionValue;
-          case '==': return factionValue === requiredFactionValue;
-          case '!=': return factionValue !== requiredFactionValue;
-          default: return factionValue >= requiredFactionValue;
-        }
-        
-      case 'morality':
-        const moralityValue = state.moralityScore;
-        const requiredMorality = requirement.value as number;
-        
-        switch (requirement.operator || '>=') {
-          case '>=': return moralityValue >= requiredMorality;
-          case '<=': return moralityValue <= requiredMorality;
-          case '>': return moralityValue > requiredMorality;
-          case '==': return moralityValue === requiredMorality;
-          case '!=': return moralityValue !== requiredMorality;
-          default: return moralityValue >= requiredMorality;
-        }
-        
-      case 'background':
-        return state.background === requirement.value;
-        
-      case 'equipment':
-        const equipmentType = requirement.value as string;
-        return state.equipment[equipmentType as keyof typeof state.equipment] !== null;
-        
-      case 'flag':
-        if (!requirement.flag) return false;
-        const flagValue = state.storyFlags[requirement.flag];
-        
-        if (typeof requirement.value === 'boolean') {
-          return flagValue === requirement.value;
-        } else if (typeof requirement.value === 'number') {
-          const numericFlag = flagValue as number;
-          switch (requirement.operator || '>=') {
-            case '>=': return numericFlag >= requirement.value;
-            case '<=': return numericFlag <= requirement.value;
-            case '>': return numericFlag > requirement.value;
-            case '==': return numericFlag === requirement.value;
-            case '!=': return numericFlag !== requirement.value;
-            default: return numericFlag >= requirement.value;
-          }
-        } else {
-          return flagValue === requirement.value;
-        }
-        
-      case 'companion':
-        if (!requirement.companion) return false;
-        return state.activeCompanions.includes(requirement.companion);
-        
-      default:
-        return true;
-    }
+    return checkRequirement(requirement, state);
   }
   
   static getSkillBonus(skillType: keyof Skills, state: GameState): number {

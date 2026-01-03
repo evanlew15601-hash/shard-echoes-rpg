@@ -1,5 +1,6 @@
 import React from 'react';
-import { GameState, useGame, Consequence } from './GameProvider';
+import { useGame } from './GameProvider';
+import type { GameState, Consequence } from '@/engine/state/gameState';
 import { AdvancedChoice, AdvancedChoiceBuilder, ChoiceEngine } from './ChoiceEngine';
 import { DialogueSystem } from './DialogueSystem';
 import { Card } from '@/components/ui/card';
