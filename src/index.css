@@ -403,3 +403,241 @@ All colors MUST be HSL.
     will-change: transform;
   }
 }
+
+@layer components {
+  /* Global cinematic shell */
+
+  .game-screen {
+    @apply min-h-screen relative overflow-hidden flex flex-col bg-background text-foreground;
+  }
+
+  .game-background {
+    @apply absolute inset-0 overflow-hidden;
+    z-index: 0;
+  }
+
+  .game-vignette {
+    @apply pointer-events-none absolute inset-0;
+    z-index: 5;
+    background:
+      radial-gradient(circle at 50% 10%, transparent 0, hsl(230 20% 6% / 0.35) 55%, hsl(230 20% 4% / 0.85) 100%);
+    mix-blend-mode: multiply;
+  }
+
+  .game-letterbox {
+    @apply pointer-events-none absolute inset-0;
+    z-index: 6;
+  }
+
+  .game-letterbox::before,
+  .game-letterbox::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 10vh;
+    max-height: 96px;
+    background: linear-gradient(to bottom, hsl(230 20% 4% / 0.9), transparent);
+    pointer-events: none;
+  }
+
+  .game-letterbox::before {
+    top: 0;
+  }
+
+  .game-letterbox::after {
+    bottom: 0;
+    transform: rotate(180deg);
+  }
+
+  .game-content {
+    @apply relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8;
+  }
+
+  .hud-layer {
+    @apply fixed top-0 left-0 right-0 z-40 pointer-events-none;
+    background: linear-gradient(
+      to bottom,
+      hsl(var(--background) / 0.96),
+      hsl(var(--background) / 0.9),
+      hsl(var(--background) / 0.7),
+      transparent
+    );
+    backdrop-filter: blur(14px);
+    padding-top: 0.5rem;
+    padding-bottom: 0.75rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dialogue-layer {
+    @apply fixed bottom-0 left-0 right-0 z-40 px-4 pb-4 sm:pb-6;
+    pointer-events: none;
+  }
+
+  /* Typography scales */
+
+  .heading-hero {
+    @apply font-decorative font-black tracking-[0.18em] uppercase;
+    font-size: clamp(2.75rem, 4vw + 1rem, 3.75rem);
+    letter-spacing: 0.18em;
+  }
+
+  .heading-scene {
+    @apply font-decorative font-semibold;
+    font-size: clamp(1.75rem, 2.5vw + 0.5rem, 2.5rem);
+  }
+
+  .heading-ui {
+    @apply font-fantasy font-semibold tracking-wide text-xs sm:text-sm uppercase;
+    letter-spacing: 0.16em;
+  }
+
+  .body-dialogue {
+    @apply font-prose;
+    font-size: clamp(1rem, 1.1vw + 0.7rem, 1.125rem);
+    line-height: 1.7;
+  }
+
+  .body-ui {
+    @apply font-prose text-xs sm:text-sm;
+    line-height: 1.5;
+  }
+
+  /* Scene / menu panels */
+
+  .menu-panel {
+    @apply bg-card/95 backdrop-blur-xl border-2 border-primary/40 shadow-deep relative overflow-hidden mystical-glow;
+  }
+
+  .menu-panel::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0.5rem;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--primary)),
+      hsl(var(--primary-glow)),
+      hsl(var(--accent)),
+      hsl(var(--primary-glow)),
+      hsl(var(--primary))
+    );
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  .card-scene {
+    @apply bg-card/95 backdrop-blur-xl border-2 border-primary/40 shadow-deep relative overflow-hidden mystical-glow;
+  }
+
+  .card-scene::before {
+    content: '';
+    position: absolute;
+    inset-inline: 1.5rem;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--secondary)),
+      hsl(var(--accent)),
+      hsl(var(--primary-glow))
+    );
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  /* Buttons & choice cards */
+
+  .button-primary-3d {
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+    box-shadow:
+      0 16px 32px -18px hsl(230 40% 4% / 0.9),
+      0 0 0 1px hsl(var(--primary) / 0.4);
+  }
+
+  .button-primary-3d:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow:
+      0 20px 40px -22px hsl(270 60% 45% / 0.8),
+      0 0 0 1px hsl(var(--primary-glow) / 0.45);
+  }
+
+  .button-primary-3d:active {
+    transform: translateY(0) scale(0.99);
+    box-shadow:
+      0 10px 24px -16px hsl(230 40% 4% / 0.9),
+      0 0 0 1px hsl(var(--primary) / 0.55);
+  }
+
+  .choice-card {
+    @apply w-full text-left justify-start h-auto rounded-md border border-border/60 bg-card/80 hover:bg-card hover:border-primary/40 transition-all duration-300;
+  }
+
+  .choice-card--locked {
+    @apply opacity-60 cursor-not-allowed;
+    background-image: repeating-linear-gradient(
+      135deg,
+      hsl(230 20% 15% / 0.9) 0,
+      hsl(230 20% 15% / 0.9) 4px,
+      hsl(230 20% 10% / 0.95) 4px,
+      hsl(230 20% 10% / 0.95) 8px
+    );
+  }
+
+  /* Map styling */
+
+  .map-frame {
+    @apply border border-border/60 bg-card/90 backdrop-blur-sm rounded-lg shadow-deep;
+    box-shadow:
+      0 18px 40px -22px hsl(230 40% 5% / 0.9),
+      0 0 0 1px hsl(var(--primary) / 0.15);
+  }
+
+  .map-marker {
+    @apply relative;
+  }
+
+  .map-marker::after {
+    content: '';
+    position: absolute;
+    inset: -0.05rem;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--primary) / 0.45);
+    opacity: 0;
+    transition: opacity 200ms ease-out, transform 200ms ease-out;
+  }
+
+  .map-marker--main::after {
+    border-color: hsl(var(--primary));
+  }
+
+  .map-marker--side::after {
+    border-color: hsl(var(--secondary));
+  }
+
+  .map-marker--companion::after {
+    border-color: hsl(var(--accent));
+  }
+
+  .map-marker--faction::after {
+    border-color: hsl(150 35% 55%);
+  }
+
+  .map-marker:hover::after {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+
+  .map-tooltip {
+    @apply bg-card/95 border border-border/70 shadow-deep;
+  }
+
+  /* Scene transitions */
+
+  .scene-transition {
+    @apply fixed inset-0 z-50 bg-background;
+    animation: fade-in 0.35s ease-out forwards;
+  }
+}

@@ -220,8 +220,8 @@ export function GameUI() {
         </div>
       )}
 
-      <div className="fixed top-2 left-2 right-2 z-50 pointer-events-none">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4">
+      <div className="hud-layer">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
           {/* Character Info Panel */}
           <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
             <div className="p-2 md:p-4 space-y-2 md:space-y-3">

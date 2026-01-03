@@ -189,22 +189,38 @@ export function WorldMap() {
     }
   };
 
+  const getMarkerTypeClass = (type: MapLocation['type']) => {
+    switch (type) {
+      case 'main':
+        return 'map-marker--main';
+      case 'side':
+        return 'map-marker--side';
+      case 'faction':
+        return 'map-marker--faction';
+      case 'companion':
+        return 'map-marker--companion';
+      default:
+        return '';
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm">
-      <div className="relative w-full h-full">
+      <div className="game-screen">
         
         {/* Map Background */}
         <div 
-          className="absolute inset-0 bg-cover bg-center opacity-30"
+          className="game-background bg-cover bg-center opacity-35"
           style={{ backgroundImage: `url(${worldMapImage})` }}
         />
+        <div className="game-vignette" />
         
         {/* Header */}
         <div className="absolute top-4 left-4 right-4 z-10">
-          <Card className="bg-card/90 backdrop-blur-sm border-primary/20">
+          <Card className="map-frame">
             <div className="p-4 flex items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold text-foreground">Thornwall Valley</h1>
+                <h1 className="heading-scene text-foreground">Thornwall Valley</h1>
                 <p className="text-sm text-muted-foreground">
                   A remote frontier settlement at the edge of the known world
                 </p>
@@ -243,6 +259,7 @@ export function WorldMap() {
               unlocked: isUnlocked,
               completed: isCompleted
             });
+            const markerTypeClass = getMarkerTypeClass(location.type);
 
             return (
               <button
@@ -258,7 +275,7 @@ export function WorldMap() {
                 disabled={!isClickable}
               >
                 {/* Location Pin with Special Grove Effects */}
-                <div className={`relative ${isUnlocked ? 'animate-float' : ''}`}>
+                <div className={`map-marker ${markerTypeClass} ${isUnlocked ? 'animate-float' : ''}`}>
                   <div
                     className={`
                     w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300
@@ -299,9 +316,9 @@ export function WorldMap() {
                 {/* Location Info Card */}
                 <Card
                   className={`
+                  map-tooltip
                   absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 w-48 
                   opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none
-                  bg-card/95 backdrop-blur-sm border-primary/20 shadow-deep
                   ${!isUnlocked ? 'hidden' : ''}
                 `}
                 >
