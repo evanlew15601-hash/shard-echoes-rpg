@@ -14,6 +14,8 @@ import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 import { HermitCave } from './scenes/HermitCave';
 import { NorthGate } from './scenes/NorthGate';
 import { UISettingsProvider } from './UISettingsContext';
+import { createSaveGame } from '@/engine/save/saveManager';
+import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
 
 function GameRenderer() {
   const { state } = useGame();
@@ -93,32 +95,16 @@ function GameRenderer() {
 }
 
 function GameWithSave() {
-  const { state, dispatch } = useGame();
+  const { state } = useGame();
 
-  // Load saved game on first mount if we are still in the menu and a save exists
+  // Auto-save on any state change using the structured save system
   React.useEffect(() => {
-    if (state.gamePhase !== 'menu') return;
-    if (typeof window === 'undefined') return;
-    const raw = window.localStorage.getItem('embervale_pending_load');
-    if (!raw) return;
-    try {
-      const parsed = JSON.parse(raw);
-      dispatch({ type: 'LOAD_GAME', state: parsed });
-      window.localStorage.removeItem('embervale_pending_load');
-    } catch {
-      // Ignore malformed data
-      window.localStorage.removeItem('embervale_pending_load');
-    }
-  }, [state.gamePhase, dispatch]);
-
-  // Auto-save on any state change
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem('embervale_save', JSON.stringify(state));
-    } catch {
-      // Ignore storage errors
-    }
+    const saveManager = new LocalStorageSaveManager();
+    const save = createSaveGame(state, {
+      slotId: 'auto',
+      label: 'Auto Save',
+    });
+    void saveManager.saveSlot('auto', save);
   }, [state]);
 
   return <GameRenderer />;
