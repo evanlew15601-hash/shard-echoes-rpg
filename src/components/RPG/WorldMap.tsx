@@ -64,7 +64,7 @@ const mapLocations: MapLocation[] = [
 
   // === TRAINING & TUTORIAL AREAS ===
   {
-    id: 'practice-grounds',
+    id: 'skill-training',
     name: 'Village Training Grounds',
     description: 'Where local militia practice and travelers hone their skills before venturing into dangerous territory.',
     position: { x: 55, y: 45 }, // Just northeast of village

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
@@ -13,6 +13,15 @@ export function SkillTraining() {
   const [trainingPhase, setTrainingPhase] = useState<'selection' | 'training' | 'completion'>('selection');
   const [selectedSkill, setSelectedSkill] = useState<keyof typeof state.skills | null>(null);
   const [trainingProgress, setTrainingProgress] = useState(0);
+
+  // Mark this as a side-quest style path when first entered
+  useEffect(() => {
+    dispatch({
+      type: 'SET_STORY_FLAG',
+      flag: 'trainingQuestStarted',
+      value: true
+    });
+  }, [dispatch]);
 
   const skillInfo = {
     combat: {
@@ -72,7 +81,15 @@ export function SkillTraining() {
         setTrainingPhase('completion');
       }
     } else if (trainingPhase === 'completion') {
-      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      if (choiceId === 'return-village') {
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: 'trainingQuestComplete',
+          value: true
+        });
+        dispatch({ type: 'COMPLETE_SCENE', scene: 'skill-training' });
+        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      }
     }
   };
 

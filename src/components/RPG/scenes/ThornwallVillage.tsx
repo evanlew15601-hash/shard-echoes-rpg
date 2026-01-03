@@ -33,6 +33,9 @@ export function ThornwallVillage() {
           setScenePhase('guard-post');
         } else if (choiceId === 'ask-rumors') {
           setScenePhase('rumors');
+        } else if (choiceId === 'visit-training') {
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'skill-training' });
+          dispatch({ type: 'SET_SCENE', scene: 'skill-training' });
         } else if (choiceId === 'start-village-quest') {
           const questAlreadyComplete =
             state.storyFlags.villageQuestComplete === true ||
@@ -209,8 +212,8 @@ export function ThornwallVillage() {
         return {
           speaker: 'Narrator',
           text: villageQuestComplete
-            ? 'Within Thornwall, familiar landmarks greet you: the Weathered Stag inn, Bronson\'s forge, and the guard post near the gate. The villagers move with a little less fear now; word of your investigation into the shard attacks has spread, and a few nod in quiet gratitude as you pass.'
-            : 'Within Thornwall, you see several points of interest: a modest inn with a carved stag sign, a blacksmith\'s forge glowing with emberlight, a small guard post near the gate, and villagers gathered near a central well sharing hushed rumors about the Woundroot Fortress.',
+            ? 'Within Thornwall, familiar landmarks greet you: the Weathered Stag inn, Bronson\'s forge, the training grounds, and the guard post near the gate. The villagers move with a little less fear now; word of your investigation into the shard attacks has spread, and a few nod in quiet gratitude as you pass.'
+            : 'Within Thornwall, you see several points of interest: a modest inn with a carved stag sign, a blacksmith\'s forge glowing with emberlight, a small guard post near the gate, a cleared yard where militia train, and villagers gathered near a central well sharing hushed rumors about the Woundroot Fortress.',
           choices: [
             {
               id: 'visit-inn',
@@ -225,6 +228,11 @@ export function ThornwallVillage() {
             {
               id: 'visit-guard-post',
               text: 'Speak with the village guards at their post.',
+              type: 'default' as const
+            },
+            {
+              id: 'visit-training',
+              text: 'Head to the village training grounds.',
               type: 'default' as const
             },
             {
