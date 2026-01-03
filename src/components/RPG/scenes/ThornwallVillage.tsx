@@ -67,6 +67,12 @@ export function ThornwallVillage() {
         } else if (choiceId === 'rest-at-inn') {
           dispatch({ type: 'ADJUST_HP', value: 20 });
         }
+        // Mark that you've actually used the inn at least once
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: 'innVisited',
+          value: true
+        });
         setScenePhase('exploration');
         break;
 
@@ -86,6 +92,11 @@ export function ThornwallVillage() {
             value: true
           });
         }
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: 'blacksmithVisited',
+          value: true
+        });
         setScenePhase('exploration');
         break;
 
@@ -107,6 +118,11 @@ export function ThornwallVillage() {
             value: true
           });
         }
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: 'guardPostVisited',
+          value: true
+        });
         setScenePhase('exploration');
         break;
 
@@ -124,6 +140,11 @@ export function ThornwallVillage() {
             value: true
           });
         }
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: 'rumorWellVisited',
+          value: true
+        });
         setScenePhase('exploration');
         break;
     }
@@ -142,6 +163,10 @@ export function ThornwallVillage() {
     const guardAskedAboutDangers =
       state.storyFlags.guardAskedAboutDangers === true;
     const knownFallenOrder = state.storyFlags.knownFallenOrder === true;
+    const innVisited = state.storyFlags.innVisited === true;
+    const blacksmithVisited = state.storyFlags.blacksmithVisited === true;
+    const guardPostVisited = state.storyFlags.guardPostVisited === true;
+    const rumorWellVisited = state.storyFlags.rumorWellVisited === true;
     const villageQuestComplete =
       state.storyFlags.villageQuestComplete === true ||
       state.storyFlags['village-quest-completed'] === true ||
@@ -228,13 +253,28 @@ export function ThornwallVillage() {
           ]
         };
 
-      case 'inn':
+      case 'inn': {
+        let text: string;
+
+        if (!innVisited) {
+          text =
+            '"Welcome to the Weathered Stag," Marta says, wiping down a sturdy oak counter. "We don\'t see many who come up the valley on purpose these days. If you\'re here after the Echo, you either need answers, a warm bed, or both."';
+          if (hasKael) {
+            text +=
+              ' Her gaze lingers on your Emberguard companion, curiosity softening her otherwise wary expression.';
+          }
+        } else if (hasKael) {
+          text =
+            '"Back again, are you?" Marta says with a knowing smile. "Your Emberguard friend has been asking after you. Says the valley\'s changing faster than his old order can track."';
+        } else {
+          text =
+            'Marta recognizes you as you enter. "Back from the roads already?" she asks, setting out an extra cup. "Word of what you\'ve done for Thornwall is starting to spread—folk watch the door now, wondering what news you\'ll bring in next."';
+        }
+
         return {
           speaker: 'Innkeeper Marta',
           background: 'Owner of the Weathered Stag',
-          text: hasKael
-            ? '"Back again, are you?" Marta says with a knowing smile. "Your Emberguard friend has been asking after you. Says the valley\'s changing faster than his old order can track."'
-            : '"Welcome to the Weathered Stag," Marta says, wiping down a sturdy oak counter. "We get our fair share of travelers since the Echo, though most don\'t stay long. Too many are drawn to that cursed fortress up the valley."',
+          text,
           choices: [
             ...(!heardInnRumors
               ? [
@@ -261,12 +301,23 @@ export function ThornwallVillage() {
             }
           ]
         };
+      }
 
-      case 'blacksmith':
+      case 'blacksmith': {
+        let text: string;
+
+        if (!blacksmithVisited) {
+          text =
+            '"If you\'re heading anywhere near that fortress, you\'ll want better steel," Bronson grunts, eyeing your gear from head to toe. "Shard-touched beasts don\'t fall to pretty words. Step into my forge and we\'ll see about keeping you alive."';
+        } else {
+          text =
+            '"Back for more work?" Bronson asks, heat from the forge casting his features in harsh light. "Word is you\'ve already tested your mettle out there. I can help you push it further—if you\'re ready."';
+        }
+
         return {
           speaker: 'Master Bronson',
           background: 'Village Blacksmith',
-          text: '"If you\'re heading anywhere near that fortress, you\'ll want better steel," Bronson grunts, examining your gear. "Shard-touched beasts don\'t fall to dull blades. I can help you prepare, for the right coin or a favor."',
+          text,
           choices: [
             ...(!blacksmithEquipmentBought
               ? [
@@ -293,12 +344,23 @@ export function ThornwallVillage() {
             }
           ]
         };
+      }
 
-      case 'guard-post':
+      case 'guard-post': {
+        let text: string;
+
+        if (!guardPostVisited) {
+          text =
+            '"You\'re not the first traveler drawn here since the Echo," Captain Aldara says, studying you as if weighing your usefulness. "Most pass through, eyes on that cursed fortress up the valley. Few stop long enough to ask how the people holding this line are faring."';
+        } else {
+          text =
+            '"Good to see you on your feet," Captain Aldara remarks as you approach. "Every report you bring back shifts how we patrol these roads. Thornwall\'s still standing in no small part because you chose to get involved."';
+        }
+
         return {
           speaker: 'Captain Aldara',
           background: 'Thornwall Guard Captain',
-          text: '"You\'re not the first traveler drawn here since the Echo," Captain Aldara says, eyeing you carefully. "We can barely keep the roads safe, and that fortress up the valley bleeds trouble into our laps."',
+          text,
           choices: [
             ...(!guardHelpOffered
               ? [
@@ -325,12 +387,23 @@ export function ThornwallVillage() {
             }
           ]
         };
+      }
 
-      case 'rumors':
+      case 'rumors': {
+        let text: string;
+
+        if (!rumorWellVisited) {
+          text =
+            '"In my grandfather\'s day, the Woundroot was just an old fortress," the elder says by the well, voice trembling. "Now the very earth around it bleeds light. People come here to whisper what they\'ve seen, hoping the water will wash the fear away."';
+        } else {
+          text =
+            'The elder nods as you join the small circle by the well. "Stories travel faster than caravans now," they say quietly. "Word of your choices at the fortress and in our streets is already shaping what folk dare to speak aloud."';
+        }
+
         return {
           speaker: 'Village Elder',
           background: 'Keeper of Local Lore',
-          text: '"In my grandfather\'s day, the Woundroot was just an old fortress," the elder says, voice trembling. "Now the very earth around it bleeds light. And those Emberguard knights... some say their order broke along with the world."',
+          text,
           choices: [
             ...(!knownWoundroot
               ? [
@@ -357,6 +430,7 @@ export function ThornwallVillage() {
             }
           ]
         };
+      }
 
       default:
         return {
