@@ -12,6 +12,7 @@ import { SkillTraining } from './scenes/SkillTraining';
 import { TutorialEnding } from './scenes/TutorialEnding';
 import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 import { HermitCave } from './scenes/HermitCave';
+import { UISettingsProvider } from './UISettingsContext';
 
 function GameRenderer() {
   const { state } = useGame();
@@ -123,7 +124,9 @@ function GameWithSave() {
 export function RPGGame() {
   return (
     <GameProvider>
-      <GameWithSave />
+      <UISettingsProvider>
+        <GameWithSave />
+      </UISettingsProvider>
     </GameProvider>
   );
 }

@@ -232,7 +232,16 @@ export function WorldMap() {
             const Icon = getLocationIcon(location.type);
             const isCurrentLocation = state.currentScene === location.id;
             const isUnlockedFromState = state.unlockedScenes.includes(location.id);
-            const isUnlocked = worldMapUnlocked && (location.unlocked || isUnlockedFromState);
+            const isCompleted = state.completedScenes.includes(location.id);
+            const isUnlocked =
+              worldMapUnlocked &&
+              (location.unlocked || isUnlockedFromState) &&
+              implementedScenes.has(location.id);
+            const colorClass = getLocationColor({
+              ...location,
+              unlocked: isUnlocked,
+              completed: isCompleted
+            });
             
             return (
               <button
@@ -259,7 +268,7 @@ export function WorldMap() {
                     }
                   `}>
                     {isUnlocked ? (
-                      <Icon className={`w-4 h-4 ${getLocationColor(location)}`} />
+                      <Icon className={`w-4 h-4 ${colorClass}`} />
                     ) : (
                       <Lock className="w-3 h-3 text-muted-foreground" />
                     )}
@@ -305,6 +314,11 @@ export function WorldMap() {
                     {isCurrentLocation && (
                       <Badge variant="outline" className="text-xs">
                         Current Location
+                      </Badge>
+                    )}
+                    {isCompleted && !isCurrentLocation && (
+                      <Badge variant="outline" className="text-xs">
+                        Completed
                       </Badge>
                     )}
                   </div>

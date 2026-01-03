@@ -2,57 +2,59 @@ import React, { useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import sceneVillage from '@/assets/embervale-hero.jpg';
+import sceneVillage from '@/assets/scene-emberforge.jpg';
 
 export function ThornwallVillage() {
   const { state, dispatch } = useGame();
-  const [scenePhase, setScenePhase] = useState<'arrival' | 'exploration' | 'inn' | 'blacksmith' | 'guard-post' | 'rumors'>('arrival');
+  const [scenePhase, setScenePhase] = useState<
+    'arrival' | 'exploration' | 'inn' | 'blacksmith' | 'guard-post' | 'rumors'
+  >('arrival');
 
   const handleChoice = (choiceId: string) => {
-    const currentPhase = scenePhase;
-    
-    switch (currentPhase) {
+    switch (scenePhase) {
       case 'arrival':
-        if (choiceId === 'explore-village') {
+        if (choiceId === 'enter-village') {
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
           setScenePhase('exploration');
-        } else if (choiceId === 'visit-inn') {
-          setScenePhase('inn');
-        } else if (choiceId === 'seek-information') {
-          setScenePhase('rumors');
+        } else if (choiceId === 'inspect-gates') {
+          dispatch({ type: 'ADJUST_SKILL', skill: 'insight', value: 5 });
+          setScenePhase('exploration');
         }
         break;
 
       case 'exploration':
-        if (choiceId === 'blacksmith') {
+        if (choiceId === 'visit-inn') {
+          setScenePhase('inn');
+        } else if (choiceId === 'visit-blacksmith') {
           setScenePhase('blacksmith');
-        } else if (choiceId === 'guard-post') {
+        } else if (choiceId === 'visit-guard-post') {
           setScenePhase('guard-post');
-        } else if (choiceId === 'investigate-woundroot') {
-          dispatch({ type: 'UNLOCK_SCENE', scene: 'the-woundroot' });
-          dispatch({ type: 'SET_SCENE', scene: 'the-woundroot' });
-          return;
+        } else if (choiceId === 'ask-rumors') {
+          setScenePhase('rumors');
         } else if (choiceId === 'start-village-quest') {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
           dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
-          return;
-        } else if (choiceId === 'visit-training-grounds') {
-          dispatch({ type: 'UNLOCK_SCENE', scene: 'skill-training' });
-          dispatch({ type: 'SET_SCENE', scene: 'skill-training' });
-          return;
-        } else if (choiceId === 'inn') {
-          setScenePhase('inn');
+        } else if (choiceId === 'open-world-map') {
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         }
         break;
 
       case 'inn':
         if (choiceId === 'gather-rumors') {
           dispatch({ type: 'ADJUST_SKILL', skill: 'insight', value: 5 });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'heardWoundrootRumors', value: true });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'heardWoundrootRumors',
+            value: true
+          });
         } else if (choiceId === 'meet-kael') {
           dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'kaelJoined', value: true });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'kaelJoined',
+            value: true
+          });
         } else if (choiceId === 'rest-at-inn') {
           dispatch({ type: 'ADJUST_HP', value: 20 });
         }
@@ -62,8 +64,18 @@ export function ThornwallVillage() {
       case 'blacksmith':
         if (choiceId === 'buy-equipment') {
           dispatch({ type: 'ADJUST_SKILL', skill: 'combat', value: 5 });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'blacksmithEquipmentBought',
+            value: true
+          });
         } else if (choiceId === 'learn-crafting') {
           dispatch({ type: 'ADJUST_SKILL', skill: 'arcana', value: 10 });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'blacksmithCraftingLearned',
+            value: true
+          });
         }
         setScenePhase('exploration');
         break;
@@ -72,18 +84,36 @@ export function ThornwallVillage() {
         if (choiceId === 'offer-help') {
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
           dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 15 });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'guardHelpOffered',
+            value: true
+          });
         } else if (choiceId === 'ask-about-dangers') {
           // Bandit activity is real, but the camp itself will be explored in a later chapter
           dispatch({ type: 'SET_STORY_FLAG', flag: 'heardBanditRumors', value: true });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'guardAskedAboutDangers',
+            value: true
+          });
         }
         setScenePhase('exploration');
         break;
 
       case 'rumors':
         if (choiceId === 'ask-about-woundroot') {
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'knownWoundrootLocation', value: true });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'knownWoundrootLocation',
+            value: true
+          });
         } else if (choiceId === 'ask-about-knights') {
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'knownFallenOrder', value: true });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'knownFallenOrder',
+            value: true
+          });
         }
         setScenePhase('exploration');
         break;
@@ -92,30 +122,35 @@ export function ThornwallVillage() {
 
   const getSceneContent = () => {
     const hasKael = state.activeCompanions.includes('kael');
+    const kaelJoined = state.storyFlags.kaelJoined === true;
     const knownWoundroot = state.storyFlags.knownWoundrootLocation;
+    const heardInnRumors = state.storyFlags.heardWoundrootRumors === true;
+    const blacksmithEquipmentBought =
+      state.storyFlags.blacksmithEquipmentBought === true;
+    const blacksmithCraftingLearned =
+      state.storyFlags.blacksmithCraftingLearned === true;
+    const guardHelpOffered = state.storyFlags.guardHelpOffered === true;
+    const guardAskedAboutDangers =
+      state.storyFlags.guardAskedAboutDangers === true;
+    const knownFallenOrder = state.storyFlags.knownFallenOrder === true;
     const worldMapUnlocked =
       state.storyFlags.worldMapUnlocked === true ||
       state.storyFlags['tutorial-completed'] === true;
-    
+
     switch (scenePhase) {
       case 'arrival':
         return {
           speaker: 'Narrator',
-          text: 'Thornwall Village rises before you—a modest frontier settlement built where ancient trade routes once crossed. Stone houses with thatched roofs cluster around a central square, while wisps of smoke curl from chimneys. Despite its rustic charm, you notice the villagers move with purpose, and many buildings show recent repairs. This is a community that has weathered troubles.',
+          text: 'You arrive at Thornwall Village, a frontier settlement nestled in a valley scarred by the Echo. Traders, farmers, and a few nervous guards move through the streets. The wooden palisade shows hastily repaired damage from recent shard creature attacks.',
           choices: [
             {
-              id: 'explore-village',
-              text: 'Explore the village and learn about its people.',
+              id: 'enter-village',
+              text: 'Step through the gates into Thornwall Village.',
               type: 'default' as const
             },
             {
-              id: 'visit-inn',
-              text: 'Head straight to the inn for rest and information.',
-              type: 'charm' as const
-            },
-            {
-              id: 'seek-information',
-              text: 'Discreetly gather information about recent events.',
+              id: 'inspect-gates',
+              text: 'Inspect the gates and recent damage before entering.',
               type: 'insight' as const
             }
           ]
@@ -124,59 +159,71 @@ export function ThornwallVillage() {
       case 'exploration':
         return {
           speaker: 'Narrator',
-          text: hasKael 
-            ? 'Kael walks beside you as you explore the village. "This place holds more secrets than it appears," he murmurs. "The blacksmith forges weapons in preparation for something, the guards speak in hushed tones, and everyone avoids mentioning the fortress to the northwest."'
-            : 'As you walk through Thornwall Village, you notice several points of interest. The blacksmith\'s forge rings with urgent work, the guard post buzzes with activity, and whenever you mention strange phenomena, conversations quickly turn to whispers about "the forbidden place" beyond the village walls.',
+          text: 'Within Thornwall, you see several points of interest: a modest inn with a carved stag sign, a blacksmith\'s forge glowing with emberlight, a small guard post near the gate, and villagers gathered near a central well sharing hushed rumors about the Woundroot Fortress.',
           choices: [
             {
-              id: 'blacksmith',
-              text: 'Visit the blacksmith and learn about local threats.',
-              type: 'combat' as const
-            },
-            {
-              id: 'guard-post',
-              text: 'Speak with the village guards about security.',
-              type: 'insight' as const
-            },
-            {
-              id: 'investigate-woundroot',
-              text: knownWoundroot ? '🏰 Head to the Woundroot Fortress they whisper about.' : '❓ Investigate the mysterious place they won\'t name.',
-              type: 'shard' as const
-            },
-            {
-              id: 'start-village-quest',
-              text: '📋 Ask Captain Aldara about urgent village matters.',
+              id: 'visit-inn',
+              text: 'Visit the Weathered Stag inn.',
               type: 'default' as const
             },
             {
-              id: 'visit-training-grounds',
-              text: '⚔️ Visit the training grounds to improve your skills.',
+              id: 'visit-blacksmith',
+              text: 'Visit the blacksmith\'s forge.',
+              type: 'default' as const
+            },
+            {
+              id: 'visit-guard-post',
+              text: 'Speak with the village guards at their post.',
+              type: 'default' as const
+            },
+            {
+              id: 'ask-rumors',
+              text: 'Listen to the villagers\' rumors by the well.',
               type: 'insight' as const
             },
             {
-              id: 'inn',
-              text: '🍺 Return to The Weathered Stag for information.',
-              type: 'charm' as const
-            }
+              id: 'start-village-quest',
+              text: 'Offer your help to investigate recent shard creature attacks.',
+              type: 'default' as const
+            },
+            ...(worldMapUnlocked
+              ? [
+                  {
+                    id: 'open-world-map',
+                    text: 'Consult your map of Thornwall Valley.',
+                    type: 'default' as const
+                  }
+                ]
+              : [])
           ]
         };
 
       case 'inn':
         return {
-          speaker: 'Innkeeper',
-          background: 'The Weathered Stag Proprietor',
-          text: '"Welcome to the Weathered Stag, traveler. We don\'t see many strangers these days—not since the troubles began. Ale\'s fresh, rooms are clean, and if you\'re looking for information, well... folks here have plenty to share with the right person."',
+          speaker: 'Innkeeper Marta',
+          background: 'Owner of the Weathered Stag',
+          text: hasKael
+            ? '"Back again, are you?" Marta says with a knowing smile. "Your Emberguard friend has been asking after you. Says the valley\'s changing faster than his old order can track."'
+            : '"Welcome to the Weathered Stag," Marta says, wiping down a sturdy oak counter. "We get our fair share of travelers since the Echo, though most don\'t stay long. Too many are drawn to that cursed fortress up the valley."',
           choices: [
-            {
-              id: 'gather-rumors',
-              text: 'Buy drinks and listen to local rumors.',
-              type: 'charm' as const
-            },
-            ...(state.storyFlags.helpedStranger && !state.activeCompanions.includes('kael') ? [{
-              id: 'meet-kael',
-              text: 'Ask about the wounded knight staying here.',
-              type: 'insight' as const
-            }] : []),
+            ...(!heardInnRumors
+              ? [
+                  {
+                    id: 'gather-rumors',
+                    text: 'Buy drinks and listen to local rumors.',
+                    type: 'charm' as const
+                  }
+                ]
+              : []),
+            ...(state.storyFlags.helpedStranger && !kaelJoined
+              ? [
+                  {
+                    id: 'meet-kael',
+                    text: 'Ask about the wounded knight staying here.',
+                    type: 'insight' as const
+                  }
+                ]
+              : []),
             {
               id: 'rest-at-inn',
               text: 'Pay for a room and recover your strength.',
@@ -189,17 +236,30 @@ export function ThornwallVillage() {
         return {
           speaker: 'Master Bronson',
           background: 'Village Blacksmith',
-          text: '"These are dark times, friend. I\'ve been working day and night, forging weapons and repairing armor. Something\'s got the village on edge, and it\'s not just the usual bandit troubles. Want me to outfit you proper, or are you here to learn the trade?"',
+          text: '"If you\'re heading anywhere near that fortress, you\'ll want better steel," Bronson grunts, examining your gear. "Shard-touched beasts don\'t fall to dull blades. I can help you prepare, for the right coin or a favor."',
           choices: [
+            ...(!blacksmithEquipmentBought
+              ? [
+                  {
+                    id: 'buy-equipment',
+                    text: 'Purchase equipment to improve your combat readiness.',
+                    type: 'combat' as const
+                  }
+                ]
+              : []),
+            ...(!blacksmithCraftingLearned
+              ? [
+                  {
+                    id: 'learn-crafting',
+                    text: 'Ask to learn basic smithing techniques.',
+                    type: 'insight' as const
+                  }
+                ]
+              : []),
             {
-              id: 'buy-equipment',
-              text: 'Purchase equipment to improve your combat readiness.',
-              type: 'combat' as const
-            },
-            {
-              id: 'learn-crafting',
-              text: 'Ask to learn basic smithing techniques.',
-              type: 'insight' as const
+              id: 'back-from-blacksmith',
+              text: 'Thank Bronson and return to the village square.',
+              type: 'default' as const
             }
           ]
         };
@@ -207,21 +267,75 @@ export function ThornwallVillage() {
       case 'guard-post':
         return {
           speaker: 'Captain Aldara',
-          background: 'Village Guard Captain',
-          text: '"Another stranger asking questions. Look, we appreciate anyone willing to help, but this village has seen enough trouble. There\'s bandit activity in the northern passes, and... other things we\'re not supposed to talk about. You seem capable—are you here to help or just passing through?"',
+          background: 'Thornwall Guard Captain',
+          text: '"You\'re not the first traveler drawn here since the Echo," Captain Aldara says, eyeing you carefully. "We can barely keep the roads safe, and that fortress up the valley bleeds trouble into our laps."',
           choices: [
+            ...(!guardHelpOffered
+              ? [
+                  {
+                    id: 'offer-help',
+                    text: 'Offer to help defend the roads and villagers.',
+                    type: 'combat' as const
+                  }
+                ]
+              : []),
+            ...(!guardAskedAboutDangers
+              ? [
+                  {
+                    id: 'ask-about-dangers',
+                    text: 'Ask about recent shard creature sightings and bandit activity.',
+                    type: 'insight' as const
+                  }
+                ]
+              : []),
             {
-              id: 'offer-help',
-              text: 'Offer to help with their security problems.',
-              type: 'combat' as const
-            },
-            {
-              id: 'ask-about-dangers',
-              text: 'Ask about specific threats to the village.',
-              type: 'insight' as const
+              id: 'back-from-guard',
+              text: 'Thank Captain Aldara and return to the village square.',
+              type: 'default' as const
             }
           ]
         };
+
+      case 'rumors':
+        return {
+          speaker: 'Village Elder',
+          background: 'Keeper of Local Lore',
+          text: '"In my grandfather\'s day, the Woundroot was just an old fortress," the elder says, voice trembling. "Now the very earth around it bleeds light. And those Emberguard knights... some say their order broke along with the world."',
+          choices: [
+            ...(!knownWoundroot
+              ? [
+                  {
+                    id: 'ask-about-woundroot',
+                    text: 'Ask for directions and details about the Woundroot Fortress.',
+                    type: 'insight' as const
+                  }
+                ]
+              : []),
+            ...(!knownFallenOrder
+              ? [
+                  {
+                    id: 'ask-about-knights',
+                    text: 'Ask about the fallen knightly orders and their oaths.',
+                    type: 'charm' as const
+                  }
+                ]
+              : []),
+            {
+              id: 'back-from-rumors',
+              text: 'Thank the elder and return to the village square.',
+              type: 'default' as const
+            }
+          ]
+        };
+
+      default:
+        return {
+          speaker: 'Narrator',
+          text: 'You wander the streets of Thornwall Village, weighing your options.',
+          choices: []
+        };
+    }
+  };
 
       case 'rumors':
         return {

@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
-import { Heart, Sword, Eye, Users, Map } from 'lucide-react';
+import { Heart, Sword, Eye, Users, Map, Settings, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PartyManager } from './PartyManager';
 import portrait01 from '@/assets/portrait-01.jpg';
@@ -18,6 +18,7 @@ import portrait09 from '@/assets/portrait-09.jpg';
 import portrait10 from '@/assets/portrait-10.jpg';
 import portrait11 from '@/assets/portrait-11.jpg';
 import portrait12 from '@/assets/portrait-12.jpg';
+import { useUISettings } from './UISettingsContext';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -27,6 +28,8 @@ const portraitOptions = [
 export function GameUI() {
   const { state, dispatch } = useGame();
   const [showPartyManager, setShowPartyManager] = React.useState(false);
+  const [showSettings, setShowSettings] = React.useState(false);
+  const { uiScale, setUiScale } = useUISettings();
 
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
@@ -68,174 +71,256 @@ export function GameUI() {
       {showPartyManager && (
         <PartyManager onClose={() => setShowPartyManager(false)} />
       )}
-      <div className="fixed top-2 left-2 right-2 z-50 pointer-events-none">
-        <div className="flex justify-between items-start gap-2 md:gap-4">
-        
-          {/* Character Info Panel */}
-          <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto min-w-[240px] md:min-w-[280px]">
-            <div className="p-2 md:p-4 space-y-2 md:space-y-3">
-            
-            {/* Character Name & Portrait */}
-            <div className="flex items-center gap-2 md:gap-3">
-              {/* Character Portrait */}
-              {state.characterPortrait !== undefined && (
-                <div 
-                  className="w-12 h-12 rounded-lg border-2 border-primary/30 bg-cover bg-center pixel-perfect flex-shrink-0"
-                  style={{ 
-                    backgroundImage: `url(${portraitOptions[state.characterPortrait] || portraitOptions[0]})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center'
-                  }}
-                />
-              )}
-              
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-foreground text-xs md:text-sm truncate">
-                  {state.characterName || 'Wanderer'}
-                </h3>
-                <p className="text-[10px] md:text-xs text-muted-foreground truncate">
-                  {state.background?.replace(/([A-Z])/g, ' $1').trim() || 'Unknown'}
+
+      {showSettings && (
+        <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center pointer-events-auto">
+          <Card className="w-full max-w-md bg-card/95 border-primary/30 shadow-deep">
+            <div className="p-4 md:p-6 space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-lg md:text-xl font-decorative font-bold">
+                    Display Settings
+                  </h2>
+                  <p className="text-xs md:text-sm text-muted-foreground">
+                    Adjust the interface scale so it fits comfortably on your screen.
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setShowSettings(false)}
+                  className="flex-shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  UI Scale
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={uiScale === 'compact' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setUiScale('compact')}
+                  >
+                    Compact
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={uiScale === 'standard' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setUiScale('standard')}
+                  >
+                    Standard
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={uiScale === 'large' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setUiScale('large')}
+                  >
+                    Large
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  On smaller displays, the <span className="font-semibold">Compact</span> setting
+                  reduces text and spacing so the top HUD and dialogue feel less crowded.
                 </p>
               </div>
-              
-              <Badge variant="secondary" className="text-[10px] md:text-xs flex-shrink-0">
-                {GameHelpers.getMoralityLabel(state.moralityScore)}
-              </Badge>
             </div>
-
-            {/* Health */}
-            <div className="space-y-1">
-              <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs">
-                <Heart className="w-3 h-3 text-destructive" />
-                <span className="text-muted-foreground">Health</span>
-                <span className="text-foreground ml-auto">
-                  {state.hp}/{state.maxHp}
-                </span>
-              </div>
-              <Progress 
-                value={(state.hp / state.maxHp) * 100} 
-                className="h-2 bg-muted"
-              />
-            </div>
-
-            {/* Morality */}
-            <div className="space-y-1">
-              <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs">
-                <Eye className="w-3 h-3 text-primary" />
-                <span className="text-muted-foreground">Morality</span>
-                <span className="text-foreground ml-auto">
-                  {state.moralityScore > 0 ? '+' : ''}{state.moralityScore}
-                </span>
-              </div>
-              <Progress 
-                value={((state.moralityScore + 100) / 200) * 100}
-                className="h-2 bg-muted"
-              />
-            </div>
-          </div>
-        </Card>
-
-        {/* Action Buttons */}
-        <div className="flex gap-2 pointer-events-auto">
-          {worldMapUnlocked && (
-            <Button 
-              variant="dialogue" 
-              size="icon"
-              onClick={openWorldMap}
-              className="shadow-deep"
-            >
-              <Map className="w-4 h-4" />
-            </Button>
-          )}
-          <Button
-            variant="dialogue"
-            size="icon"
-            onClick={() => setShowPartyManager(true)}
-            className="shadow-deep"
-          >
-            <Users className="w-4 h-4" />
-          </Button>
+          </Card>
         </div>
+      )}
 
-        {/* Faction Standing & Party (Compact) */}
-        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto min-w-[160px] md:min-w-[200px]">
-          <div className="p-2 md:p-4 space-y-2">
-            <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs mb-2">
-              <Users className="w-3 h-3 text-accent" />
-              <span className="text-muted-foreground font-medium">Faction Standing</span>
+      <div className="fixed top-2 left-2 right-2 z-50 pointer-events-none">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4">
+          {/* Character Info Panel */}
+          <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
+            <div className="p-2 md:p-4 space-y-2 md:space-y-3">
+              {/* Character Name & Portrait */}
+              <div className="flex items-center gap-2 md:gap-3">
+                {/* Character Portrait */}
+                {state.characterPortrait !== undefined && (
+                  <div
+                    className="w-12 h-12 rounded-lg border-2 border-primary/30 bg-cover bg-center pixel-perfect flex-shrink-0"
+                    style={{
+                      backgroundImage: `url(${portraitOptions[state.characterPortrait] || portraitOptions[0]})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                    }}
+                  />
+                )}
+
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold text-foreground text-xs md:text-sm truncate">
+                    {state.characterName || 'Wanderer'}
+                  </h3>
+                  <p className="text-[10px] md:text-xs text-muted-foreground truncate">
+                    {state.background?.replace(/([A-Z])/g, ' $1').trim() || 'Unknown'}
+                  </p>
+                </div>
+
+                <Badge variant="secondary" className="text-[10px] md:text-xs flex-shrink-0">
+                  {GameHelpers.getMoralityLabel(state.moralityScore)}
+                </Badge>
+              </div>
+
+              {/* Health */}
+              <div className="space-y-1">
+                <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs">
+                  <Heart className="w-3 h-3 text-destructive" />
+                  <span className="text-muted-foreground">Health</span>
+                  <span className="text-foreground ml-auto">
+                    {state.hp}/{state.maxHp}
+                  </span>
+                </div>
+                <Progress
+                  value={(state.hp / state.maxHp) * 100}
+                  className="h-2 bg-muted"
+                />
+              </div>
+
+              {/* Morality */}
+              <div className="space-y-1">
+                <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs">
+                  <Eye className="w-3 h-3 text-primary" />
+                  <span className="text-muted-foreground">Morality</span>
+                  <span className="text-foreground ml-auto">
+                    {state.moralityScore > 0 ? '+' : ''}
+                    {state.moralityScore}
+                  </span>
+                </div>
+                <Progress
+                  value={((state.moralityScore + 100) / 200) * 100}
+                  className="h-2 bg-muted"
+                />
+              </div>
             </div>
-            
-            <div className="space-y-2 text-[10px] md:text-xs">
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Emberguard</span>
-                <div className="flex items-center gap-1">
-                  <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-secondary transition-all duration-300"
-                      style={{ width: `${state.factionEmberguard}%` }}
-                    />
-                  </div>
-                  <span className="text-foreground w-8 text-right">
-                    {state.factionEmberguard}
-                  </span>
-                </div>
-              </div>
-              
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Scaled Choir</span>
-                <div className="flex items-center gap-1">
-                  <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-primary transition-all duration-300"
-                      style={{ width: `${state.factionScaledChoir}%` }}
-                    />
-                  </div>
-                  <span className="text-foreground w-8 text-right">
-                    {state.factionScaledChoir}
-                  </span>
-                </div>
-              </div>
-              
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Voidwalkers</span>
-                <div className="flex items-center gap-1">
-                  <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-destructive transition-all duration-300"
-                      style={{ width: `${state.factionVoidwalkers}%` }}
-                    />
-                  </div>
-                  <span className="text-foreground w-8 text-right">
-                    {state.factionVoidwalkers}
-                  </span>
-                </div>
-              </div>
+          </Card>
+
+          {/* Actions + Factions */}
+          <div className="flex flex-col md:flex-row md:items-start gap-2 w-full md:w-auto md:justify-end pointer-events-none">
+            {/* Action Buttons */}
+            <div className="flex gap-2 pointer-events-auto justify-end">
+              {worldMapUnlocked && (
+                <Button
+                  variant="dialogue"
+                  size="icon"
+                  onClick={openWorldMap}
+                  className="shadow-deep"
+                >
+                  <Map className="w-4 h-4" />
+                </Button>
+              )}
+              <Button
+                variant="dialogue"
+                size="icon"
+                onClick={() => setShowPartyManager(true)}
+                className="shadow-deep"
+              >
+                <Users className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="dialogue"
+                size="icon"
+                onClick={() => setShowSettings(true)}
+                className="shadow-deep"
+              >
+                <Settings className="w-4 h-4" />
+              </Button>
             </div>
 
-            {state.activeCompanions.length > 0 && (
-              <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
-                <div className="flex items-center gap-1">
-                  <Users className="w-3 h-3 text-primary" />
-                  <span className="text-muted-foreground font-medium">Active Companions</span>
+            {/* Faction Standing & Party (Compact) */}
+            <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[200px]">
+              <div className="p-2 md:p-4 space-y-2">
+                <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs mb-2">
+                  <Users className="w-3 h-3 text-accent" />
+                  <span className="text-muted-foreground font-medium">Faction Standing</span>
                 </div>
-                <div className="space-y-1">
-                  {state.activeCompanions.map((companionId) => (
-                    <div key={companionId} className="flex items-center justify-between">
-                      <span className="text-foreground">
-                        {getCompanionName(companionId)}
+
+                <div className="space-y-2 text-[10px] md:text-xs">
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Emberguard</span>
+                    <div className="flex items-center gap-1">
+                      <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-secondary transition-all duration-300"
+                          style={{ width: `${state.factionEmberguard}%` }}
+                        />
+                      </div>
+                      <span className="text-foreground w-8 text-right">
+                        {state.factionEmberguard}
                       </span>
-                      <Badge variant="outline" className="text-[10px] md:text-[11px]">
-                        Loyalty: {getCompanionLoyalty(companionId)}
-                      </Badge>
                     </div>
-                  ))}
+                  </div>
+
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Scaled Choir</span>
+                    <div className="flex items-center gap-1">
+                      <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-primary transition-all duration-300"
+                          style={{ width: `${state.factionScaledChoir}%` }}
+                        />
+                      </div>
+                      <span className="text-foreground w-8 text-right">
+                        {state.factionScaledChoir}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Voidwalkers</span>
+                    <div className="flex items-center gap-1">
+                      <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-destructive transition-all duration-300"
+                          style={{ width: `${state.factionVoidwalkers}%` }}
+                        />
+                      </div>
+                      <span className="text-foreground w-8 text-right">
+                        {state.factionVoidwalkers}
+                      </span>
+                    </div>
+                  </div>
                 </div>
+
+                {state.activeCompanions.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
+                    <div className="flex items-center gap-1">
+                      <Users className="w-3 h-3 text-primary" />
+                      <span className="text-muted-foreground font-medium">
+                        Active Companions
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      {state.activeCompanions.map((companionId) => (
+                        <div
+                          key={companionId}
+                          className="flex items-center justify-between"
+                        >
+                          <span className="text-foreground">
+                            {getCompanionName(companionId)}
+                          </span>
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] md:text-[11px]"
+                          >
+                            Loyalty: {getCompanionLoyalty(companionId)}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </Card>
           </div>
-        </Card>
+        </div>
       </div>
-    </div>
     </>
   );
 }

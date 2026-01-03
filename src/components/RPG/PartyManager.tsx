@@ -22,9 +22,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
       description:
         'A wounded knight of a fallen order who has seen the Sundering Echo up close.',
       loyalty: state.companionKaelLoyalty,
-      known:
-        state.storyFlags.kaelJoined === true ||
-        state.storyFlags.helpedStranger === true
+      known: state.storyFlags.kaelJoined === true
     },
     {
       id: 'lyra',

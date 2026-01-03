@@ -37,18 +37,26 @@ export function PrologueAwakening() {
 
       case 'choice':
         if (choiceId === 'emberguard') {
+          // Commit to traveling with Kael and the Emberguard path
           dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 15 });
+          dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'emberguard' });
+          dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+          dispatch({
+            type: 'SET_STORY_FLAG',
+            flag: 'kaelJoined',
+            value: true
+          });
         } else if (choiceId === 'explore') {
-          // Intentionally left as a freeform, independent path choice for later consequences
+          // Independent path: you and Kael part ways for now
+          dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'independent' });
         } else if (choiceId === 'information') {
+          // Lean toward the Scaled Choir's discoveries
           dispatch({ type: 'ADJUST_FACTION', faction: 'scaledchoir', value: 10 });
           dispatch({ type: 'SET_STORY_FLAG', flag: 'soughtKnowledge', value: true });
+          dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'scaledchoir' });
         }
         
-        // Always unlock the next main area and add Kael if helped
-        if (state.storyFlags.helpedStranger) {
-          dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
-        }
+        // Always unlock the next main area
         dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
         dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
         dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
