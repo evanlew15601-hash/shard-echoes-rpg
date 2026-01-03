@@ -1,6 +1,11 @@
 import type { GameState, Skills, Equipment, Consequence } from './gameState';
 import { initialState } from './gameState';
 import { applyConsequences } from '@/engine/narrative/consequences';
+import {
+  startQuest,
+  advanceQuestStage,
+  completeQuest,
+} from '@/engine/narrative/quests';
 
 export type GameAction =
   | { type: 'START_GAME' }
@@ -24,7 +29,10 @@ export type GameAction =
   | { type: 'ADD_COMPANION'; companion: string }
   | { type: 'REMOVE_COMPANION'; companion: string }
   | { type: 'ADJUST_SKILL_POINTS'; value: number }
-  | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] };
+  | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] }
+  | { type: 'START_QUEST'; questId: string; initialStageId?: string | null }
+  | { type: 'ADVANCE_QUEST_STAGE'; questId: string; stageId: string }
+  | { type: 'COMPLETE_QUEST'; questId: string };
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -189,6 +197,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'APPLY_CONSEQUENCES':
       return applyConsequences(state, action.consequences);
+
+    case 'START_QUEST':
+      return startQuest(state, action.questId, action.initialStageId ?? null);
+
+    case 'ADVANCE_QUEST_STAGE':
+      return advanceQuestStage(state, action.questId, action.stageId);
+
+    case 'COMPLETE_QUEST':
+      return completeQuest(state, action.questId);
 
     default:
       return state;

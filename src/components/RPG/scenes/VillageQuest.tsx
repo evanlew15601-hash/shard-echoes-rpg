@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import sceneVillageQuest from '@/assets/scene-awakening.jpg';
+import { questIds } from '@/game-content/embervale/quests/questIds';
 
 export function VillageQuest() {
   const { state, dispatch } = useGame();
@@ -38,10 +39,21 @@ export function VillageQuest() {
         if (choiceId === 'accept-quest') {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'acceptedVillageQuest', value: true });
           dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 10 });
+          // Start quest tracking in engine
+          dispatch({
+            type: 'START_QUEST',
+            questId: questIds.VILLAGE_INVESTIGATION,
+            initialStageId: 'investigation',
+          });
           setQuestPhase('investigation');
         } else if (choiceId === 'negotiate-payment') {
           dispatch({ type: 'ADJUST_SKILL', skill: 'charm', value: 5 });
           dispatch({ type: 'SET_STORY_FLAG', flag: 'negotiatedPayment', value: true });
+          dispatch({
+            type: 'START_QUEST',
+            questId: questIds.VILLAGE_INVESTIGATION,
+            initialStageId: 'investigation',
+          });
           setQuestPhase('investigation');
         } else if (choiceId === 'decline-quest') {
           dispatch({ type: 'ADJUST_MORALITY', value: -5 });
@@ -79,6 +91,11 @@ export function VillageQuest() {
         
         const evidenceCount = Object.values(newEvidence).filter(Boolean).length;
         if (evidenceCount >= 2) {
+          dispatch({
+            type: 'ADVANCE_QUEST_STAGE',
+            questId: questIds.VILLAGE_INVESTIGATION,
+            stageId: 'discovery',
+          });
           setQuestPhase('discovery');
         }
         break;
@@ -121,6 +138,11 @@ export function VillageQuest() {
           }
         }
         dispatch({ type: 'SET_STORY_FLAG', flag: 'discoveredConspiracy', value: true });
+        dispatch({
+          type: 'ADVANCE_QUEST_STAGE',
+          questId: questIds.VILLAGE_INVESTIGATION,
+          stageId: 'choice',
+        });
         setQuestPhase('choice');
         break;
       }
@@ -189,6 +211,10 @@ export function VillageQuest() {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'village-quest-completed', value: true });
           dispatch({ type: 'UNLOCK_SCENE', scene: 'tutorial-ending' });
           dispatch({ type: 'SET_SCENE', scene: 'tutorial-ending' });
+          dispatch({
+            type: 'COMPLETE_QUEST',
+            questId: questIds.VILLAGE_INVESTIGATION,
+          });
         }
         break;
     }
