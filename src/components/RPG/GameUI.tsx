@@ -29,7 +29,7 @@ export function GameUI() {
   const { state, dispatch } = useGame();
   const [showPartyManager, setShowPartyManager] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
-  const { uiScale, setUiScale } = useUISettings();
+  const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
 
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
@@ -63,6 +63,29 @@ export function GameUI() {
     state.unlockedScenes.includes('skill-training');
   const trainingQuestCompleted =
     state.storyFlags.trainingQuestComplete === true;
+
+  // Visual feedback for key stat changes
+  const [hpPulse, setHpPulse] = React.useState(false);
+  const hpRef = React.useRef(state.hp);
+  React.useEffect(() => {
+    if (state.hp !== hpRef.current) {
+      setHpPulse(true);
+      hpRef.current = state.hp;
+      const timeout = setTimeout(() => setHpPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.hp]);
+
+  const [moralityPulse, setMoralityPulse] = React.useState(false);
+  const moralityRef = React.useRef(state.moralityScore);
+  React.useEffect(() => {
+    if (state.moralityScore !== moralityRef.current) {
+      setMoralityPulse(true);
+      moralityRef.current = state.moralityScore;
+      const timeout = setTimeout(() => setMoralityPulse(false), 450);
+      return () => clearTimeout(timeout);
+    }
+  }, [state.moralityScore]);
 
   type QuestEntry = {
     id: string;
@@ -215,6 +238,33 @@ export function GameUI() {
                   reduces text and spacing so the top HUD and dialogue feel less crowded.
                 </p>
               </div>
+
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  Visual Effects
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={effectsMode === 'full' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setEffectsMode('full')}
+                  >
+                    Full
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={effectsMode === 'reduced' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setEffectsMode('reduced')}
+                  >
+                    Reduced
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Reduced mode tones down particle effects and glows while keeping layout and readability unchanged.
+                </p>
+              </div>
             </div>
           </Card>
         </div>
@@ -264,7 +314,7 @@ export function GameUI() {
                 </div>
                 <Progress
                   value={(state.hp / state.maxHp) * 100}
-                  className="h-2 bg-muted"
+                  className={`h-2 bg-muted ${hpPulse ? 'stat-pulse' : ''}`}
                 />
               </div>
 
@@ -280,7 +330,7 @@ export function GameUI() {
                 </div>
                 <Progress
                   value={((state.moralityScore + 100) / 200) * 100}
-                  className="h-2 bg-muted"
+                  className={`h-2 bg-muted ${moralityPulse ? 'stat-pulse' : ''}`}
                 />
               </div>
             </div>

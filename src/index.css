@@ -661,6 +661,27 @@ All colors MUST be HSL.
     @apply bg-card/95 border border-border/70 shadow-deep;
   }
 
+  /* Stat change feedback */
+
+  @keyframes stat-pulse {
+    0% {
+      transform: scaleX(1);
+      filter: brightness(1);
+    }
+    35% {
+      transform: scaleX(1.03);
+      filter: brightness(1.12);
+    }
+    100% {
+      transform: scaleX(1);
+      filter: brightness(1);
+    }
+  }
+
+  .stat-pulse {
+    animation: stat-pulse 0.45s ease-out;
+  }
+
   /* Scene transitions */
 
   .scene-transition {

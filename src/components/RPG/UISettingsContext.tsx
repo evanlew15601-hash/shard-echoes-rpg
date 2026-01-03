@@ -1,10 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 type UiScale = 'compact' | 'standard' | 'large';
+type EffectsMode = 'full' | 'reduced';
 
 interface UISettingsContextValue {
   uiScale: UiScale;
   setUiScale: (scale: UiScale) => void;
+  effectsMode: EffectsMode;
+  setEffectsMode: (mode: EffectsMode) => void;
 }
 
 const UISettingsContext = createContext<UISettingsContextValue | undefined>(
@@ -34,8 +37,29 @@ function getInitialScale(): UiScale {
   return window.innerWidth < 768 ? 'compact' : 'standard';
 }
 
+function getInitialEffectsMode(): EffectsMode {
+  if (typeof window === 'undefined') {
+    return 'full';
+  }
+
+  try {
+    const stored = window.localStorage.getItem(UI_SETTINGS_STORAGE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed && typeof parsed.effectsMode === 'string') {
+        return parsed.effectsMode as EffectsMode;
+      }
+    }
+  } catch {
+    // Ignore storage errors and fall back to full effects
+  }
+
+  return 'full';
+}
+
 export function UISettingsProvider({ children }: { children: React.ReactNode }) {
   const [uiScale, setUiScale] = useState<UiScale>(getInitialScale);
+  const [effectsMode, setEffectsMode] = useState<EffectsMode>(getInitialEffectsMode);
 
   // Persist settings locally
   useEffect(() => {
@@ -43,12 +67,12 @@ export function UISettingsProvider({ children }: { children: React.ReactNode }) 
     try {
       window.localStorage.setItem(
         UI_SETTINGS_STORAGE_KEY,
-        JSON.stringify({ uiScale }),
+        JSON.stringify({ uiScale, effectsMode }),
       );
     } catch {
       // Ignore storage errors
     }
-  }, [uiScale]);
+  }, [uiScale, effectsMode]);
 
   // Expose the current scale via a data attribute so global styles can react
   useEffect(() => {
@@ -56,8 +80,18 @@ export function UISettingsProvider({ children }: { children: React.ReactNode }) 
     document.documentElement.dataset.uiScale = uiScale;
   }, [uiScale]);
 
+  // Expose the current effects mode via a data attribute for reduced-effects styling
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (effectsMode === 'reduced') {
+      document.documentElement.dataset.effects = 'reduced';
+    } else {
+      delete document.documentElement.dataset.effects;
+    }
+  }, [effectsMode]);
+
   return (
-    <UISettingsContext.Provider value={{ uiScale, setUiScale }}>
+    <UISettingsContext.Provider value={{ uiScale, setUiScale, effectsMode, setEffectsMode }}>
       {children}
     </UISettingsContext.Provider>
   );
