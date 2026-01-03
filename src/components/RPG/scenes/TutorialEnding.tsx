@@ -34,6 +34,10 @@ export function TutorialEnding() {
     const woundrootHarnessed = state.storyFlags.woundrootHarnessed === true;
     const woundrootUntouched = state.storyFlags.woundrootUntouched === true;
     const learnedHermitWisdom = state.storyFlags['learned-hermit-wisdom'] === true;
+    const exposedCorruption = state.storyFlags.exposedCorruption === true;
+    const offeredRedemption = state.storyFlags.offeredRedemption === true;
+    const demandedCompensation =
+      state.storyFlags.villageQuestCompensationSuccess !== undefined;
 
     switch (scenePhase) {
       case 'departure': {
@@ -61,6 +65,19 @@ export function TutorialEnding() {
           ? 'The small stone the mountain hermit gave you warms faintly at the mention of corruption, a quiet reminder that knowledge can cut as sharply as any sword.'
           : '';
 
+        let villageQuestLine = '';
+
+        if (exposedCorruption) {
+          villageQuestLine =
+            'Some merchants still glance nervously at the council hall where you exposed the conspiracy, but most villagers meet your gaze with open gratitude.';
+        } else if (offeredRedemption) {
+          villageQuestLine =
+            'You catch sight of a few former conspirators working alongside their neighbors; your choice to offer redemption has begun to reshape Thornwall in quiet ways.';
+        } else if (demandedCompensation) {
+          villageQuestLine =
+            'You notice a few sidelong looks from the market stalls—respect mixed with wariness. Securing compensation solved the crisis, even if not everyone agrees with how you did it.';
+        }
+
         return {
           title: "The Road Ahead",
           text: `The morning sun rises over Thornwall Village as you stand at the village gates, your newly acquired knowledge and companions at your side. Elder Meren approaches with a weathered map and a knowing smile.
@@ -70,6 +87,8 @@ ${woundrootLine}
 ${companionLine}
 
 ${hermitLine}
+
+${villageQuestLine}
 
 The elder unfurls an ancient map showing the broader realm of Embervale. "Greater challenges await beyond our borders. Ancient ruins hold forgotten secrets, and the corruption you've witnessed here spreads from a deeper source."`,
           choices: [

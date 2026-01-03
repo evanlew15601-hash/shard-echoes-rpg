@@ -146,6 +146,13 @@ export function ThornwallVillage() {
       state.storyFlags.villageQuestComplete === true ||
       state.storyFlags['village-quest-completed'] === true ||
       state.completedScenes.includes('village-quest');
+    const exposedCorruption = state.storyFlags.exposedCorruption === true;
+    const offeredRedemption = state.storyFlags.offeredRedemption === true;
+    const demandedCompensation =
+      state.storyFlags.villageQuestCompensationSuccess !== undefined;
+    const woundrootSealed = state.storyFlags.woundrootSealed === true;
+    const woundrootHarnessed = state.storyFlags.woundrootHarnessed === true;
+    const woundrootUntouched = state.storyFlags.woundrootUntouched === true;
     const worldMapUnlocked =
       state.storyFlags.worldMapUnlocked === true ||
       state.storyFlags['tutorial-completed'] === true;
@@ -403,16 +410,51 @@ export function ThornwallVillage() {
                     <h3 className="font-decorative font-semibold text-accent">Village Status</h3>
                     <div className="space-y-1 mt-2 text-xs text-muted-foreground">
                       <p>Population: ~200</p>
-                      <p>Threat Level: Moderate</p>
-                      <p>Trade Status: Cautious</p>
+                      <p>
+                        Threat Level:{' '}
+                        {woundrootSealed && villageQuestComplete
+                          ? 'Lowered (fortress wound sealed, roads safer)'
+                          : woundrootHarnessed
+                          ? 'Unstable (power drawn from the wound)'
+                          : 'Moderate'}
+                      </p>
+                      <p>
+                        Trade Status:{' '}
+                        {exposedCorruption
+                          ? 'Stabilizing (corruption exposed)'
+                          : offeredRedemption
+                          ? 'Rebuilding trust'
+                          : demandedCompensation
+                          ? 'Uneasy (whispers in the marketplace)'
+                          : 'Cautious'}
+                      </p>
                     </div>
                   </Card>
                   
                   <Card className="p-4 bg-card/60 border-border/30">
                     <h3 className="font-decorative font-semibold text-secondary">Your Standing</h3>
                     <div className="space-y-1 mt-2 text-xs text-muted-foreground">
-                      <p>Reputation: {state.factionEmberguard > 10 ? 'Trusted' : 'Unknown'}</p>
+                      <p>
+                        Reputation:{' '}
+                        {state.factionEmberguard > 10
+                          ? 'Trusted'
+                          : villageQuestComplete
+                          ? 'Known'
+                          : 'Unknown'}
+                      </p>
                       <p>Influence: {state.moralityScore > 50 ? 'Positive' : 'Neutral'}</p>
+                      {villageQuestComplete && (
+                        <p>
+                          Role:{' '}
+                          {exposedCorruption
+                            ? 'Investigator who brought justice'
+                            : offeredRedemption
+                            ? 'Mediator who sought redemption'
+                            : demandedCompensation
+                            ? 'Pragmatic fixer'
+                            : 'Defender of Thornwall'}
+                        </p>
+                      )}
                     </div>
                   </Card>
                 </div>
