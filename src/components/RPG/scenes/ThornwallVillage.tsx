@@ -36,6 +36,9 @@ export function ThornwallVillage() {
         } else if (choiceId === 'visit-training') {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'skill-training' });
           dispatch({ type: 'SET_SCENE', scene: 'skill-training' });
+        } else if (choiceId === 'travel-woundroot') {
+          dispatch({ type: 'UNLOCK_SCENE', scene: 'the-woundroot' });
+          dispatch({ type: 'SET_SCENE', scene: 'the-woundroot' });
         } else if (choiceId === 'start-village-quest') {
           const questAlreadyComplete =
             state.storyFlags.villageQuestComplete === true ||
@@ -174,6 +177,12 @@ export function ThornwallVillage() {
       state.storyFlags.villageQuestComplete === true ||
       state.storyFlags['village-quest-completed'] === true ||
       state.completedScenes.includes('village-quest');
+    const woundrootSceneCompleted = state.completedScenes.includes('the-woundroot');
+    const canTravelToWoundroot =
+      !woundrootSceneCompleted &&
+      (state.storyFlags.knownWoundrootLocation === true ||
+        state.storyFlags.heardWoundrootRumors === true ||
+        state.storyFlags.guardHelpOffered === true);
     const exposedCorruption = state.storyFlags.exposedCorruption === true;
     const offeredRedemption = state.storyFlags.offeredRedemption === true;
     const demandedCompensation =
@@ -235,6 +244,15 @@ export function ThornwallVillage() {
               text: 'Head to the village training grounds.',
               type: 'default' as const
             },
+            ...(canTravelToWoundroot
+              ? [
+                  {
+                    id: 'travel-woundroot',
+                    text: 'Travel up the valley to the Woundroot Fortress.',
+                    type: 'default' as const
+                  }
+                ]
+              : []),
             {
               id: 'ask-rumors',
               text: 'Listen to the villagers\' rumors by the well.',

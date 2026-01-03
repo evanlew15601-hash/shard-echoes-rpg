@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
-import { Heart, Sword, Eye, Users, Map, Settings, X } from 'lucide-react';
+import { Heart, Sword, Eye, Users, Map, Settings, Star, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PartyManager } from './PartyManager';
 import portrait01 from '@/assets/portrait-01.jpg';
@@ -34,6 +34,91 @@ export function GameUI() {
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
     state.storyFlags['tutorial-completed'] === true;
+
+  // Quest tracking for tutorial/early-game content
+  const woundrootCompleted =
+    state.storyFlags.woundrootQuestComplete === true ||
+    state.completedScenes.includes('the-woundroot');
+  const woundrootKnown = state.unlockedScenes.includes('the-woundroot');
+
+  const villageQuestCompleted =
+    state.storyFlags.villageQuestComplete === true ||
+    state.completedScenes.includes('village-quest');
+  const villageQuestKnown = state.unlockedScenes.includes('village-quest');
+
+  const hermitQuestStarted =
+    state.storyFlags.hermitQuestStarted === true ||
+    state.unlockedScenes.includes('hermit-cave');
+  const hermitQuestCompleted = state.storyFlags.hermitQuestComplete === true;
+
+  const emberforgeQuestStarted =
+    state.storyFlags.emberforgeQuestStarted === true ||
+    state.unlockedScenes.includes('emberforge-ruins');
+  const emberforgeQuestCompleted =
+    state.storyFlags.emberforgeQuestComplete === true ||
+    state.completedScenes.includes('emberforge-ruins');
+
+  const trainingQuestStarted =
+    state.storyFlags.trainingQuestStarted === true ||
+    state.unlockedScenes.includes('skill-training');
+  const trainingQuestCompleted =
+    state.storyFlags.trainingQuestComplete === true;
+
+  type QuestEntry = {
+    id: string;
+    label: string;
+    type: 'main' | 'side';
+    status: 'active' | 'completed';
+  };
+
+  const questEntries: QuestEntry[] = [];
+
+  if (woundrootKnown) {
+    questEntries.push({
+      id: 'woundroot',
+      label: 'Woundroot Fortress',
+      type: 'main',
+      status: woundrootCompleted ? 'completed' : 'active'
+    });
+  }
+
+  if (villageQuestKnown) {
+    questEntries.push({
+      id: 'village-quest',
+      label: 'Village Investigation',
+      type: 'main',
+      status: villageQuestCompleted ? 'completed' : 'active'
+    });
+  }
+
+  if (hermitQuestStarted) {
+    questEntries.push({
+      id: 'hermit',
+      label: 'Hermit’s Wisdom',
+      type: 'side',
+      status: hermitQuestCompleted ? 'completed' : 'active'
+    });
+  }
+
+  if (emberforgeQuestStarted) {
+    questEntries.push({
+      id: 'emberforge',
+      label: 'Emberforge Ruins',
+      type: 'side',
+      status: emberforgeQuestCompleted ? 'completed' : 'active'
+    });
+  }
+
+  if (trainingQuestStarted) {
+    questEntries.push({
+      id: 'training',
+      label: 'Training Grounds',
+      type: 'side',
+      status: trainingQuestCompleted ? 'completed' : 'active'
+    });
+  }
+
+  const hasQuestsToShow = questEntries.length > 0;
 
   const getCompanionName = (id: string) => {
     switch (id) {
@@ -233,9 +318,10 @@ export function GameUI() {
               </Button>
             </div>
 
-            {/* Faction Standing & Party (Compact) */}
-            <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[200px]">
+            {/* Faction Standing, Quests & Party (Compact) */}
+            <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[220px]">
               <div className="p-2 md:p-4 space-y-2">
+                {/* Factions */}
                 <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs mb-2">
                   <Users className="w-3 h-3 text-accent" />
                   <span className="text-muted-foreground font-medium">Faction Standing</span>
@@ -288,6 +374,36 @@ export function GameUI() {
                   </div>
                 </div>
 
+                {/* Quest overview for tutorial/early-game paths */}
+                {hasQuestsToShow && (
+                  <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
+                    <div className="flex items-center gap-1">
+                      <Star className="w-3 h-3 text-primary" />
+                      <span className="text-muted-foreground font-medium">Quests</span>
+                    </div>
+                    <div className="space-y-1">
+                      {questEntries.map((quest) => (
+                        <div
+                          key={quest.id}
+                          className="flex items-center justify-between"
+                        >
+                          <span className="text-foreground">
+                            {quest.label}
+                          </span>
+                          <Badge
+                            variant={quest.status === 'completed' ? 'outline' : 'secondary'}
+                            className="text-[10px] md:text-[11px]"
+                          >
+                            {quest.type === 'main' ? 'Main' : 'Side'} ·{' '}
+                            {quest.status === 'completed' ? 'Done' : 'Active'}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Active companions */}
                 {state.activeCompanions.length > 0 && (
                   <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
                     <div className="flex items-center gap-1">

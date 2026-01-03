@@ -87,7 +87,7 @@ export function SkillTraining() {
           flag: 'trainingQuestComplete',
           value: true
         });
-        dispatch({ type: 'COMPLETE_SCENE', scene: 'skill-training' });
+        // Do not mark the training grounds as a completed scene so it remains revisitable.
         dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
       }
     }
