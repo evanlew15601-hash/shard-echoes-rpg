@@ -1,7 +1,12 @@
 import React from 'react';
 import { useGame } from './GameProvider';
 import type { GameState, Consequence } from '@/engine/state/gameState';
-import type { SceneDefinition } from '@/engine/narrative/scenes';
+import type { SceneDefinition, SceneConfig } from '@/engine/narrative/scenes';
+import {
+  createSceneRuntime,
+  getPhaseEnterConsequences,
+  handleChoice as engineHandleChoice,
+} from '@/engine/narrative/sceneEngine';
 import { AdvancedChoiceBuilder, ChoiceEngine } from './ChoiceEngine';
 import { DialogueSystem } from './DialogueSystem';
 import { Card } from '@/components/ui/card';
@@ -29,11 +34,11 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   }, []);
   
   const handleChoice = (choiceId: string) => {
-    const phase = sceneDefinition.phases.find(p => p.id === currentPhase);
+    const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
     if (!phase) return;
 
     // Find the underlying AdvancedChoice definition for potential skill checks
-    const baseChoice = phase.choices.find(c => c.id === choiceId);
+    const baseChoice = phase.choices.find((c) => c.id === choiceId);
 
     // Resolve skill checks, if any
     if (baseChoice?.skillCheck) {
@@ -46,45 +51,57 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
         : (skillCheck.failureConsequences as Consequence[]);
 
       if (extraConsequences.length > 0) {
-        dispatch({ type: 'APPLY_CONSEQUENCES', consequences: extraConsequences });
+        dispatch({
+          type: 'APPLY_CONSEQUENCES',
+          consequences: extraConsequences,
+        });
       }
     }
 
-    if (!phase.onChoice) return;
-    
-    const result = phase.onChoice(choiceId, state);
-    
-    // Apply consequences from the scene definition
+    const runtime = {
+      scene: sceneDefinition,
+      currentPhaseId: currentPhase,
+    };
+
+    const result = engineHandleChoice(runtime, choiceId, state);
+
     if (result.consequences.length > 0) {
-      dispatch({ type: 'APPLY_CONSEQUENCES', consequences: result.consequences });
+      dispatch({
+        type: 'APPLY_CONSEQUENCES',
+        consequences: result.consequences,
+      });
     }
-    
-    // Handle phase transition
-    if (result.nextPhase) {
-      setCurrentPhase(result.nextPhase);
+
+    if (result.runtime.currentPhaseId !== currentPhase) {
+      setCurrentPhase(result.runtime.currentPhaseId);
     }
-    
-    // Handle scene transition
+
     if (result.nextScene) {
-      // Mark current scene as completed
-      dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
+      dispatch({
+        type: 'COMPLETE_SCENE',
+        scene: sceneDefinition.config.id,
+      });
       dispatch({ type: 'SET_SCENE', scene: result.nextScene });
     }
   };
   
-  const currentPhaseData = sceneDefinition.phases.find(p => p.id === currentPhase);
+  const currentPhaseData = sceneDefinition.phases.find(
+    (p) => p.id === currentPhase,
+  );
   if (!currentPhaseData) return null;
-  
-  // Apply phase enter consequences
+
+  // Apply phase enter consequences via the engine helper
   React.useEffect(() => {
-    if (currentPhaseData.onEnter) {
-      const consequences = currentPhaseData.onEnter(state);
-      if (consequences.length > 0) {
-        dispatch({ type: 'APPLY_CONSEQUENCES', consequences });
-      }
+    const runtime = createSceneRuntime(sceneDefinition);
+    const { consequences } = getPhaseEnterConsequences(
+      { ...runtime, currentPhaseId: currentPhase },
+      state,
+    );
+    if (consequences.length > 0) {
+      dispatch({ type: 'APPLY_CONSEQUENCES', consequences });
     }
-  }, [currentPhase]);
-  
+  }, [currentPhase, dispatch, sceneDefinition, state]);
+
   // Process text (can be function or string)
   const text = typeof currentPhaseData.text === 'function' 
     ? currentPhaseData.text(state)
