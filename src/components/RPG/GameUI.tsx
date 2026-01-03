@@ -19,6 +19,7 @@ import portrait10 from '@/assets/portrait-10.jpg';
 import portrait11 from '@/assets/portrait-11.jpg';
 import portrait12 from '@/assets/portrait-12.jpg';
 import { useUISettings } from './UISettingsContext';
+import { questIds } from '@/game-content/embervale/quests/questIds';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -41,10 +42,22 @@ export function GameUI() {
     state.completedScenes.includes('the-woundroot');
   const woundrootKnown = state.unlockedScenes.includes('the-woundroot');
 
+  const villageQuestEngineCompleted = state.quests.completed.includes(
+    questIds.VILLAGE_INVESTIGATION,
+  );
+  const villageQuestEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.VILLAGE_INVESTIGATION,
+  );
+
   const villageQuestCompleted =
     state.storyFlags.villageQuestComplete === true ||
-    state.completedScenes.includes('village-quest');
-  const villageQuestKnown = state.unlockedScenes.includes('village-quest');
+    state.completedScenes.includes('village-quest') ||
+    villageQuestEngineCompleted;
+
+  const villageQuestKnown =
+    state.unlockedScenes.includes('village-quest') ||
+    villageQuestEngineActive ||
+    villageQuestEngineCompleted;
 
   const hermitQuestStarted =
     state.storyFlags.hermitQuestStarted === true ||
