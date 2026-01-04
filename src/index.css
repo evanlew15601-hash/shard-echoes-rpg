@@ -124,7 +124,8 @@ All colors MUST be HSL.
 
 @layer base {
   :root[data-ui-scale='compact'] {
-    --ui-font-multiplier: 0.9;
+    /* Slightly smaller than standard for tight-but-readable layouts on small laptops */
+    --ui-font-multiplier: 0.95;
   }
 
   :root[data-ui-scale='standard'] {
@@ -136,7 +137,8 @@ All colors MUST be HSL.
   }
 
   :root[data-ui-scale='mobile'] {
-    --ui-font-multiplier: 0.9;
+    /* Phones: make everything materially smaller than desktop/laptop */
+    --ui-font-multiplier: 0.8;
   }
 
   * {
