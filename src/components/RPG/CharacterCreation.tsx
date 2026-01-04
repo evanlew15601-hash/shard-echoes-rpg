@@ -114,7 +114,7 @@ export function CharacterCreation() {
             {/* Character Portrait Display */}
             <div className="lg:col-span-1 space-y-4">
               {/* Main Portrait Display */}
-              <Card className="card-scene bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden">
+              <Card className="card-scene bg-card/95 backdrop-blur-sm overflow-hidden">
                 <div className="aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] relative">
                     <div 
                       className="w-full h-full bg-cover bg-center pixel-perfect rounded-lg"
@@ -153,17 +153,17 @@ export function CharacterCreation() {
               </Card>
 
               {/* Portrait Selection Grid */}
-              <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-3 sm:p-4">
+              <Card className="bg-card/95 backdrop-blur-sm border border-border/70 p-3 sm:p-4">
                 <h3 className="heading-ui text-foreground mb-3">Choose Portrait</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                   {portraitOptions.map((portrait) => (
                     <button
                       key={portrait.id}
                       onClick={() => setSelectedPortrait(portrait.id)}
-                      className={`aspect-square rounded-lg border-2 transition-all duration-200 overflow-hidden ${
+                      className={`aspect-square rounded-lg border transition-all duration-200 overflow-hidden ${
                         selectedPortrait === portrait.id 
-                          ? 'border-primary shadow-mystical ring-2 ring-primary/20' 
-                          : 'border-border/30 hover:border-primary/40'
+                          ? 'border-ring shadow-mystical ring ring-ring/25' 
+                          : 'border-border/40 hover:border-ring/40'
                       }`}
                     >
                       <div 
@@ -189,17 +189,17 @@ export function CharacterCreation() {
                   {backgrounds.map((bg) => (
                     <Card
                       key={bg.id}
-                      className={`p-4 sm:p-6 cursor-pointer transition-all duration-300 border-2 hover:scale-[1.01] sm:hover:scale-[1.02] ${
+                      className={`p-4 sm:p-6 cursor-pointer transition-all duration-300 border hover:scale-[1.01] sm:hover:scale-[1.02] ${
                         selectedBackground === bg.id 
-                          ? 'border-primary bg-primary/10 shadow-mystical ring-2 ring-primary/20' 
-                          : 'border-border/30 bg-card/60 hover:border-primary/40 hover:bg-card/80'
+                          ? 'border-ring bg-card/95 shadow-mystical ring ring-ring/25' 
+                          : 'border-border/40 bg-card/70 hover:border-ring/40 hover:bg-card/85'
                       }`}
                       onClick={() => selectBackground(bg.id)}
                     >
                       <div className="flex gap-3 sm:gap-4">
                         {/* Background Icon */}
                         <div className="flex-shrink-0">
-                          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg border-2 border-primary/30 bg-gradient-mystical flex items-center justify-center">
+                          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg border border-border/70 bg-card/80 flex items-center justify-center">
                             <span className="text-lg sm:text-2xl font-decorative text-primary">
                               {bg.name.charAt(0)}
                             </span>
