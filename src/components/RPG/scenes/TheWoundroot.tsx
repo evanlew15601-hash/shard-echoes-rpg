@@ -431,7 +431,7 @@ export function TheWoundroot() {
       {/* Enhanced Scene Description */}
       <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border hover-mystical">
-          <Card className="max-w-4xl mx-auto bg-card/98 backdrop-blur-lg border-2 border-destructive/40 shadow-deep mystical-glow">
+          <Card className="max-w-4xl mx-auto max-h-[calc(100vh-16rem)] overflow-y-auto bg-card/98 backdrop-blur-lg border-2 border-destructive/40 shadow-deep mystical-glow">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
                 <h1 className="text-5xl font-decorative font-bold cinematic-text animate-pulse text-destructive-foreground">

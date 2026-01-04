@@ -69,6 +69,8 @@ Still, standing here at the edge of Thornwall Valley, you can feel the pull of w
       {/* Header Card */}
       <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border hover-mystical">
+          <Card className="max-w-4xl mx-auto max-h-[calc(100vh-16rem)] overflow-y-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
+            <div className="p-8 space-y-6">antasy-border hover-mystical">
           <Card className="max-w-3xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
             <div className="p-8 space-y-4 text-center">
               <h1 className="text-4xl font-decorative font-bold cinematic-text">
