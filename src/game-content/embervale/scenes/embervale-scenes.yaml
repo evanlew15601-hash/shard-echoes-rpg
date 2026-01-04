@@ -528,3 +528,744 @@ scenes:
               - type: gamePhase
                 target: set
                 value: worldmap
+
+  - id: village-quest
+    config:
+      title: Village Investigation
+      backgroundImage: prologue-awakening
+      atmosphereType: peaceful
+      description: >
+        Captain Aldara has asked you to investigate shard-touched attacks on the northern road and uncover who profits from the chaos.
+      lore: >
+        Trade through Thornwall has always been precarious, but the new pattern of attacks suggests a deliberate attempt to destabilise the valley’s lifelines.
+      statusIndicators:
+        - label: Investigation
+          color: bg-primary
+          animation: ''
+        - label: Conspiracy
+          color: bg-destructive
+          animation: animate-pulse
+        - label: Judgement
+          color: bg-accent
+          animation: ''
+    initialPhase: briefing
+    phases:
+      - id: briefing
+        speaker: Captain Aldara
+        background: Thornwall Guard Captain
+        text: >
+          "I'm glad you came. We have a situation that requires someone with your... particular talents."
+
+          Merchant caravans report strange incidents on the northern road—signs of banditry mixed with shard corruption. Witnesses speak of figures that shimmer
+          like mirages and attacks that seem designed to disrupt trade rather than simply rob travellers.
+
+          "This is beyond normal banditry," Aldara says. "I need someone to investigate before the valley's lifeline is cut completely."
+        choices:
+          - id: accept-quest
+            text: Accept the investigation on behalf of Thornwall.
+            type: default
+            consequences:
+              - type: flag
+                target: acceptedVillageQuest
+                value: true
+              - type: faction
+                target: emberguard
+                value: 10
+                operator: '+'
+              - type: quest
+                target: start
+                value:
+                  id: village-investigation
+                  stageId: investigation
+            nextPhase: investigation
+          - id: negotiate-payment
+            text: Ask about compensation for such dangerous work.
+            type: charm
+            consequences:
+              - type: skill
+                target: charm
+                value: 5
+                operator: '+'
+              - type: flag
+                target: negotiatedPayment
+                value: true
+              - type: quest
+                target: start
+                value:
+                  id: village-investigation
+                  stageId: investigation
+            nextPhase: investigation
+          - id: decline-quest
+            text: Decline to get involved in village politics.
+            type: default
+            consequences:
+              - type: morality
+                target: morality
+                value: 5
+                operator: '-'
+              - type: scene
+                target: set
+                value: thornwall-village
+
+      - id: investigation
+        speaker: Narrator
+        text: >
+          You begin your investigation. Thornwall offers several promising leads: shaken merchants willing to share their stories, strange tracks near the
+          road, and tales of crystalline growths appearing overnight where the attacks occurred.
+
+          Each avenue of inquiry will sharpen different skills—and may reveal different pieces of the truth.
+        choices:
+          - id: interview-witnesses
+            text: Interview merchant witnesses about the attacks. (Charm Training)
+            type: charm
+            consequences:
+              - type: skill
+                target: charm
+                value: 5
+                operator: '+'
+              - type: flag
+                target: villageEvidenceWitness
+                value: true
+              - type: flag
+                target: seenInvestigationTutorial
+                value: true
+          - id: examine-tracks
+            text: Examine disturbed ground and tracks near the road. (Insight Training)
+            type: insight
+            consequences:
+              - type: skill
+                target: insight
+                value: 5
+                operator: '+'
+              - type: flag
+                target: villageEvidenceTracks
+                value: true
+              - type: flag
+                target: seenInvestigationTutorial
+                value: true
+          - id: investigate-corruption
+            text: Study sites where shard corruption has been reported. (Arcana Training)
+            type: shard
+            consequences:
+              - type: skill
+                target: arcana
+                value: 10
+                operator: '+'
+              - type: flag
+                target: villageEvidenceCorruption
+                value: true
+              - type: flag
+                target: seenInvestigationTutorial
+                value: true
+          - id: proceed-discovery
+            text: Review your findings and identify the pattern behind the attacks.
+            type: default
+            consequences:
+              - type: quest
+                target: advance
+                value:
+                  id: village-investigation
+                  stageId: discovery
+            nextPhase: discovery
+
+      - id: discovery
+        speaker: Narrator
+        text: >
+          Piecing together testimonies, tracks, and traces of corruption, you uncover a disturbing truth: the attacks are being orchestrated from within
+          Thornwall itself. A small group in the merchant guild has been using stolen shard fragments to stage incidents, then profiting from the chaos.
+
+          How you respond to this discovery will shape both the village's future and your own reputation.
+        choices:
+          - id: confront-directly
+            text: Confront the conspirators openly and demand they answer for their crimes.
+            type: combat
+            skillCheck:
+              skill: combat
+              difficulty: 65
+              successConsequences:
+                - type: morality
+                  target: morality
+                  value: 8
+                  operator: '+'
+                - type: faction
+                  target: emberguard
+                  value: 10
+                  operator: '+'
+                - type: flag
+                  target: villageQuestConfrontSuccess
+                  value: true
+              failureConsequences:
+                - type: morality
+                  target: morality
+                  value: 2
+                  operator: '+'
+                - type: hp
+                  target: hp
+                  value: 10
+                  operator: '-'
+                - type: flag
+                  target: villageQuestConfrontSuccess
+                  value: false
+            consequences:
+              - type: flag
+                target: confrontedDirectly
+                value: true
+              - type: flag
+                target: discoveredConspiracy
+                value: true
+              - type: quest
+                target: advance
+                value:
+                  id: village-investigation
+                  stageId: choice
+            nextPhase: choice
+          - id: gather-more-evidence
+            text: Gather additional secret evidence before taking your findings to the council.
+            type: stealth
+            skillCheck:
+              skill: stealth
+              difficulty: 55
+              successConsequences:
+                - type: skill
+                  target: stealth
+                  value: 10
+                  operator: '+'
+                - type: flag
+                  target: villageQuestStealthSuccess
+                  value: true
+              failureConsequences:
+                - type: skill
+                  target: stealth
+                  value: 5
+                  operator: '+'
+                - type: flag
+                  target: villageQuestStealthSuccess
+                  value: false
+            consequences:
+              - type: flag
+                target: gatheredSecretEvidence
+                value: true
+              - type: flag
+                target: discoveredConspiracy
+                value: true
+              - type: quest
+                target: advance
+                value:
+                  id: village-investigation
+                  stageId: choice
+            nextPhase: choice
+          - id: negotiate-peaceful
+            text: Approach the conspirators quietly and try to steer them toward a peaceful resolution.
+            type: charm
+            skillCheck:
+              skill: charm
+              difficulty: 65
+              successConsequences:
+                - type: skill
+                  target: charm
+                  value: 10
+                  operator: '+'
+                - type: morality
+                  target: morality
+                  value: 20
+                  operator: '+'
+                - type: flag
+                  target: villageQuestNegotiationSuccess
+                  value: true
+              failureConsequences:
+                - type: skill
+                  target: charm
+                  value: 5
+                  operator: '+'
+                - type: morality
+                  target: morality
+                  value: 8
+                  operator: '+'
+                - type: flag
+                  target: villageQuestNegotiationSuccess
+                  value: false
+            consequences:
+              - type: flag
+                target: negotiatedPeacefully
+                value: true
+              - type: flag
+                target: discoveredConspiracy
+                value: true
+              - type: quest
+                target: advance
+                value:
+                  id: village-investigation
+                  stageId: choice
+            nextPhase: choice
+
+      - id: choice
+        speaker: Village Elder
+        background: Thornwall Council
+        text: >
+          The council chamber is tense as you lay out your findings. Faces turn toward you as the full extent of the conspiracy becomes clear.
+          The conspirators await your recommendation.
+
+          "They endangered trade, lives, and the valley's fragile balance," the elder says quietly. "How should Thornwall answer?"
+        choices:
+          - id: expose-corruption
+            text: Expose the corruption publicly and demand harsh justice.
+            type: insight
+            skillCheck:
+              skill: insight
+              difficulty: 70
+              successConsequences:
+                - type: faction
+                  target: emberguard
+                  value: 25
+                  operator: '+'
+                - type: morality
+                  target: morality
+                  value: 20
+                  operator: '+'
+                - type: flag
+                  target: villageQuestExposeSuccess
+                  value: true
+              failureConsequences:
+                - type: faction
+                  target: emberguard
+                  value: 15
+                  operator: '+'
+                - type: morality
+                  target: morality
+                  value: 10
+                  operator: '+'
+                - type: flag
+                  target: villageQuestExposeSuccess
+                  value: false
+            consequences:
+              - type: flag
+                target: exposedCorruption
+                value: true
+            nextPhase: resolution
+          - id: offer-redemption
+            text: Offer the conspirators a chance to make amends under strict supervision.
+            type: charm
+            skillCheck:
+              skill: charm
+              difficulty: 60
+              successConsequences:
+                - type: morality
+                  target: morality
+                  value: 18
+                  operator: '+'
+                - type: flag
+                  target: villageQuestRedemptionSuccess
+                  value: true
+              failureConsequences:
+                - type: morality
+                  target: morality
+                  value: 10
+                  operator: '+'
+                - type: flag
+                  target: villageQuestRedemptionSuccess
+                  value: false
+            consequences:
+              - type: flag
+                target: offeredRedemption
+                value: true
+            nextPhase: resolution
+          - id: demand-compensation
+            text: Demand compensation from the guilty to fund Thornwall's recovery.
+            type: charm
+            skillCheck:
+              skill: charm
+              difficulty: 55
+              successConsequences:
+                - type: morality
+                  target: morality
+                  value: 8
+                  operator: '-'
+                - type: equipment
+                  target: village-reward-gold
+                  value:
+                    id: village-reward-gold
+                    name: Village Treasury
+                    type: accessory
+                    stats:
+                      charm: 5
+                    description: Gold coins drawn from the village treasury as payment for your work.
+                - type: flag
+                  target: villageQuestCompensationSuccess
+                  value: true
+              failureConsequences:
+                - type: morality
+                  target: morality
+                  value: 12
+                  operator: '-'
+                - type: equipment
+                  target: village-reward-gold
+                  value:
+                    id: village-reward-gold
+                    name: Partial Village Treasury
+                    type: accessory
+                    stats:
+                      charm: 3
+                    description: A smaller purse of coins handed over with visible reluctance.
+                - type: flag
+                  target: villageQuestCompensationSuccess
+                  value: false
+            nextPhase: resolution
+
+      - id: resolution
+        speaker: Narrator
+        text: >
+          The council's decision sends ripples through Thornwall. Merchants speak your name in hushed tones, some with gratitude, others with wary respect.
+          Guards on the walls stand a little straighter, knowing the worst of the threat has been addressed—for now.
+
+          Whatever judgement you delivered, the village will remember how you chose to wield your authority.
+        choices:
+          - id: prepare-departure
+            text: Prepare to leave Thornwall Village and set your sights on the wider world.
+            type: default
+            consequences:
+              - type: flag
+                target: villageQuestComplete
+                value: true
+              - type: flag
+                target: village-quest-completed
+                value: true
+              - type: scene
+                target: unlock
+                value: tutorial-ending
+              - type: scene
+                target: unlock
+                value: the-woundroot
+              - type: scene
+                target: complete
+                value: village-quest
+              - type: scene
+                target: set
+                value: tutorial-ending
+              - type: skillPoints
+                target: adjust
+                value: 3
+              - type: quest
+                target: complete
+                value:
+                  id: village-investigation
+
+  - id: emberforge-ruins
+    config:
+      title: The Emberforge Ruins
+      backgroundImage: emberforge-ruins
+      atmosphereType: ancient
+      description: >
+        Ancient stone pillars rise from ashen ground, their surfaces still faintly warm. This was once a great forge where Ember Shards were crafted.
+      lore: >
+        The Emberforge was one of the valley’s earliest shard forges. Legends claim its flames never truly died; they merely learned to sleep.
+      statusIndicators:
+        - label: Forge Heat
+          color: bg-destructive
+          animation: animate-pulse
+        - label: Shard Residue
+          color: bg-primary
+          animation: animate-glow-pulse
+        - label: Guardian Presence
+          color: bg-accent
+          animation: animate-float-orb
+    initialPhase: exploration
+    phases:
+      - id: exploration
+        speaker: Narrator
+        text: >
+          Ancient stone pillars rise from ashen ground, their surfaces still warm to the touch. This was once a great forge where the first Ember Shards
+          were crafted. Now only whispers of flame dance between the crumbling stones.
+
+          The air hums with residual magic. Something powerful still lies hidden among the ruins, waiting for those bold—or foolish—enough to seek it.
+        choices:
+          - id: search-ruins
+            text: Search the ruins thoroughly for anything of value or meaning.
+            type: insight
+            consequences:
+              - type: flag
+                target: emberforgeQuestStarted
+                value: true
+            nextPhase: artifact
+          - id: return-village
+            text: Leave the ruins for now and return to Thornwall Village.
+            type: default
+            nextScene: thornwall-village
+
+      - id: artifact
+        speaker: Narrator
+        text: >
+          Deep within the central forge, you discover a pulsing Ember Shard—a fragment of pure fire magic that radiates warmth and power. The shard calls
+          to you, promising great strength to those who wield it.
+
+          Ancient warnings carved into the stone speak of guardians who protect such treasures.
+        choices:
+          - id: take-ember-shard
+            text: Take the Ember Shard and claim its power.
+            type: shard
+            consequences:
+              - type: equipment
+                target: ember-shard
+                value:
+                  id: ember-shard
+                  name: Ember Shard
+                  type: accessory
+                  stats:
+                    attack: 10
+                    insight: 5
+                  description: A fragment of pure fire magic that pulses with ancient power.
+              - type: faction
+                target: emberguard
+                value: 15
+                operator: '+'
+            nextPhase: guardian
+          - id: leave-shard
+            text: Leave the shard undisturbed, honoring the ancient warnings.
+            type: insight
+            consequences:
+              - type: morality
+                target: morality
+                value: 10
+                operator: '+'
+            nextPhase: completion
+
+      - id: guardian
+        speaker: Flame Guardian
+        background: Ancient Forge Sentinel
+        text: >
+          A towering figure of living flame and molten stone rises from the forge's heart. Its eyes burn with ancient wisdom and protective fury.
+
+          "Mortal," the Guardian intones, "you have touched what was bound to this flame. Face my trial, or return what you have taken."
+        choices:
+          - id: fight-guardian
+            text: Stand your ground and fight the Guardian.
+            type: combat
+            skillCheck:
+              skill: combat
+              difficulty: 70
+              successConsequences:
+                - type: hp
+                  target: hp
+                  value: 10
+                  operator: '-'
+                - type: equipment
+                  target: guardian-blessing
+                  value:
+                    id: guardian-blessing
+                    name: Guardian's Blessing
+                    type: accessory
+                    stats:
+                      defense: 15
+                      attack: 5
+                    description: The blessing of an ancient fire guardian, granting protection and strength.
+              failureConsequences:
+                - type: hp
+                  target: hp
+                  value: 25
+                  operator: '-'
+                - type: equipment
+                  target: guardian-blessing
+                  value:
+                    id: guardian-blessing
+                    name: Guardian's Blessing
+                    type: accessory
+                    stats:
+                      defense: 12
+                      attack: 3
+                    description: A hard-won blessing from the forge guardian, tempered by your wounds.
+            nextPhase: completion
+          - id: negotiate
+            text: Acknowledge the forge’s purpose and attempt to negotiate with the Guardian.
+            type: charm
+            skillCheck:
+              skill: charm
+              difficulty: 65
+              successConsequences:
+                - type: morality
+                  target: morality
+                  value: 20
+                  operator: '+'
+                - type: equipment
+                  target: ancient-knowledge
+                  value:
+                    id: ancient-knowledge
+                    name: Ancient Knowledge
+                    type: tool
+                    stats:
+                      insight: 10
+                      charm: 5
+                    description: Deep understanding of the ancient arts and forgotten lore.
+              failureConsequences:
+                - type: morality
+                  target: morality
+                  value: 5
+                  operator: '+'
+            nextPhase: completion
+
+      - id: completion
+        speaker: Narrator
+        text: >
+          The Emberforge Ruins have revealed their secrets. Whether through combat or careful words, you have proven yourself to the ancient power that
+          still lingers here.
+
+          As you prepare to leave, the forge's dormant flames burn a little brighter, as if acknowledging your presence.
+        choices:
+          - id: continue
+            text: Leave the Emberforge Ruins and return to Thornwall Village.
+            type: default
+            consequences:
+              - type: flag
+                target: emberforge-explored
+                value: true
+              - type: flag
+                target: emberforgeQuestComplete
+                value: true
+            nextScene: thornwall-village
+
+  - id: hermit-cave
+    config:
+      title: The Hermit's Cave
+      backgroundImage: hermit-cave
+      atmosphereType: peaceful
+      description: >
+        High in the mountain slopes beyond Thornwall, a humble cave entrance glows with soft candlelight and the scent of burning herbs.
+      lore: >
+        Villagers speak of a hermit who remembers the valley before the Sundering Echo—one of the few who still walks the old paths.
+      statusIndicators:
+        - label: Old Wisdom
+          color: bg-accent
+          animation: animate-pulse
+        - label: Shard Awareness
+          color: bg-primary
+          animation: animate-glow-pulse
+        - label: Danger
+          color: bg-muted
+          animation: ''
+    initialPhase: approach
+    phases:
+      - id: approach
+        speaker: Narrator
+        text: >
+          High in the mountain slopes beyond Thornwall Village, you find a humble cave entrance partially hidden by hanging moss and twisted vines.
+          Soft candlelight flickers from within, and the scent of burning herbs drifts on the wind.
+
+          This must be the dwelling of the hermit the villagers spoke of—the one who knows the old ways of the valley.
+        choices:
+          - id: enter-cave
+            text: Step inside the cave and announce yourself.
+            type: default
+            consequences:
+              - type: flag
+                target: hermitQuestStarted
+                value: true
+            nextPhase: meeting
+          - id: return-village
+            text: Turn back and return to Thornwall Village.
+            type: default
+            nextScene: thornwall-village
+
+      - id: meeting
+        speaker: Hermit
+        background: Mountain Sage of Thornwall
+        text: >
+          Inside the cave, an elderly figure sits cross-legged before a small fire. His eyes are clouded with age, but his gaze seems to see far beyond
+          the cave walls. Shelves of ancient texts and curious artifacts crowd the space.
+
+          "I have been expecting you," he says. "The corruption spreads, and the valley calls for those willing to listen. What brings you to my dwelling?"
+        choices:
+          - id: ask-about-corruption
+            text: Ask about the corruption spreading through the valley.
+            type: insight
+            nextPhase: teaching
+          - id: offer-help
+            text: Offer to help however you can.
+            type: charm
+            consequences:
+              - type: morality
+                target: morality
+                value: 10
+                operator: '+'
+            nextPhase: teaching
+          - id: leave-hermit
+            text: Excuse yourself and leave quietly.
+            type: default
+            consequences:
+              - type: flag
+                target: met-hermit
+                value: true
+            nextScene: thornwall-village
+
+      - id: teaching
+        speaker: Hermit
+        background: Keeper of Old Paths
+        text: >
+          The hermit nods thoughtfully and reaches for an ancient tome bound in weathered leather.
+
+          "The corruption you see is but a symptom," he explains. "Long ago, three powers held the valley in balance—the Emberguard who protected,
+          the Scaled Choir who preserved knowledge, and the Voidwalkers who studied the spaces between."
+
+          He offers you a small glowing stone. "This contains a fragment of old wisdom. It will sharpen your insight into shard-warped places.
+          But it is a burden. Will you accept it?"
+        choices:
+          - id: accept-wisdom
+            text: Accept the hermit’s wisdom and the burden that comes with it.
+            type: insight
+            skillCheck:
+              skill: insight
+              difficulty: 50
+              successConsequences:
+                - type: morality
+                  target: morality
+                  value: 15
+                  operator: '+'
+                - type: equipment
+                  target: hermit-wisdom
+                  value:
+                    id: hermit-wisdom
+                    name: Hermit's Wisdom
+                    type: accessory
+                    stats:
+                      insight: 5
+                    description: Ancient knowledge that grants clarity of thought.
+                - type: flag
+                  target: learned-hermit-wisdom
+                  value: true
+                - type: flag
+                  target: met-hermit
+                  value: true
+              failureConsequences:
+                - type: morality
+                  target: morality
+                  value: 5
+                  operator: '+'
+                - type: flag
+                  target: met-hermit
+                  value: true
+            nextPhase: departure
+          - id: decline-wisdom
+            text: Decline respectfully—you are not ready for such responsibility.
+            type: default
+            consequences:
+              - type: flag
+                target: met-hermit
+                value: true
+              - type: flag
+                target: declined-hermit-wisdom
+                value: true
+            nextPhase: departure
+
+      - id: departure
+        speaker: Narrator
+        text: >
+          You step back out into the cold mountain air, the hermit's words echoing in your mind. Whether you accepted his wisdom or not, the valley feels
+          a little different now—its histories and wounds more sharply drawn.
+
+          The path back to Thornwall winds below, waiting for your return.
+        choices:
+          - id: continue
+            text: Follow the mountain path back to Thornwall Village.
+            type: default
+            consequences:
+              - type: flag
+                target: hermitQuestComplete
+                value: true
+            nextScene: thornwall-village
