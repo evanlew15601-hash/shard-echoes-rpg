@@ -170,9 +170,8 @@ export function MainMenu() {
             </div>
           </Card>
         </div>
-      </div>
 
-      {/* Enhanced Footer with Version and Atmosphere */}
+        {/* Enhanced Footer with Version and Atmosphere */}
       <div className="absolute bottom-6 left-6 space-y-2 z-30">
         <div className="text-xs font-fantasy text-muted-foreground/80 bg-card/60 backdrop-blur-sm px-3 py-2 rounded-lg border border-border/30">
           v1.0 - A Cinematic RPG Experience
