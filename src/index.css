@@ -135,6 +135,10 @@ All colors MUST be HSL.
     --ui-font-multiplier: 1.1;
   }
 
+  :root[data-ui-scale='mobile'] {
+    --ui-font-multiplier: 0.9;
+  }
+
   * {
     @apply border-border;
   }
@@ -499,6 +503,17 @@ All colors MUST be HSL.
 
   :root[data-ui-scale='compact'] .dialogue-layer {
     padding-bottom: 0.5rem;
+  }
+
+  /* Mobile UI scale optimizes bars and dialogue spacing for phones */
+  :root[data-ui-scale='mobile'] .game-letterbox::before,
+  :root[data-ui-scale='mobile'] .game-letterbox::after {
+    height: 5vh;
+    max-height: 48px;
+  }
+
+  :root[data-ui-scale='mobile'] .dialogue-layer {
+    padding-bottom: 0.25rem;
   }
 
   .game-content {

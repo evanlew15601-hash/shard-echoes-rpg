@@ -49,6 +49,14 @@ export function DisplaySettingsDialog({ open, onClose }: DisplaySettingsDialogPr
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
+                variant={uiScale === 'mobile' ? 'dialogue' : 'outline'}
+                size="sm"
+                onClick={() => setUiScale('mobile')}
+              >
+                Mobile / Phone
+              </Button>
+              <Button
+                type="button"
                 variant={uiScale === 'compact' ? 'dialogue' : 'outline'}
                 size="sm"
                 onClick={() => setUiScale('compact')}
@@ -75,7 +83,9 @@ export function DisplaySettingsDialog({ open, onClose }: DisplaySettingsDialogPr
             <p className="text-[11px] text-muted-foreground">
               On smaller displays like Chromebooks or low‑resolution laptops, the{' '}
               <span className="font-semibold">Compact</span> setting reduces text size,
-              spacing, and cinematic bars so HUD and dialogue stay fully visible.
+              spacing, and cinematic bars so HUD and dialogue stay fully visible. On phones,
+              the <span className="font-semibold">Mobile</span> option further trims the
+              cinematic bars and dialogue padding so more of the scene fits on screen.
             </p>
           </div>
 
