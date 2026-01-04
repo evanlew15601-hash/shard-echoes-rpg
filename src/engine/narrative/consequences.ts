@@ -28,6 +28,38 @@ export function applyConsequences(
         break;
       }
 
+      case 'companion': {
+        // Companion consequences allow YAML scenes and engine-driven content
+        // to add or remove companions without custom reducer actions.
+        const companionId = consequence.target;
+        const action = (consequence.value as string) || 'add';
+
+        if (!companionId) {
+          break;
+        }
+
+        if (action === 'remove') {
+          newState = {
+            ...newState,
+            activeCompanions: newState.activeCompanions.filter(
+              (id) => id !== companionId,
+            ),
+          };
+        } else {
+          // Default to add-on-anything other than explicit "remove"
+          if (!newState.activeCompanions.includes(companionId)) {
+            newState = {
+              ...newState,
+              activeCompanions: [
+                ...newState.activeCompanions,
+                companionId,
+              ],
+            };
+          }
+        }
+        break;
+      }
+
       case 'faction': {
         const factionProp = `faction${
           consequence.target.charAt(0).toUpperCase() +

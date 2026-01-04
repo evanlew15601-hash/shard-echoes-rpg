@@ -95,6 +95,19 @@ scenes:
                 target: demandedPayment
                 value: true
             nextPhase: choice
+      - id: departure
+        speaker: Narrator
+        text: >
+          You turn away from the cries and follow the broken road instead. The sky still glows faintly with the afterimage of the Sundering Echo,
+          and the land bears its scars.
+
+          You recall talk of a frontier village in this valley—Thornwall—where travelers once stopped before heading deeper into Embervale.
+          Whatever else you ignore today, you cannot ignore the need for shelter and answers.
+        choices:
+          - id: head-to-village
+            text: Head toward the distant lights of Thornwall Village.
+            type: default
+            nextScene: thornwall-village
       - id: choice
         speaker: Kael
         background: Emberguard Scout - Grateful
@@ -225,6 +238,225 @@ scenes:
                 flag: worldMapUnlocked
                 value: true
             nextScene: worldmap
+      - id: inn
+        speaker: Innkeeper Marta
+        text: >
+          "Welcome to the Weathered Stag," Marta says, wiping down a sturdy oak counter.
+          "We don't see many who come up the valley on purpose these days. If you're here after the Echo,
+          you either need answers, a warm bed, or both."
+        choices:
+          - id: gather-rumors
+            text: Buy drinks and listen to local rumors.
+            type: charm
+            requirements:
+              - type: flag
+                flag: heardWoundrootRumors
+                value: false
+            consequences:
+              - type: skill
+                target: insight
+                value: 5
+                operator: '+'
+              - type: flag
+                target: heardWoundrootRumors
+                value: true
+              - type: flag
+                target: innVisited
+                value: true
+            nextPhase: exploration
+          - id: meet-kael
+            text: Ask about the wounded knight staying here.
+            type: insight
+            requirements:
+              - type: flag
+                flag: helpedStranger
+                value: true
+              - type: flag
+                flag: kaelJoined
+                value: false
+            consequences:
+              - type: flag
+                target: kaelJoined
+                value: true
+              - type: companion
+                target: kael
+                value: add
+              - type: flag
+                target: innVisited
+                value: true
+            nextPhase: exploration
+          - id: rest-at-inn
+            text: Pay for a room and recover your strength.
+            type: default
+            consequences:
+              - type: hp
+                target: hp
+                value: 20
+                operator: '+'
+              - type: flag
+                target: wellRested
+                value: true
+              - type: morality
+                target: morality
+                value: 2
+                operator: '+'
+              - type: flag
+                target: innVisited
+                value: true
+            nextPhase: exploration
+      - id: blacksmith
+        speaker: Master Bronson
+        text: >
+          "If you're heading anywhere near that fortress, you'll want better steel," Bronson grunts,
+          eyeing your gear from head to toe. "Shard-touched beasts don't fall to pretty words.
+          Step into my forge and we'll see about keeping you alive."
+        choices:
+          - id: buy-equipment
+            text: Purchase equipment to improve your combat readiness.
+            type: combat
+            requirements:
+              - type: flag
+                flag: blacksmithEquipmentBought
+                value: false
+            consequences:
+              - type: skill
+                target: combat
+                value: 5
+                operator: '+'
+              - type: flag
+                target: blacksmithEquipmentBought
+                value: true
+              - type: flag
+                target: blacksmithVisited
+                value: true
+            nextPhase: exploration
+          - id: learn-crafting
+            text: Ask to learn basic smithing techniques.
+            type: insight
+            requirements:
+              - type: flag
+                flag: blacksmithCraftingLearned
+                value: false
+            consequences:
+              - type: skill
+                target: arcana
+                value: 10
+                operator: '+'
+              - type: flag
+                target: blacksmithCraftingLearned
+                value: true
+              - type: flag
+                target: blacksmithVisited
+                value: true
+            nextPhase: exploration
+          - id: back-from-blacksmith
+            text: Thank Bronson and return to the village square.
+            type: default
+            consequences:
+              - type: flag
+                target: blacksmithVisited
+                value: true
+            nextPhase: exploration
+      - id: guard-post
+        speaker: Captain Aldara
+        text: >
+          "You're not the first traveler drawn here since the Echo," Captain Aldara says,
+          studying you as if weighing your usefulness. "Most pass through, eyes on that cursed fortress up the valley.
+          Few stop long enough to ask how the people holding this line are faring."
+        choices:
+          - id: offer-help
+            text: Offer to help defend the roads and villagers.
+            type: combat
+            requirements:
+              - type: flag
+                flag: guardHelpOffered
+                value: false
+            consequences:
+              - type: morality
+                target: morality
+                value: 10
+                operator: '+'
+              - type: faction
+                target: emberguard
+                value: 15
+                operator: '+'
+              - type: flag
+                target: guardHelpOffered
+                value: true
+              - type: flag
+                target: guardPostVisited
+                value: true
+            nextPhase: exploration
+          - id: ask-about-dangers
+            text: Ask about recent shard creature sightings and bandit activity.
+            type: insight
+            requirements:
+              - type: flag
+                flag: guardAskedAboutDangers
+                value: false
+            consequences:
+              - type: flag
+                target: heardBanditRumors
+                value: true
+              - type: flag
+                target: guardAskedAboutDangers
+                value: true
+              - type: flag
+                target: guardPostVisited
+                value: true
+            nextPhase: exploration
+          - id: back-from-guard
+            text: Thank Captain Aldara and return to the village square.
+            type: default
+            consequences:
+              - type: flag
+                target: guardPostVisited
+                value: true
+            nextPhase: exploration
+      - id: rumors
+        speaker: Village Elder
+        text: >
+          "In my grandfather's day, the Woundroot was just an old fortress," the elder says by the well, voice trembling.
+          "Now the very earth around it bleeds light. People come here to whisper what they've seen, hoping the water will wash the fear away."
+        choices:
+          - id: ask-about-woundroot
+            text: Ask for directions and details about the Woundroot Fortress.
+            type: insight
+            requirements:
+              - type: flag
+                flag: knownWoundrootLocation
+                value: false
+            consequences:
+              - type: flag
+                target: knownWoundrootLocation
+                value: true
+              - type: flag
+                target: rumorWellVisited
+                value: true
+            nextPhase: exploration
+          - id: ask-about-knights
+            text: Ask about the fallen knightly orders and their oaths.
+            type: charm
+            requirements:
+              - type: flag
+                flag: knownFallenOrder
+                value: false
+            consequences:
+              - type: flag
+                target: knownFallenOrder
+                value: true
+              - type: flag
+                target: rumorWellVisited
+                value: true
+            nextPhase: exploration
+          - id: back-from-rumors
+            text: Thank the elder and return to the village square.
+            type: default
+            consequences:
+              - type: flag
+                target: rumorWellVisited
+                value: true
+            nextPhase: exploration
 
   - id: village-quest
     config:
