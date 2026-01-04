@@ -1290,3 +1290,408 @@ scenes:
                 target: hermitQuestComplete
                 value: true
             nextScene: thornwall-village
+
+  - id: the-woundroot
+    config:
+      title: The Woundroot Fortress
+      backgroundImage: the-woundroot
+      atmosphereType: mystical
+      description: >
+        An ancient fortress built to contain a tear in reality itself, where the Sundering Echo still bleeds into the world.
+      lore: >
+        The Woundroot was once a simple stronghold. After the Sundering, it became a bulwark against the Echo's lingering corruption.
+        Its wards have turned away countless would-be intruders—until now.
+      statusIndicators:
+        - label: Containment
+          color: bg-destructive
+          animation: animate-pulse
+        - label: Ward Status
+          color: bg-primary
+          animation: animate-glow-pulse
+        - label: Echo Intensity
+          color: bg-accent
+          animation: animate-float-orb
+    initialPhase: approach
+    phases:
+      - id: approach
+        speaker: Narrator
+        text: >
+          Before you rises the Woundroot Fortress—a massive stone barricade built around something the villagers refuse to name.
+          Ancient walls topped with iron spikes surround a grove of twisted trees, while crystalline formations pulse with crimson light beyond the barrier.
+          Runes carved deep into the stone shimmer with protective magic, yet something about this place calls to you.
+
+          The villagers' warnings about this place feel painfully literal now that you stand before it. Every shard-lit crack in the stone
+          seems to tug at your thoughts, whispering of the Sundering Echo that broke the world.
+        choices:
+          - id: examine-barrier
+            text: Study the fortress walls and magical runes protecting this place.
+            type: insight
+            consequences:
+              - type: quest
+                target: start
+                value:
+                  id: woundroot-quest
+                  stageId: investigation
+            nextPhase: barrier-discovery
+          - id: call-out
+            text: Call out to any guards who might be watching.
+            type: charm
+            consequences:
+              - type: morality
+                target: morality
+                value: 5
+                operator: '+'
+              - type: quest
+                target: start
+                value:
+                  id: woundroot-quest
+                  stageId: investigation
+            nextPhase: kael-encounter
+          - id: force-entry
+            text: Test the magical barrier with your bare hands.
+            type: shard
+            consequences:
+              - type: morality
+                target: morality
+                value: 10
+                operator: '-'
+              - type: quest
+                target: start
+                value:
+                  id: woundroot-quest
+                  stageId: investigation
+            nextPhase: corruption
+
+      - id: barrier-discovery
+        speaker: Narrator
+        text: >
+          The fortress walls tower above you, covered in protective runes that pulse with subtle magic.
+          Some inscriptions appear freshly carved by master runecrafters, others seem older than the valley itself.
+          The magical barrier shimmers like a heat haze, yet somehow you sense it will allow you passage where others would be turned away.
+        choices:
+          - id: touch-barrier
+            text: Place your hand on the magical ward and let it test you.
+            type: shard
+            consequences:
+              - type: hp
+                target: hp
+                value: 5
+                operator: '-'
+              - type: skill
+                target: arcana
+                value: 5
+                operator: '+'
+            nextPhase: wound-investigation
+          - id: study-runes
+            text: Study the protective runes covering the fortress walls.
+            type: insight
+            consequences:
+              - type: skill
+                target: insight
+                value: 10
+                operator: '+'
+              - type: flag
+                target: understoodBarrierRunes
+                value: true
+            nextPhase: kael-encounter
+          - id: find-way-around
+            text: Search for a hidden entrance around the fortress.
+            type: stealth
+            consequences:
+              - type: skill
+                target: stealth
+                value: 5
+                operator: '+'
+            nextPhase: wound-investigation
+
+      - id: kael-encounter
+        speaker: Kael
+        background: Wounded Knight of the Fallen Order
+        text: >
+          "Wait!" A bloodied knight emerges from the fortress gatehouse, his armor bearing the sigil of a fallen order.
+          "The barrier... it's letting you through. In all my days guarding this place, I've never seen the wards part for anyone but a chosen few."
+          He studies you intently. "Whatever spared us at the crash site clearly isn't finished with either of us. If you're here, the valley wants us both at this wound."
+        choices:
+          - id: help-kael
+            text: Offer to help him with whatever he is investigating.
+            type: charm
+            consequences:
+              - type: companion
+                target: loyalty
+                value:
+                  id: kael
+                  delta: 20
+              - type: morality
+                target: morality
+                value: 15
+                operator: '+'
+              - type: flag
+                target: kaelTrustsPlayer
+                value: true
+              - type: companion
+                target: add
+                value: kael
+              - type: flag
+                target: kaelJoined
+                value: true
+            nextPhase: wound-investigation
+          - id: question-kael
+            text: Ask about his order and why he is here.
+            type: insight
+            consequences:
+              - type: companion
+                target: loyalty
+                value:
+                  id: kael
+                  delta: 5
+              - type: flag
+                target: kaelQuestioned
+                value: true
+            nextPhase: wound-investigation
+          - id: demand-answers
+            text: Demand he explain what is really happening here.
+            type: combat
+            consequences:
+              - type: companion
+                target: loyalty
+                value:
+                  id: kael
+                  delta: -10
+              - type: morality
+                target: morality
+                value: 5
+                operator: '-'
+            nextPhase: wound-investigation
+
+      - id: wound-investigation
+        speaker: Narrator
+        text: >
+          At the grove's heart lies the wound itself: a crystalline chasm where reality appears torn.
+          Shard formations grow like frozen tears, each one humming with barely contained power.
+          The trees around it have grown in impossible spirals, as if trying to heal the earth but failing.
+          This is a place where the Sundering's echo still rings.
+        choices:
+          - id: touch-wound
+            text: Touch the wound directly and experience its memory.
+            type: shard
+            consequences:
+              - type: flag
+                target: touchedTheWound
+                value: true
+              - type: hp
+                target: hp
+                value: 15
+                operator: '-'
+              - type: skill
+                target: arcana
+                value: 15
+                operator: '+'
+              - type: quest
+                target: advance
+                value:
+                  id: woundroot-quest
+                  stageId: discovery
+            nextPhase: resolution
+          - id: study-crystals
+            text: Study the crystal formations without touching the wound itself.
+            type: insight
+            consequences:
+              - type: flag
+                target: studiedWoundCrystals
+                value: true
+              - type: skill
+                target: insight
+                value: 10
+                operator: '+'
+              - type: quest
+                target: advance
+                value:
+                  id: woundroot-quest
+                  stageId: discovery
+            nextPhase: resolution
+          - id: commune-with-spirits
+            text: Attempt to commune with the grove's wounded spirits.
+            type: shard
+            requirement:
+              type: background
+              value: Oracle
+            consequences:
+              - type: flag
+                target: communedWithWoundSpirits
+                value: true
+              - type: skill
+                target: arcana
+                value: 20
+                operator: '+'
+              - type: flag
+                target: learnedWoundOrigin
+                value: true
+              - type: quest
+                target: advance
+                value:
+                  id: woundroot-quest
+                  stageId: discovery
+            nextPhase: resolution
+
+      - id: corruption
+        speaker: Narrator
+        text: >
+          Your reckless probing of the magical barrier has triggered ancient defenses.
+          The fortress walls blaze with protective fire as the ward turns hostile, recognizing you as a threat.
+          Crystalline guardians begin emerging from the stone itself—constructs of living shard and spell, built to destroy anything that would breach the containment.
+        choices:
+          - id: fight-corruption
+            text: Stand your ground and face the fortress guardians.
+            type: combat
+            skillCheck:
+              skill: combat
+              difficulty: 65
+              successConsequences:
+                - type: morality
+                  target: morality
+                  value: 10
+                  operator: '+'
+                - type: flag
+                  target: foughtCorruption
+                  value: true
+              failureConsequences:
+                - type: hp
+                  target: hp
+                  value: 30
+                  operator: '-'
+                - type: scene
+                  target: set
+                  value: thornwall-village
+          - id: flee-woundroot
+            text: Retreat before the defenses fully activate.
+            type: stealth
+            consequences:
+              - type: morality
+                target: morality
+                value: 10
+                operator: '-'
+              - type: scene
+                target: set
+                value: thornwall-village
+
+      - id: resolution
+        speaker: Narrator
+        text: >
+          You stand before the wound, having witnessed its nature and felt its pull.
+          The visions it showed you hint at deliberate catastrophe—someone chose to break the world.
+          Whatever the truth, the wound remains, bleeding power into the valley. What you decide here will echo through Embervale.
+        choices:
+          - id: seal-wound
+            text: Attempt to seal the wound and end its bleeding.
+            type: shard
+            consequences:
+              - type: flag
+                target: woundrootSealed
+                value: true
+              - type: morality
+                target: morality
+                value: 20
+                operator: '+'
+              - type: faction
+                target: scaledchoir
+                value: 25
+                operator: '+'
+              - type: flag
+                target: woundrootQuestComplete
+                value: true
+              - type: quest
+                target: advance
+                value:
+                  id: woundroot-quest
+                  stageId: resolution
+              - type: quest
+                target: complete
+                value: woundroot-quest
+              - type: scene
+                target: complete
+                value: the-woundroot
+              - type: scene
+                target: unlock
+                value: emberforge-ruins
+              - type: scene
+                target: unlock
+                value: village-quest
+              - type: scene
+                target: set
+                value: village-quest
+          - id: harness-power
+            text: Try to harness the wound's power for yourself.
+            type: shard
+            consequences:
+              - type: flag
+                target: woundrootHarnessed
+                value: true
+              - type: skill
+                target: arcana
+                value: 25
+                operator: '+'
+              - type: faction
+                target: voidwalkers
+                value: 15
+                operator: '+'
+              - type: morality
+                target: morality
+                value: 15
+                operator: '-'
+              - type: flag
+                target: woundrootQuestComplete
+                value: true
+              - type: quest
+                target: advance
+                value:
+                  id: woundroot-quest
+                  stageId: resolution
+              - type: quest
+                target: complete
+                value: woundroot-quest
+              - type: scene
+                target: complete
+                value: the-woundroot
+              - type: scene
+                target: unlock
+                value: emberforge-ruins
+              - type: scene
+                target: unlock
+                value: village-quest
+              - type: scene
+                target: set
+                value: village-quest
+          - id: leave-untouched
+            text: Leave the wound undisturbed and depart.
+            type: default
+            consequences:
+              - type: flag
+                target: woundrootUntouched
+                value: true
+              - type: morality
+                target: morality
+                value: 10
+                operator: '+'
+              - type: flag
+                target: woundrootQuestComplete
+                value: true
+              - type: quest
+                target: advance
+                value:
+                  id: woundroot-quest
+                  stageId: resolution
+              - type: quest
+                target: complete
+                value: woundroot-quest
+              - type: scene
+                target: complete
+                value: the-woundroot
+              - type: scene
+                target: unlock
+                value: emberforge-ruins
+              - type: scene
+                target: unlock
+                value: village-quest
+              - type: scene
+                target: set
+                value: village-quest
