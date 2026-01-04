@@ -50,3 +50,44 @@ export interface SceneDefinition {
   onSceneEnter?: (state: GameState) => Consequence[];
   onSceneExit?: (state: GameState) => Consequence[];
 }
+
+/**
+ * Generic, data-only scene model as loaded from YAML. This intentionally omits
+ * any dynamic text or callbacks so that content can be authored declaratively.
+ */
+export interface YamlSceneChoice {
+  id: string;
+  text: string;
+  type: SceneChoice['type'];
+  description?: string;
+  requirement?: unknown;
+  requirements?: unknown[];
+  skillCheck?: unknown;
+  consequences?: Consequence[];
+  nextPhase?: string;
+  nextScene?: string;
+}
+
+export interface YamlScenePhase {
+  id: string;
+  speaker: string;
+  background?: string;
+  text: string;
+  choices: YamlSceneChoice[];
+}
+
+export interface YamlSceneConfig {
+  title: string;
+  backgroundImage: string;
+  atmosphereType: SceneConfig['atmosphereType'];
+  description: string;
+  lore: string;
+  statusIndicators: SceneConfig['statusIndicators'];
+}
+
+export interface YamlSceneDefinition {
+  id: string;
+  config: YamlSceneConfig;
+  initialPhase: string;
+  phases: YamlScenePhase[];
+}
