@@ -4,10 +4,13 @@ import { Card } from '@/components/ui/card';
 import { useGame } from './GameProvider';
 import heroImage from '@/assets/embervale-hero.jpg';
 import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
+import { DisplaySettingsDialog } from './DisplaySettingsDialog';
+import { Settings } from 'lucide-react';
 
 export function MainMenu() {
   const { dispatch } = useGame();
   const [hasSave, setHasSave] = React.useState(false);
+  const [showSettings, setShowSettings] = React.useState(false);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -52,6 +55,8 @@ export function MainMenu() {
 
   return (
     <div className="game-screen atmospheric-background floating-particles mystical-orbs">
+      <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
+
       {/* Dynamic Hero Background with Parallax */}
       <div className="game-background">
         <div
@@ -74,6 +79,20 @@ export function MainMenu() {
       {/* Cinematic framing */}
       <div className="game-vignette" />
       <div className="game-letterbox" />
+
+      {/* Top-right settings shortcut so players can fix sizing before starting */}
+      <div className="absolute top-6 right-6 z-30">
+        <Button
+          variant="outline"
+          size="sm"
+          className="bg-background/70 backdrop-blur-sm border-border/60"
+          type="button"
+          onClick={() => setShowSettings(true)}
+        >
+          <Settings className="w-4 h-4 mr-2" />
+          Display
+        </Button>
+      </div>
 
       {/* Main Menu Content */}
       <div className="game-content flex-1 flex items-center justify-center py-10">

@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
-import { Heart, Sword, Eye, Users, Map, Settings, Star, X } from 'lucide-react';
+import { Heart, Sword, Eye, Users, Map, Settings, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PartyManager } from './PartyManager';
 import portrait01 from '@/assets/portrait-01.jpg';
@@ -18,9 +18,9 @@ import portrait09 from '@/assets/portrait-09.jpg';
 import portrait10 from '@/assets/portrait-10.jpg';
 import portrait11 from '@/assets/portrait-11.jpg';
 import portrait12 from '@/assets/portrait-12.jpg';
-import { useUISettings } from './UISettingsContext';
 import { questIds } from '@/game-content/embervale/quests/questIds';
 import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
+import { DisplaySettingsDialog } from './DisplaySettingsDialog';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -30,8 +30,7 @@ const portraitOptions = [
 export function GameUI() {
   const { state, dispatch } = useGame();
   const [showPartyManager, setShowPartyManager] = React.useState(false);
-  const [showSettings, setShowSettings] = React.useState(false);
-  const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
+  const [showSettings, setShowSettings] = React.useState(fal_code  const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
 
   // Subtle path / faction theming for the HUD
   let hudTheme: 'emberguard' | 'scaledchoir' | 'voidwalker' | null = null;
@@ -310,95 +309,7 @@ export function GameUI() {
         <PartyManager onClose={() => setShowPartyManager(false)} />
       )}
 
-      {showSettings && (
-        <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center pointer-events-auto">
-          <Card className="w-full max-w-md bg-card/95 border-primary/30 shadow-deep">
-            <div className="p-4 md:p-6 space-y-4">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-lg md:text-xl font-decorative font-bold">
-                    Display Settings
-                  </h2>
-                  <p className="text-xs md:text-sm text-muted-foreground">
-                    Adjust the interface scale so it fits comfortably on your screen.
-                  </p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setShowSettings(false)}
-                  className="flex-shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  UI Scale
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant={uiScale === 'compact' ? 'dialogue' : 'outline'}
-                    size="sm"
-                    onClick={() => setUiScale('compact')}
-                  >
-                    Compact
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={uiScale === 'standard' ? 'dialogue' : 'outline'}
-                    size="sm"
-                    onClick={() => setUiScale('standard')}
-                  >
-                    Standard
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={uiScale === 'large' ? 'dialogue' : 'outline'}
-                    size="sm"
-                    onClick={() => setUiScale('large')}
-                  >
-                    Large
-                  </Button>
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  On smaller displays, the <span className="font-semibold">Compact</span> setting
-                  reduces text and spacing so the top HUD and dialogue feel less crowded.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  Visual Effects
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant={effectsMode === 'full' ? 'dialogue' : 'outline'}
-                    size="sm"
-                    onClick={() => setEffectsMode('full')}
-                  >
-                    Full
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={effectsMode === 'reduced' ? 'dialogue' : 'outline'}
-                    size="sm"
-                    onClick={() => setEffectsMode('reduced')}
-                  >
-                    Reduced
-                  </Button>
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Reduced mode tones down particle effects and glows while keeping layout and readability unchanged.
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-      )}
+      <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
 
       <div className={`hud-layer ${hudThemeClass}`}>
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">

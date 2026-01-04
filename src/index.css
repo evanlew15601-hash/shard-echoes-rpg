@@ -477,6 +477,30 @@ All colors MUST be HSL.
     transform: rotate(180deg);
   }
 
+  /* On shorter displays, shrink the cinematic bars so content doesn't disappear */
+  @media (max-height: 800px) {
+    .game-letterbox::before,
+    .game-letterbox::after {
+      height: 7vh;
+      max-height: 64px;
+    }
+
+    .dialogue-layer {
+      padding-bottom: 0.75rem;
+    }
+  }
+
+  /* Compact UI scale further reduces bars and bottom padding (good for Chromebooks) */
+  :root[data-ui-scale='compact'] .game-letterbox::before,
+  :root[data-ui-scale='compact'] .game-letterbox::after {
+    height: 6vh;
+    max-height: 56px;
+  }
+
+  :root[data-ui-scale='compact'] .dialogue-layer {
+    padding-bottom: 0.5rem;
+  }
+
   .game-content {
     @apply relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8;
   }
@@ -543,8 +567,21 @@ All colors MUST be HSL.
 
   .heading-hero {
     @apply font-decorative font-black tracking-[0.18em] uppercase;
-    font-size: clamp(2.75rem, 4vw + 1rem, 3.75rem);
+    font-size: clamp(2.5rem, 3.5vw + 0.9rem, 3.5rem);
     letter-spacing: 0.18em;
+  }
+
+  /* Make the logo/title fit better on narrow or small screens */
+  @media (max-width: 640px) {
+    .heading-hero {
+      font-size: clamp(2.1rem, 1.8rem + 2vw, 2.7rem);
+      letter-spacing: 0.14em;
+    }
+  }
+
+  :root[data-ui-scale='compact'] .heading-hero {
+    font-size: clamp(2.1rem, 3vw + 0.7rem, 3.1rem);
+    letter-spacing: 0.14em;
   }
 
   .heading-scene {
