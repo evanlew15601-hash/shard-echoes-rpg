@@ -97,8 +97,8 @@ export function CharacterCreation() {
       <div className="game-vignette" />
       <div className="game-letterbox" />
 
-      <ScrollArea className="h-screen">
-        <div className="game-content max-w-6xl space-y-8 p-6 pt-12 pb-12">
+      <ScrollArea className="h-screen character-creation-scroll">
+        <div className="game-content character-creation-content max-w-6xl space-y-8 p-6 pt-12 pb-12">
           
           {/* Header */}
           <div className="text-center space-y-4">

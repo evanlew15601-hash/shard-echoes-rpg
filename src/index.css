@@ -448,6 +448,21 @@ All colors MUST be HSL.
     overflow-x: hidden;
   }
 
+  /* Character creation layout tweaks */
+  .character-creation-scroll {
+    height: 100vh;
+  }
+
+  /* On mobile scale, let the game shell handle scrolling and keep extra space for bottom buttons */
+  :root[data-ui-scale='mobile'] .character-creation-scroll {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  :root[data-ui-scale='mobile'] .character-creation-content {
+    padding-bottom: 6rem;
+  }
+
   .game-background {
     @apply absolute inset-0 overflow-hidden;
     z-index: 0;
