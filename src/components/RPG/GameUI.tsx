@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
-import { Heart, Sword, Eye, Users, Map, Settings, Star } from 'lucide-react';
+import { Heart, Sword, Eye, Users, Map, Settings, Star, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PartyManager } from './PartyManager';
 import portrait01 from '@/assets/portrait-01.jpg';
@@ -18,9 +18,6 @@ import portrait09 from '@/assets/portrait-09.jpg';
 import portrait10 from '@/assets/portrait-10.jpg';
 import portrait11 from '@/assets/portrait-11.jpg';
 import portrait12 from '@/assets/portrait-12.jpg';
-import { questIds } from '@/game-content/embervale/quests/questIds';
-import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
-import { DisplaySettingsDialog } from './DisplaySettingsDialog';
 import { useUISettings } from './UISettingsContext';
 
 const portraitOptions = [
@@ -32,196 +29,46 @@ export function GameUI() {
   const { state, dispatch } = useGame();
   const [showPartyManager, setShowPartyManager] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
-  const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
-
-  // Subtle path / faction theming for the HUD
-  let hudTheme: 'emberguard' | 'scaledchoir' | 'voidwalker' | null = null;
-  if (state.mainQuestPath && state.mainQuestPath !== 'independent') {
-    hudTheme = state.mainQuestPath;
-  } else {
-    const factions = [
-      { key: 'emberguard' as const, value: state.factionEmberguard },
-      { key: 'scaledchoir' as const, value: state.factionScaledChoir },
-      { key: 'voidwalker' as const, value: state.factionVoidwalkers }
-    ];
-    const dominant = factions.reduce((best, current) =>
-      current.value > best.value ? current : best,
-      factions[0]
-    );
-    hudTheme = dominant.value > 20 ? dominant.key : null;
-  }
-  const hudThemeClass =
-    hudTheme === 'emberguard'
-      ? 'hud-theme-emberguard'
-      : hudTheme === 'scaledchoir'
-      ? 'hud-theme-scaledchoir'
-      : hudTheme === 'voidwalker'
-      ? 'hud-theme-voidwalker'
-      : '';
+  const { uiScale, setUiScale } = useUISettings();
 
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
     state.storyFlags['tutorial-completed'] === true;
 
   // Quest tracking for tutorial/early-game content
-  const woundrootEngineCompleted = state.quests.completed.includes(
-    questIds.WOUNDROOT_FORTRESS,
-  );
-  const woundrootEngineActive = state.quests.active.some(
-    (q) => q.questId === questIds.WOUNDROOT_FORTRESS,
-  );
-
   const woundrootCompleted =
     state.storyFlags.woundrootQuestComplete === true ||
-    state.completedScenes.includes('the-woundroot') ||
-    woundrootEngineCompleted;
-  const woundrootKnown =
-    state.unlockedScenes.includes('the-woundroot') ||
-    woundrootEngineActive ||
-    woundrootEngineCompleted;
-
-  const villageQuestEngineCompleted = state.quests.completed.includes(
-    questIds.VILLAGE_INVESTIGATION,
-  );
-  const villageQuestEngineActive = state.quests.active.some(
-    (q) => q.questId === questIds.VILLAGE_INVESTIGATION,
-  );
-  const villageQuestEngineProgress = state.quests.active.find(
-    (q) => q.questId === questIds.VILLAGE_INVESTIGATION,
-  );
+    state.completedScenes.includes('the-woundroot');
+  const woundrootKnown = state.unlockedScenes.includes('the-woundroot');
 
   const villageQuestCompleted =
     state.storyFlags.villageQuestComplete === true ||
-    state.completedScenes.includes('village-quest') ||
-    villageQuestEngineCompleted;
-
-  const villageQuestKnown =
-    state.unlockedScenes.includes('village-quest') ||
-    villageQuestEngineActive ||
-    villageQuestEngineCompleted;
-
-  const villageQuestDef = getQuestDefinition(questIds.VILLAGE_INVESTIGATION);
-  const villageQuestStage =
-    villageQuestDef &&
-    villageQuestEngineProgress &&
-    villageQuestDef.stages.find(
-      (stage) => stage.id === villageQuestEngineProgress.currentStageId,
-    );
-
-  const woundrootQuestDef = getQuestDefinition(questIds.WOUNDROOT_FORTRESS);
-  const hermitQuestDef = getQuestDefinition(questIds.HERMIT_WISDOM);
-  const emberforgeQuestDef = getQuestDefinition(questIds.EMBERFORGE_RUINS);
-  const trainingQuestDef = getQuestDefinition(questIds.TRAINING_GROUNDS);
-
-  const hermitEngineCompleted = state.quests.completed.includes(
-    questIds.HERMIT_WISDOM,
-  );
-  const hermitEngineActive = state.quests.active.some(
-    (q) => q.questId === questIds.HERMIT_WISDOM,
-  );
+    state.completedScenes.includes('village-quest');
+  const villageQuestKnown = state.unlockedScenes.includes('village-quest');
 
   const hermitQuestStarted =
     state.storyFlags.hermitQuestStarted === true ||
-    state.unlockedScenes.includes('hermit-cave') ||
-    hermitEngineActive ||
-    hermitEngineCompleted;
-  const hermitQuestCompleted =
-    state.storyFlags.hermitQuestComplete === true || hermitEngineCompleted;
-
-  const emberforgeEngineCompleted = state.quests.completed.includes(
-    questIds.EMBERFORGE_RUINS,
-  );
-  const emberforgeEngineActive = state.quests.active.some(
-    (q) => q.questId === questIds.EMBERFORGE_RUINS,
-  );
+    state.unlockedScenes.includes('hermit-cave');
+  const hermitQuestCompleted = state.storyFlags.hermitQuestComplete === true;
 
   const emberforgeQuestStarted =
     state.storyFlags.emberforgeQuestStarted === true ||
-    state.unlockedScenes.includes('emberforge-ruins') ||
-    emberforgeEngineActive ||
-    emberforgeEngineCompleted;
+    state.unlockedScenes.includes('emberforge-ruins');
   const emberforgeQuestCompleted =
     state.storyFlags.emberforgeQuestComplete === true ||
-    state.completedScenes.includes('emberforge-ruins') ||
-    emberforgeEngineCompleted;
-
-  const trainingEngineCompleted = state.quests.completed.includes(
-    questIds.TRAINING_GROUNDS,
-  );
-  const trainingEngineActive = state.quests.active.some(
-    (q) => q.questId === questIds.TRAINING_GROUNDS,
-  );
+    state.completedScenes.includes('emberforge-ruins');
 
   const trainingQuestStarted =
     state.storyFlags.trainingQuestStarted === true ||
-    state.unlockedScenes.includes('skill-training') ||
-    trainingEngineActive ||
-    trainingEngineCompleted;
+    state.unlockedScenes.includes('skill-training');
   const trainingQuestCompleted =
-    state.storyFlags.trainingQuestComplete === true || trainingEngineCompleted;
-
-  // Visual feedback for key stat changes
-  const [hpPulse, setHpPulse] = React.useState(false);
-  const hpRef = React.useRef(state.hp);
-  React.useEffect(() => {
-    if (state.hp !== hpRef.current) {
-      setHpPulse(true);
-      hpRef.current = state.hp;
-      const timeout = setTimeout(() => setHpPulse(false), 450);
-      return () => clearTimeout(timeout);
-    }
-  }, [state.hp]);
-
-  const [moralityPulse, setMoralityPulse] = React.useState(false);
-  const moralityRef = React.useRef(state.moralityScore);
-  React.useEffect(() => {
-    if (state.moralityScore !== moralityRef.current) {
-      setMoralityPulse(true);
-      moralityRef.current = state.moralityScore;
-      const timeout = setTimeout(() => setMoralityPulse(false), 450);
-      return () => clearTimeout(timeout);
-    }
-  }, [state.moralityScore]);
-
-  const [emberguardPulse, setEmberguardPulse] = React.useState(false);
-  const emberguardRef = React.useRef(state.factionEmberguard);
-  React.useEffect(() => {
-    if (state.factionEmberguard !== emberguardRef.current) {
-      setEmberguardPulse(true);
-      emberguardRef.current = state.factionEmberguard;
-      const timeout = setTimeout(() => setEmberguardPulse(false), 450);
-      return () => clearTimeout(timeout);
-    }
-  }, [state.factionEmberguard]);
-
-  const [scaledChoirPulse, setScaledChoirPulse] = React.useState(false);
-  const scaledChoirRef = React.useRef(state.factionScaledChoir);
-  React.useEffect(() => {
-    if (state.factionScaledChoir !== scaledChoirRef.current) {
-      setScaledChoirPulse(true);
-      scaledChoirRef.current = state.factionScaledChoir;
-      const timeout = setTimeout(() => setScaledChoirPulse(false), 450);
-      return () => clearTimeout(timeout);
-    }
-  }, [state.factionScaledChoir]);
-
-  const [voidwalkersPulse, setVoidwalkersPulse] = React.useState(false);
-  const voidwalkersRef = React.useRef(state.factionVoidwalkers);
-  React.useEffect(() => {
-    if (state.factionVoidwalkers !== voidwalkersRef.current) {
-      setVoidwalkersPulse(true);
-      voidwalkersRef.current = state.factionVoidwalkers;
-      const timeout = setTimeout(() => setVoidwalkersPulse(false), 450);
-      return () => clearTimeout(timeout);
-    }
-  }, [state.factionVoidwalkers]);
+    state.storyFlags.trainingQuestComplete === true;
 
   type QuestEntry = {
     id: string;
     label: string;
     type: 'main' | 'side';
     status: 'active' | 'completed';
-    stageLabel?: string;
   };
 
   const questEntries: QuestEntry[] = [];
@@ -229,7 +76,7 @@ export function GameUI() {
   if (woundrootKnown) {
     questEntries.push({
       id: 'woundroot',
-      label: woundrootQuestDef?.name ?? 'Woundroot Fortress',
+      label: 'Woundroot Fortress',
       type: 'main',
       status: woundrootCompleted ? 'completed' : 'active'
     });
@@ -238,17 +85,16 @@ export function GameUI() {
   if (villageQuestKnown) {
     questEntries.push({
       id: 'village-quest',
-      label: villageQuestDef?.name ?? 'Village Investigation',
+      label: 'Village Investigation',
       type: 'main',
-      status: villageQuestCompleted ? 'completed' : 'active',
-      stageLabel: villageQuestStage?.label
+      status: villageQuestCompleted ? 'completed' : 'active'
     });
   }
 
   if (hermitQuestStarted) {
     questEntries.push({
       id: 'hermit',
-      label: hermitQuestDef?.name ?? 'Hermit’s Wisdom',
+      label: 'Hermit’s Wisdom',
       type: 'side',
       status: hermitQuestCompleted ? 'completed' : 'active'
     });
@@ -257,7 +103,7 @@ export function GameUI() {
   if (emberforgeQuestStarted) {
     questEntries.push({
       id: 'emberforge',
-      label: emberforgeQuestDef?.name ?? 'Emberforge Ruins',
+      label: 'Emberforge Ruins',
       type: 'side',
       status: emberforgeQuestCompleted ? 'completed' : 'active'
     });
@@ -266,7 +112,7 @@ export function GameUI() {
   if (trainingQuestStarted) {
     questEntries.push({
       id: 'training',
-      label: trainingQuestDef?.name ?? 'Training Grounds',
+      label: 'Training Grounds',
       type: 'side',
       status: trainingQuestCompleted ? 'completed' : 'active'
     });
@@ -311,10 +157,71 @@ export function GameUI() {
         <PartyManager onClose={() => setShowPartyManager(false)} />
       )}
 
-      <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
+      {showSettings && (
+        <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center pointer-events-auto">
+          <Card className="w-full max-w-md bg-card/95 border-primary/30 shadow-deep">
+            <div className="p-4 md:p-6 space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-lg md:text-xl font-decorative font-bold">
+                    Display Settings
+                  </h2>
+                  <p className="text-xs md:text-sm text-muted-foreground">
+                    Adjust the interface scale so it fits comfortably on your screen.
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setShowSettings(false)}
+                  className="flex-shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
 
-      <div className={`hud-layer ${hudThemeClass}`}>
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  UI Scale
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={uiScale === 'compact' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setUiScale('compact')}
+                  >
+                    Compact
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={uiScale === 'standard' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setUiScale('standard')}
+                  >
+                    Standard
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={uiScale === 'large' ? 'dialogue' : 'outline'}
+                    size="sm"
+                    onClick={() => setUiScale('large')}
+                  >
+                    Large
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  On smaller displays, the <span className="font-semibold">Compact</span> setting
+                  reduces text and spacing so the top HUD and dialogue feel less crowded.
+                </p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      <div className="fixed top-2 left-2 right-2 z-50 pointer-events-none">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4">
           {/* Character Info Panel */}
           <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
             <div className="p-2 md:p-4 space-y-2 md:space-y-3">
@@ -357,7 +264,7 @@ export function GameUI() {
                 </div>
                 <Progress
                   value={(state.hp / state.maxHp) * 100}
-                  className={`h-2 bg-muted ${hpPulse ? 'stat-pulse' : ''}`}
+                  className="h-2 bg-muted"
                 />
               </div>
 
@@ -373,7 +280,7 @@ export function GameUI() {
                 </div>
                 <Progress
                   value={((state.moralityScore + 100) / 200) * 100}
-                  className={`h-2 bg-muted ${moralityPulse ? 'stat-pulse' : ''}`}
+                  className="h-2 bg-muted"
                 />
               </div>
             </div>
@@ -415,9 +322,9 @@ export function GameUI() {
             <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[220px]">
               <div className="p-2 md:p-4 space-y-2">
                 {/* Factions */}
-                <div className="flex items-center gap-1 md:gap-2 mb-2">
+                <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs mb-2">
                   <Users className="w-3 h-3 text-accent" />
-                  <span className="heading-ui text-muted-foreground">Faction Standing</span>
+                  <span className="text-muted-foreground font-medium">Faction Standing</span>
                 </div>
 
                 <div className="space-y-2 text-[10px] md:text-xs">
@@ -426,7 +333,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className={`h-full bg-secondary transition-all duration-300 ${emberguardPulse ? 'stat-pulse' : ''}`}
+                          className="h-full bg-secondary transition-all duration-300"
                           style={{ width: `${state.factionEmberguard}%` }}
                         />
                       </div>
@@ -441,7 +348,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className={`h-full bg-primary transition-all duration-300 ${scaledChoirPulse ? 'stat-pulse' : ''}`}
+                          className="h-full bg-primary transition-all duration-300"
                           style={{ width: `${state.factionScaledChoir}%` }}
                         />
                       </div>
@@ -456,7 +363,7 @@ export function GameUI() {
                     <div className="flex items-center gap-1">
                       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className={`h-full bg-destructive transition-all duration-300 ${voidwalkersPulse ? 'stat-pulse' : ''}`}
+                          className="h-full bg-destructive transition-all duration-300"
                           style={{ width: `${state.factionVoidwalkers}%` }}
                         />
                       </div>
@@ -472,7 +379,7 @@ export function GameUI() {
                   <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
                     <div className="flex items-center gap-1">
                       <Star className="w-3 h-3 text-primary" />
-                      <span className="heading-ui text-muted-foreground">Quests</span>
+                      <span className="text-muted-foreground font-medium">Quests</span>
                     </div>
                     <div className="space-y-1">
                       {questEntries.map((quest) => (
@@ -482,11 +389,6 @@ export function GameUI() {
                         >
                           <span className="text-foreground">
                             {quest.label}
-                            {quest.stageLabel && quest.status !== 'completed' && (
-                              <span className="ml-1 text-[9px] md:text-[10px] text-muted-foreground">
-                                · {quest.stageLabel}
-                              </span>
-                            )}
                           </span>
                           <Badge
                             variant={quest.status === 'completed' ? 'outline' : 'secondary'}
@@ -506,7 +408,7 @@ export function GameUI() {
                   <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
                     <div className="flex items-center gap-1">
                       <Users className="w-3 h-3 text-primary" />
-                      <span className="heading-ui text-muted-foreground">
+                      <span className="text-muted-foreground font-medium">
                         Active Companions
                       </span>
                     </div>

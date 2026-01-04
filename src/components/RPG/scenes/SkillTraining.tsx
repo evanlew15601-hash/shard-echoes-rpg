@@ -7,7 +7,6 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Sword, Eye, Heart, Zap, Users } from 'lucide-react';
 import sceneTraining from '@/assets/scene-emberforge.jpg';
-import { questIds } from '@/game-content/embervale/quests/questIds';
 
 export function SkillTraining() {
   const { state, dispatch } = useGame();
@@ -15,32 +14,14 @@ export function SkillTraining() {
   const [selectedSkill, setSelectedSkill] = useState<keyof typeof state.skills | null>(null);
   const [trainingProgress, setTrainingProgress] = useState(0);
 
-  // Mark this as a side-quest style path and start the Training Grounds quest when first entered
+  // Mark this as a side-quest style path when first entered
   useEffect(() => {
-    if (state.storyFlags.trainingQuestStarted !== true) {
-      dispatch({
-        type: 'SET_STORY_FLAG',
-        flag: 'trainingQuestStarted',
-        value: true
-      });
-    }
-
-    if (
-      !state.quests.active.some((q) => q.questId === questIds.TRAINING_GROUNDS) &&
-      !state.quests.completed.includes(questIds.TRAINING_GROUNDS)
-    ) {
-      dispatch({
-        type: 'START_QUEST',
-        questId: questIds.TRAINING_GROUNDS,
-        initialStageId: 'briefing',
-      });
-    }
-  }, [
-    state.storyFlags.trainingQuestStarted,
-    state.quests.active,
-    state.quests.completed,
-    dispatch,
-  ]);
+    dispatch({
+      type: 'SET_STORY_FLAG',
+      flag: 'trainingQuestStarted',
+      value: true
+    });
+  }, [dispatch]);
 
   const skillInfo = {
     combat: {
@@ -105,15 +86,6 @@ export function SkillTraining() {
           type: 'SET_STORY_FLAG',
           flag: 'trainingQuestComplete',
           value: true
-        });
-        dispatch({
-          type: 'ADVANCE_QUEST_STAGE',
-          questId: questIds.TRAINING_GROUNDS,
-          stageId: 'resolution',
-        });
-        dispatch({
-          type: 'COMPLETE_QUEST',
-          questId: questIds.TRAINING_GROUNDS,
         });
         // Do not mark the training grounds as a completed scene so it remains revisitable.
         dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
@@ -233,10 +205,10 @@ export function SkillTraining() {
   const sceneContent = getSceneContent();
 
   return (
-    <div className="game-screen atmospheric-background floating-particles">
+    <div className="min-h-screen atmospheric-background floating-particles relative overflow-hidden">
       
       {/* Training Background */}
-      <div className="game-background">
+      <div className="absolute inset-0">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-55 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneTraining})` }}
@@ -251,14 +223,10 @@ export function SkillTraining() {
         <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/25 to-background/90" />
       </div>
       
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
-      
       {/* Skill Overview Panel */}
       <div className="fixed top-20 left-4 z-30">
         <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[250px]">
-          <h3 className="heading-ui mb-3">Current Skills</h3>
+          <h3 className="font-decorative font-semibold text-sm mb-3">Current Skills</h3>
           
           <div className="space-y-3">
             {Object.entries(skillInfo).map(([key, info]) => {
@@ -293,12 +261,12 @@ export function SkillTraining() {
       </div>
       
       {/* Scene Description */}
-      <div className="game-content pt-24 pb-32">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border">
-          <Card className="card-scene max-w-4xl mx-auto">
+          <Card className="max-w-4xl mx-auto max-h-[calc(100vh-16rem)] overflow-y-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text text-primary">
+                <h1 className="text-4xl font-decorative font-bold cinematic-text text-primary">
                   Village Training Grounds
                 </h1>
                 <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full" />

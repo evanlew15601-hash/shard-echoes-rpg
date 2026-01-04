@@ -104,8 +104,7 @@ export function DialogueSystem({
   const characterPortrait = getCharacterPortrait(speaker);
 
   return (
-    <div className="dialogue-layer">
-      <div className="space-y-4 max-w-6xl mx-auto pointer-events-auto">
+    <div className="fixed bottom-4 left-4 right-4 z-40 space-y-4 max-w-6xl mx-auto">
       
       {/* Enhanced Speaker & Dialogue */}
       <div className="fantasy-border">
@@ -118,7 +117,7 @@ export function DialogueSystem({
               <div className="flex-shrink-0 relative">
                 {characterPortrait ? (
                   <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border-2 sm:border-3 border-primary/40 fantasy-border">
-                    <img
+                    <img 
                       src={characterPortrait}
                       alt={speaker}
                       className="w-full h-full object-cover object-center"
@@ -139,7 +138,7 @@ export function DialogueSystem({
               
               {/* Speaker Info */}
               <div className="flex-1 min-w-0">
-                <h3 className="heading-ui text-foreground glow-text text-base sm:text-lg">
+                <h3 className="font-decorative font-bold text-lg sm:text-xl text-foreground glow-text">
                   {speaker}
                 </h3>
                 {background && (
@@ -159,7 +158,7 @@ export function DialogueSystem({
             {/* Enhanced Dialogue Text */}
             <div className="relative">
               <div className="prose prose-invert max-w-none">
-                <p className="body-dialogue text-foreground">
+                <p className="text-foreground leading-relaxed text-sm sm:text-base lg:text-lg font-prose">
                   {text}
                 </p>
               </div>
@@ -180,12 +179,13 @@ export function DialogueSystem({
             <div key={choice.id} className="fantasy-border hover-mystical">
               <Button
                 variant={isLocked ? "outline" : "choice"}
-                className={`choice-card justify-start text-left p-3 sm:p-4 lg:p-6 relative ${
+                className={`w-full justify-start text-left h-auto p-3 sm:p-4 lg:p-6 relative ${
                   choice.type ? choiceStyles[choice.type] : choiceStyles.default
-                } ${isLocked ? 'choice-card--locked' : ''} border-2 backdrop-blur-sm animate-cinematic-slide-up`}
+                } ${isLocked ? 'opacity-60 cursor-not-allowed' : ''} 
+                border-2 backdrop-blur-sm transition-all duration-300`}
                 onClick={() => !isLocked && onChoice(choice.id)}
                 disabled={isLocked}
-                style={{ animationDelay: `${index * 0.08}s` }}
+                style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="flex items-start gap-2 sm:gap-3 lg:gap-4 w-full">
                   
@@ -255,7 +255,6 @@ export function DialogueSystem({
             </div>
           );
         })}
-      </div>
       </div>
     </div>
   );

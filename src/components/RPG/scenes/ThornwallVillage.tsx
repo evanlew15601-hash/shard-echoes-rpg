@@ -12,41 +12,6 @@ export function ThornwallVillage() {
     'arrival' | 'exploration' | 'inn' | 'blacksmith' | 'guard-post' | 'rumors'
   >('arrival');
 
-  // Derived state flags - available to both getSceneContent and the JSX
-  const hasKael = state.activeCompanions.includes('kael');
-  const kaelJoined = state.storyFlags.kaelJoined === true;
-  const heardInnRumors = state.storyFlags.heardWoundrootRumors === true;
-  const blacksmithEquipmentBought = state.storyFlags.blacksmithEquipmentBought === true;
-  const blacksmithCraftingLearned = state.storyFlags.blacksmithCraftingLearned === true;
-  const guardHelpOffered = state.storyFlags.guardHelpOffered === true;
-  const guardAskedAboutDangers = state.storyFlags.guardAskedAboutDangers === true;
-  const knownFallenOrder = state.storyFlags.knownFallenOrder === true;
-  const innVisited = state.storyFlags.innVisited === true;
-  const blacksmithVisited = state.storyFlags.blacksmithVisited === true;
-  const guardPostVisited = state.storyFlags.guardPostVisited === true;
-  const rumorWellVisited = state.storyFlags.rumorWellVisited === true;
-  const villageQuestComplete =
-    state.storyFlags.villageQuestComplete === true ||
-    state.storyFlags['village-quest-completed'] === true ||
-    state.completedScenes.includes('village-quest');
-  const woundrootSceneCompleted = state.completedScenes.includes('the-woundroot');
-  const canTravelToWoundroot =
-    !woundrootSceneCompleted &&
-    (state.storyFlags.knownWoundrootLocation === true ||
-      state.storyFlags.heardWoundrootRumors === true ||
-      state.storyFlags.guardHelpOffered === true);
-  const exposedCorruption = state.storyFlags.exposedCorruption === true;
-  const offeredRedemption = state.storyFlags.offeredRedemption === true;
-  const demandedCompensation = state.storyFlags.villageQuestCompensationSuccess !== undefined;
-  const woundrootSealed = state.storyFlags.woundrootSealed === true;
-  const woundrootHarnessed = state.storyFlags.woundrootHarnessed === true;
-  const woundrootUntouched = state.storyFlags.woundrootUntouched === true;
-  const learnedHermitWisdom = state.storyFlags['learned-hermit-wisdom'] === true;
-  const declinedHermitWisdom = state.storyFlags['declined-hermit-wisdom'] === true;
-  const worldMapUnlocked =
-    state.storyFlags.worldMapUnlocked === true ||
-    state.storyFlags['tutorial-completed'] === true;
-
   const handleChoice = (choiceId: string) => {
     switch (scenePhase) {
       case 'arrival':
@@ -206,7 +171,46 @@ export function ThornwallVillage() {
   };
 
   const getSceneContent = () => {
+    const hasKael = state.activeCompanions.includes('kael');
+    const kaelJoined = state.storyFlags.kaelJoined === true;
     const knownWoundroot = state.storyFlags.knownWoundrootLocation;
+    const heardInnRumors = state.storyFlags.heardWoundrootRumors === true;
+    const blacksmithEquipmentBought =
+      state.storyFlags.blacksmithEquipmentBought === true;
+    const blacksmithCraftingLearned =
+      state.storyFlags.blacksmithCraftingLearned === true;
+    const guardHelpOffered = state.storyFlags.guardHelpOffered === true;
+    const guardAskedAboutDangers =
+      state.storyFlags.guardAskedAboutDangers === true;
+    const knownFallenOrder = state.storyFlags.knownFallenOrder === true;
+    const innVisited = state.storyFlags.innVisited === true;
+    const blacksmithVisited = state.storyFlags.blacksmithVisited === true;
+    const guardPostVisited = state.storyFlags.guardPostVisited === true;
+    const rumorWellVisited = state.storyFlags.rumorWellVisited === true;
+    const villageQuestComplete =
+      state.storyFlags.villageQuestComplete === true ||
+      state.storyFlags['village-quest-completed'] === true ||
+      state.completedScenes.includes('village-quest');
+    const woundrootSceneCompleted = state.completedScenes.includes('the-woundroot');
+    const canTravelToWoundroot =
+      !woundrootSceneCompleted &&
+      (state.storyFlags.knownWoundrootLocation === true ||
+        state.storyFlags.heardWoundrootRumors === true ||
+        state.storyFlags.guardHelpOffered === true);
+    const exposedCorruption = state.storyFlags.exposedCorruption === true;
+    const offeredRedemption = state.storyFlags.offeredRedemption === true;
+    const demandedCompensation =
+      state.storyFlags.villageQuestCompensationSuccess !== undefined;
+    const woundrootSealed = state.storyFlags.woundrootSealed === true;
+    const woundrootHarnessed = state.storyFlags.woundrootHarnessed === true;
+    const woundrootUntouched = state.storyFlags.woundrootUntouched === true;
+    const learnedHermitWisdom =
+      state.storyFlags['learned-hermit-wisdom'] === true;
+    const declinedHermitWisdom =
+      state.storyFlags['declined-hermit-wisdom'] === true;
+    const worldMapUnlocked =
+      state.storyFlags.worldMapUnlocked === true ||
+      state.storyFlags['tutorial-completed'] === true;
 
     switch (scenePhase) {
       case 'arrival':
@@ -294,24 +298,24 @@ export function ThornwallVillage() {
 
         if (!innVisited) {
           text =
-            '"Welcome to the Weathered Stag," Marta says, wiping down a sturdy oak counter. "We don\'t see many who come up the valley on purpose these days. If you\'re here after the Echo, you either need answers, a warm bed, or both."';
+            '\"Welcome to the Weathered Stag,\" Marta says, wiping down a sturdy oak counter. \"We don\\'t see many who come up the valley on purpose these days. If you\\'re here after the Echo, you either need answers, a warm bed, or both.\"';
           if (hasKael) {
             text +=
               ' Her gaze lingers on your Emberguard companion, curiosity softening her otherwise wary expression.';
           }
         } else if (hasKael) {
           text =
-            '"Back again, are you?" Marta says with a knowing smile. "Your Emberguard friend has been asking after you. Says the valley\'s changing faster than his old order can track."';
+            '\"Back again, are you?\" Marta says with a knowing smile. \"Your Emberguard friend has been asking after you. Says the valley\\'s changing faster than his old order can track.\"';
         } else {
           const wellRested = state.storyFlags.wellRested === true;
           text =
-            'Marta recognizes you as you enter. "Back from the roads already?" she asks, setting out an extra cup.';
+            'Marta recognizes you as you enter. \"Back from the roads already?\" she asks, setting out an extra cup.';
           if (wellRested) {
             text +=
-              ' "You carry your rest well," she adds with approval. "A clear head wins more fights than a sharp blade alone."';
+              ' \"You carry your rest well,\" she adds with approval. \"A clear head wins more fights than a sharp blade alone.\"';
           } else {
             text +=
-              ' "Word of what you\'ve done for Thornwall is starting to spread-folk watch the door now, wondering what news you\'ll bring in next."';
+              ' \"Word of what you\\'ve done for Thornwall is starting to spread—folk watch the door now, wondering what news you\\'ll bring in next.\"';
           }
         }
 
@@ -488,31 +492,27 @@ export function ThornwallVillage() {
   const sceneContent = getSceneContent();
 
   return (
-    <div className="game-screen atmospheric-background">
+    <div className="min-h-screen atmospheric-background relative overflow-hidden">
       
       {/* Village Background */}
-      <div className="game-background">
+      <div className="absolute inset-0">
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-70"
           style={{ backgroundImage: `url(${sceneVillage})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/20 to-background/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/20 to-background/90" />
       </div>
       
       {/* Floating Motes */}
       <div className="floating-particles opacity-40" />
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
       
       {/* Scene Description */}
-      <div className="game-content pt-24 pb-32">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border">
-          <Card className="card-scene max-w-4xl mx-auto">
+          <Card className="max-w-4xl mx-auto max-h-[calc(100vh-16rem)] overflow-y-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text text-primary">
+                <h1 className="text-5xl font-decorative font-bold cinematic-text text-primary">
                   Thornwall Village
                 </h1>
                 <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
@@ -524,7 +524,7 @@ export function ThornwallVillage() {
               {scenePhase === 'exploration' && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                   <Card className="p-4 bg-card/60 border-border/30">
-                    <h3 className="heading-ui text-primary">Available Locations</h3>
+                    <h3 className="font-decorative font-semibold text-primary">Available Locations</h3>
                     <div className="space-y-2 mt-2">
                       <Badge variant="outline" className="text-xs">Blacksmith Forge</Badge>
                       <Badge variant="outline" className="text-xs">Guard Post</Badge>
@@ -533,7 +533,7 @@ export function ThornwallVillage() {
                   </Card>
                   
                   <Card className="p-4 bg-card/60 border-border/30">
-                    <h3 className="heading-ui text-accent">Village Status</h3>
+                    <h3 className="font-decorative font-semibold text-accent">Village Status</h3>
                     <div className="space-y-1 mt-2 text-xs text-muted-foreground">
                       <p>Population: ~200</p>
                       <p>
@@ -566,7 +566,7 @@ export function ThornwallVillage() {
                   </Card>
                   
                   <Card className="p-4 bg-card/60 border-border/30">
-                    <h3 className="heading-ui text-secondary">Your Standing</h3>
+                    <h3 className="font-decorative font-semibold text-secondary">Your Standing</h3>
                     <div className="space-y-1 mt-2 text-xs text-muted-foreground">
                       <p>
                         Reputation:{' '}

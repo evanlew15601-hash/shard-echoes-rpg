@@ -178,10 +178,10 @@ In Embervale, your choices shape who you become. Some options are tied to skills
   const sceneContent = getSceneContent();
 
   return (
-    <div className="game-screen atmospheric-background floating-particles mystical-orbs">
+    <div className="min-h-screen atmospheric-background floating-particles mystical-orbs relative overflow-hidden">
       
       {/* Cinematic Scene Background */}
-      <div className="game-background">
+      <div className="absolute inset-0">
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneAwakening})` }}
@@ -193,40 +193,37 @@ In Embervale, your choices shape who you become. Some options are tied to skills
             filter: 'blur(2px) contrast(1.3) saturate(1.2)'
           }}
         />
-        {/* Atmospheric Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-destructive/15 via-background/25 to-background/95" />
-        <div className="mystical-mist" />
-        <div className="ember-sparks" />
       </div>
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
+      
+      {/* Atmospheric Overlays */}
+      <div className="absolute inset-0 bg-gradient-to-b from-destructive/10 via-background/20 to-background/90" />
+      <div className="mystical-mist" />
+      <div className="ember-sparks" />
       
       {/* Enhanced Scene Description */}
-      <div className="game-content pt-24 pb-32 px-4">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border hover-mystical">
-          <Card className="card-scene max-w-3xl mx-auto">
-            <div className="p-6 md:p-8 space-y-6">
+          <Card className="max-w-3xl mx-auto max-h-[calc(100vh-16rem)] overflow-y-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
+            <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text animate-cinematic-pulse">
+                <h1 className="text-4xl font-decorative font-bold cinematic-text animate-mystical-pulse">
                   The Awakening
                 </h1>
                 <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full animate-glow-pulse" />
               </div>
               
               <div className="prose prose-invert max-w-none space-y-4">
-                <p className="body-dialogue text-muted-foreground">
+                <p className="text-muted-foreground leading-relaxed font-prose text-lg">
                   The <span className="text-primary-glow font-semibold">Sundering Echo</span> has passed, leaving Embervale forever changed. 
                   Ancient shards of power lie scattered across the realm, their whispers calling to those who would claim their secrets.
                 </p>
-                <p className="body-dialogue text-accent/80 italic">
+                <p className="text-accent/80 italic font-prose">
                   Your journey begins in the aftermath of transformation, where every choice will echo through eternity...
                 </p>
               </div>
               
               {/* Atmospheric Status Indicators */}
-              <div className="flex flex-col sm:flex-row justify-center sm:space-x-8 space-y-2 sm:space-y-0 pt-4 border-t border-border/30">
+              <div className="flex justify-center space-x-8 pt-4 border-t border-border/30">
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
                   <div className="w-3 h-3 bg-destructive rounded-full animate-ember-flicker" />
                   <span className="text-destructive/80">Realm: Sundered</span>

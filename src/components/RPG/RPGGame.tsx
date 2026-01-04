@@ -13,23 +13,45 @@ import { TutorialEnding } from './scenes/TutorialEnding';
 import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 import { HermitCave } from './scenes/HermitCave';
 import { NorthGate } from './scenes/NorthGate';
+import { MillersFarm } from './scenes/MillersFarm';
+import { CompanionKaelScene } from './scenes/CompanionKael';
+import { CompanionLyraScene } from './scenes/CompanionLyra';
+import { BanditCamp } from './scenes/BanditCamp';
+import { CrystalCaverns } from './scenes/CrystalCaverns';
 import { UISettingsProvider } from './UISettingsContext';
-import { createSaveGame } from '@/engine/save/saveManager';
-import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
-import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
+
+// Single source of truth for implemented scenes in the core renderer.
+const IMPLEMENTED_SCENES = new Set<string>([
+  'prologue-awakening',
+  'the-woundroot',
+  'thornwall-village',
+  'village-quest',
+  'skill-training',
+  'tutorial-ending',
+  'emberforge-ruins',
+  'hermit-cave',
+  'north-gate',
+  'millers-farm',
+  'companion-kael',
+  'companion-lyra',
+  'bandit-camp',
+  'crystal-caverns'
+]);
 
 function GameRenderer() {
-  const { state } = useGame();
+  const { state, dispatch } = useGame();
+
+  // If we ever end up with an unknown scene id during gameplay, recover
+  // gracefully by sending the player back to Thornwall instead of rendering
+  // a broken screen.
+  React.useEffect(() => {
+    if (state.gamePhase === 'gameplay' && !IMPLEMENTED_SCENES.has(state.currentScene)) {
+      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+    }
+  }, [state.gamePhase, state.currentScene, dispatch]);
 
   // Render current scene
   const renderScene = () => {
-    // First try the Embervale scene registry for data-driven / registered scenes
-    const RegisteredScene = getEmbervaleSceneComponent(state.currentScene);
-    if (RegisteredScene) {
-      return <RegisteredScene />;
-    }
-
-    // Fallback to the existing switch-based mapping for legacy scenes
     switch (state.currentScene) {
       case 'prologue-awakening':
         return <PrologueAwakening />;
@@ -49,16 +71,24 @@ function GameRenderer() {
         return <HermitCave />;
       case 'north-gate':
         return <NorthGate />;
+      case 'millers-farm':
+        return <MillersFarm />;
+      case 'companion-kael':
+        return <CompanionKaelScene />;
+      case 'companion-lyra':
+        return <CompanionLyraScene />;
+      case 'bandit-camp':
+        return <BanditCamp />;
+      case 'crystal-caverns':
+        return <CrystalCaverns />;
       default:
         return (
-          <div className="game-screen atmospheric-background floating-particles flex items-center justify-center">
-            <div className="game-content">
-              <div className="text-center space-y-4">
-                <h2 className="heading-scene text-primary">Scene Not Found</h2>
-                <p className="body-dialogue text-muted-foreground">
-                  The scene "{state.currentScene}" is not yet implemented.
-                </p>
-              </div>
+          <div className="min-h-screen atmospheric-background floating-particles flex items-center justify-center">
+            <div className="text-center space-y-4">
+              <h2 className="text-2xl font-bold text-primary">Scene Not Found</h2>
+              <p className="text-muted-foreground">
+                The scene "{state.currentScene}" is not yet implemented. Returning to Thornwall Village.
+              </p>
             </div>
           </div>
         );
@@ -73,14 +103,14 @@ function GameRenderer() {
           <MainMenu />
         </div>
       );
-
+    
     case 'character-creation':
       return (
         <div className="fixed inset-0 z-50 bg-background">
           <CharacterCreation />
         </div>
       );
-
+    
     case 'worldmap':
       return (
         <div className="fixed inset-0 z-40 bg-background">
@@ -88,7 +118,7 @@ function GameRenderer() {
           <WorldMap />
         </div>
       );
-
+    
     case 'gameplay':
       return (
         <div className="fixed inset-0 z-40 bg-background">
@@ -96,7 +126,7 @@ function GameRenderer() {
           {renderScene()}
         </div>
       );
-
+    
     default:
       return (
         <div className="fixed inset-0 z-50 bg-background">
@@ -109,38 +139,43 @@ function GameRenderer() {
 function GameWithSave() {
   const { state, dispatch } = useGame();
 
-  // Bridge story flags to derived main quest path and companion state
+  // Load saved game on first mount if we are still in the menu and a save exists
   React.useEffect(() => {
-    const { storyFlags, mainQuestPath, activeCompanions } = state;
+    if (state.gamePhase !== 'menu') return;
+    if (typeof window === 'undefined') return;
 
-    // Derive main quest path from high-level story flags
-    let derivedPath = mainQuestPath;
-    if (storyFlags.mainPathIndependent === true) {
-      derivedPath = 'independent';
-    } else if (storyFlags.soughtKnowledge === true) {
-      derivedPath = 'scaledchoir';
-    } else if (storyFlags.kaelJoined === true) {
-      derivedPath = 'emberguard';
+    let raw: string | null = null;
+    try {
+      raw = window.localStorage.getItem('embervale_pending_load');
+    } catch {
+      // If storage is blocked (e.g. Safari private mode or sandboxed iframe),
+      // bail out silently instead of crashing the app.
+      return;
     }
 
-    if (derivedPath !== mainQuestPath) {
-      dispatch({ type: 'SET_MAIN_QUEST_PATH', path: derivedPath });
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      dispatch({ type: 'LOAD_GAME', state: parsed });
+      window.localStorage.removeItem('embervale_pending_load');
+    } catch {
+      // Ignore malformed data or storage errors
+      try {
+        window.localStorage.removeItem('embervale_pending_load');
+      } catch {
+        // Ignore if removal also fails
+      }
     }
+  }, [state.gamePhase, dispatch]);
 
-    // Ensure Kael is in the active party if the narrative says he joined
-    if (storyFlags.kaelJoined === true && !activeCompanions.includes('kael')) {
-      dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
-    }
-  }, [state, dispatch]);
-
-  // Auto-save on any state change using the structured save system
+  // Auto-save on any state change
   React.useEffect(() => {
-    const saveManager = new LocalStorageSaveManager();
-    const save = createSaveGame(state, {
-      slotId: 'auto',
-      label: 'Auto Save',
-    });
-    void saveManager.saveSlot('auto', save);
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem('embervale_save', JSON.stringify(state));
+    } catch {
+      // Ignore storage errors
+    }
   }, [state]);
 
   return <GameRenderer />;

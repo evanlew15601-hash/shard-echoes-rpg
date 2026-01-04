@@ -58,7 +58,7 @@ const mapLocations: MapLocation[] = [
     name: "Miller's Homestead",
     description: 'Small farming compound by the creek. The family has lived here for three generations.',
     position: { x: 35, y: 40 }, // West of town, along the water
-    unlocked: false,
+    unlocked: true,
     type: 'side'
   },
 
@@ -86,7 +86,7 @@ const mapLocations: MapLocation[] = [
     name: 'The Wounded Knight',
     description: 'Kael recovers at the village inn, haunted by memories of his fallen order.',
     position: { x: 48, y: 52 }, // Very close to village center
-    unlocked: false,
+    unlocked: true,
     type: 'companion'
   },
   {
@@ -94,7 +94,7 @@ const mapLocations: MapLocation[] = [
     name: 'Forest Watcher',
     description: 'Lyra tends to the sacred grove, protecting ancient secrets from those who would exploit them.',
     position: { x: 28, y: 58 }, // Near the grove, but separate encounter
-    unlocked: false,
+    unlocked: true,
     type: 'companion'
   },
 
@@ -104,7 +104,7 @@ const mapLocations: MapLocation[] = [
     name: 'Thornbriar Bandits',
     description: 'Outlaws who prey on merchant caravans. Their camp blocks the main road north.',
     position: { x: 65, y: 25 }, // North mountain pass - blocking progress
-    unlocked: false,
+    unlocked: true,
     type: 'side'
   },
   {
@@ -112,7 +112,7 @@ const mapLocations: MapLocation[] = [
     name: 'Whispering Caverns',
     description: 'Natural cave system where shards grow wild. Beautiful but dangerous for the untrained.',
     position: { x: 40, y: 30 }, // Central-north, mountain access
-    unlocked: false,
+    unlocked: true,
     type: 'faction'
   },
 
@@ -144,7 +144,12 @@ export function WorldMap() {
     'tutorial-ending',
     'emberforge-ruins',
     'hermit-cave',
-    'north-gate'
+    'north-gate',
+    'millers-farm',
+    'companion-kael',
+    'companion-lyra',
+    'bandit-camp',
+    'crystal-caverns'
   ]);
 
   const closeMap = () => {
@@ -189,38 +194,22 @@ export function WorldMap() {
     }
   };
 
-  const getMarkerTypeClass = (type: MapLocation['type']) => {
-    switch (type) {
-      case 'main':
-        return 'map-marker--main';
-      case 'side':
-        return 'map-marker--side';
-      case 'faction':
-        return 'map-marker--faction';
-      case 'companion':
-        return 'map-marker--companion';
-      default:
-        return '';
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm">
-      <div className="game-screen">
+      <div className="relative w-full h-full">
         
         {/* Map Background */}
         <div 
-          className="game-background bg-cover bg-center opacity-35"
+          className="absolute inset-0 bg-cover bg-center opacity-30"
           style={{ backgroundImage: `url(${worldMapImage})` }}
         />
-        <div className="game-vignette" />
         
         {/* Header */}
         <div className="absolute top-4 left-4 right-4 z-10">
-          <Card className="map-frame">
+          <Card className="bg-card/90 backdrop-blur-sm border-primary/20">
             <div className="p-4 flex items-center justify-between gap-4">
               <div>
-                <h1 className="heading-scene text-foreground">Thornwall Valley</h1>
+                <h1 className="text-2xl font-bold text-foreground">Thornwall Valley</h1>
                 <p className="text-sm text-muted-foreground">
                   A remote frontier settlement at the edge of the known world
                 </p>
@@ -249,25 +238,16 @@ export function WorldMap() {
             const isCurrentLocation = state.currentScene === location.id;
             const isUnlockedFromState = state.unlockedScenes.includes(location.id);
             const isCompleted = state.completedScenes.includes(location.id);
-
-            // Special-case the north gate: it becomes available once the tutorial
-            // is completed, even if it wasn't explicitly unlocked as a scene.
-            const northGateUnlockedByStory =
-              location.id === 'north-gate' &&
-              state.storyFlags['tutorial-completed'] === true;
-
             const isUnlocked =
               worldMapUnlocked &&
-              (location.unlocked || isUnlockedFromState || northGateUnlockedByStory) &&
+              (location.unlocked || isUnlockedFromState) &&
               implementedScenes.has(location.id);
-
             const isClickable = isUnlocked && (!isCompleted || isCurrentLocation);
             const colorClass = getLocationColor({
               ...location,
               unlocked: isUnlocked,
               completed: isCompleted
             });
-            const markerTypeClass = getMarkerTypeClass(location.type);
 
             return (
               <button
@@ -283,7 +263,7 @@ export function WorldMap() {
                 disabled={!isClickable}
               >
                 {/* Location Pin with Special Grove Effects */}
-                <div className={`map-marker ${markerTypeClass} ${isUnlocked ? 'animate-float' : ''}`}>
+                <div className={`relative ${isUnlocked ? 'animate-float' : ''}`}>
                   <div
                     className={`
                     w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300
@@ -324,9 +304,9 @@ export function WorldMap() {
                 {/* Location Info Card */}
                 <Card
                   className={`
-                  map-tooltip
                   absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 w-48 
                   opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none
+                  bg-card/95 backdrop-blur-sm border-primary/20 shadow-deep
                   ${!isUnlocked ? 'hidden' : ''}
                 `}
                 >

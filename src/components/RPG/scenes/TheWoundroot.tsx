@@ -4,7 +4,6 @@ import { CombatSystem } from '../CombatSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
 import sceneHollowroot from '@/assets/scene-hollowroot.jpg';
-import { questIds } from '@/game-content/embervale/quests/questIds';
 
 export function TheWoundroot() {
   const { state, dispatch } = useGame();
@@ -17,28 +16,12 @@ export function TheWoundroot() {
     switch (currentPhase) {
       case 'approach':
         if (choiceId === 'examine-barrier') {
-          // Start Woundroot quest tracking when the player engages with the site
-          dispatch({
-            type: 'START_QUEST',
-            questId: questIds.WOUNDROOT_FORTRESS,
-            initialStageId: 'investigation',
-          });
           setScenePhase('barrier-discovery');
         } else if (choiceId === 'call-out') {
           dispatch({ type: 'ADJUST_MORALITY', value: 5 });
-          dispatch({
-            type: 'START_QUEST',
-            questId: questIds.WOUNDROOT_FORTRESS,
-            initialStageId: 'investigation',
-          });
           setScenePhase('kael-encounter');
         } else if (choiceId === 'force-entry') {
           dispatch({ type: 'ADJUST_MORALITY', value: -10 });
-          dispatch({
-            type: 'START_QUEST',
-            questId: questIds.WOUNDROOT_FORTRESS,
-            initialStageId: 'investigation',
-          });
           setScenePhase('corruption');
         }
         break;
@@ -114,11 +97,6 @@ export function TheWoundroot() {
             dispatch({ type: 'SET_STORY_FLAG', flag: 'learnedWoundOrigin', value: true });
           }
         }
-        dispatch({
-          type: 'ADVANCE_QUEST_STAGE',
-          questId: questIds.WOUNDROOT_FORTRESS,
-          stageId: 'discovery',
-        });
         setScenePhase('resolution');
         break;
 
@@ -152,15 +130,6 @@ export function TheWoundroot() {
           type: 'SET_STORY_FLAG',
           flag: 'woundrootQuestComplete',
           value: true
-        });
-        dispatch({
-          type: 'ADVANCE_QUEST_STAGE',
-          questId: questIds.WOUNDROOT_FORTRESS,
-          stageId: 'resolution',
-        });
-        dispatch({
-          type: 'COMPLETE_QUEST',
-          questId: questIds.WOUNDROOT_FORTRESS,
         });
         
         // Unlock next areas based on choices
@@ -427,10 +396,10 @@ export function TheWoundroot() {
   }
 
   return (
-    <div className="game-screen atmospheric-background">
+    <div className="min-h-screen atmospheric-background relative overflow-hidden">
       
       {/* Enhanced Mystical Background with Distortion Effects */}
-      <div className="game-background">
+      <div className="absolute inset-0">
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneHollowroot})` }}
@@ -439,51 +408,48 @@ export function TheWoundroot() {
           className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
           style={{ 
             backgroundImage: `url(${sceneHollowroot})`,
-            filter: 'blur(2px) hue-rotate(45deg) saturate(1.3) contrast(1.2)'
+            filter: 'blur(2px) hue-rotate(45deg) saturate(1.3) contrast(1.2)',
+            transform: 'scale(1.05)'
           }}
         />
         
         {/* Reality Distortion Effects */}
-        <div className="absolute inset-0 bg-gradient-to-br from-destructive/10 via-transparent to-primary/15 animate-glow-pulse" />
-        <div className="absolute inset-0 bg-gradient-radial from-transparent via-destructive/5 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-destructive/20 via-background/10 to-background/90" />
+        <div className="absolute inset-0 bg-gradient-to-br from-destructive/10 via-transparent to-primary/15 animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-radial from-transparent via-destructive/5 to-transparent animate-slow-pulse" />
       </div>
       
-      {/* Atmospheric Overlays */}
+      {/* Atmospheric Overlays with Enhanced Effects */}
+      <div className="absolute inset-0 bg-gradient-to-b from-destructive/20 via-background/10 to-background/90" />
       <div className="mystical-mist opacity-70" />
       
       {/* Floating Particles and Distortion Orbs */}
       <div className="floating-particles opacity-60" />
       <div className="absolute top-1/4 left-1/3 w-8 h-8 bg-destructive/30 rounded-full blur-md animate-float-orb" />
-      <div className="absolute top-2/3 right-1/4 w-6 h-6 bg-primary/40 rounded-full blur-sm" style={{ animation: 'float 50s ease-in-out infinite', animationDelay: '3s' }} />
+      <div className="absolute top-2/3 right-1/4 w-6 h-6 bg-primary/40 rounded-full blur-sm animate-slow-pulse" style={{ animationDelay: '3s' }} />
       <div className="absolute top-1/2 left-1/5 w-4 h-4 bg-destructive/50 rounded-full blur-lg animate-ping" style={{ animationDelay: '1.5s' }} />
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
       
       {/* Enhanced Scene Description */}
-      <div className="game-content pt-24 pb-32">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border hover-mystical">
-          <Card className="card-scene max-w-4xl mx-auto border-destructive/40">
+          <Card className="max-w-4xl mx-auto max-h-[calc(100vh-16rem)] overflow-y-auto bg-card/98 backdrop-blur-lg border-2 border-destructive/40 shadow-deep mystical-glow">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text text-destructive-foreground">
+                <h1 className="text-5xl font-decorative font-bold cinematic-text animate-pulse text-destructive-foreground">
                   The Woundroot Fortress
                 </h1>
-                <div className="w-56 h-1 bg-gradient-to-r from-destructive via-primary to-destructive mx-auto rounded-full" />
+                <div className="w-56 h-1 bg-gradient-to-r from-destructive via-primary to-destructive mx-auto rounded-full animate-pulse" />
                 <p className="text-sm font-fantasy text-destructive/80 italic">
                   "Ancient walls that guard forbidden sorrows"
                 </p>
               </div>
               
               <div className="prose prose-invert max-w-none space-y-4">
-                <p className="body-dialogue text-muted-foreground">
+                <p className="text-muted-foreground leading-relaxed font-prose text-lg">
                   This <span className="text-destructive font-semibold">fortress of sorrows</span> was built by ancient masons to contain something that should never be released. 
                   The <span className="text-primary-glow font-semibold">magical barriers</span> have stood for centuries, 
                   yet they recognize you as worthy of passage. The villagers speak of it only in whispers.
                 </p>
-                <p className="body-dialogue text-accent/80 italic">
+                <p className="text-accent/80 italic font-prose">
                   Whatever lies within these walls, it has been waiting for someone like you...
                 </p>
               </div>
