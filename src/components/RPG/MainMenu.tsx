@@ -3,32 +3,51 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useGame } from './GameProvider';
 import heroImage from '@/assets/embervale-hero.jpg';
+import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
 
 export function MainMenu() {
   const { dispatch } = useGame();
+  const [hasSave, setHasSave] = React.useState(false);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    const saveManager = new LocalStorageSaveManager();
+
+    saveManager
+      .loadSlot('auto')
+      .then((save) => {
+        if (!cancelled) {
+          setHasSave(!!save);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHasSave(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const startNewGame = () => {
     dispatch({ type: 'START_GAME' });
   };
 
-  const hasSave =
-    typeof window !== 'undefined' &&
-    !!window.localStorage.getItem('embervale_save');
-
   const continueGame = () => {
     if (!hasSave) return;
-    if (typeof window === 'undefined') return;
-    try {
-      const raw = window.localStorage.getItem('embervale_save');
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      // Stash the saved state for GameWithSave to pick up on next render
-      window.localStorage.setItem('embervale_pending_load', JSON.stringify(parsed));
-      // Trigger the game to move out of the menu; GameWithSave will then load the pending state
-      dispatch({ type: 'LOAD_GAME', state: parsed });
-    } catch {
-      // Ignore malformed saves
-    }
+    const saveManager = new LocalStorageSaveManager();
+
+    void saveManager
+      .loadSlot('auto')
+      .then((save) => {
+        if (!save) return;
+        dispatch({ type: 'LOAD_GAME', state: save.state });
+      })
+      .catch(() => {
+        // Ignore load errors; button will remain enabled until the next refresh
+      });
   };
 
   return (

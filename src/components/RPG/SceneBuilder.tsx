@@ -1,45 +1,18 @@
 import React from 'react';
-import { GameState, useGame, Consequence } from './GameProvider';
-import { AdvancedChoice, AdvancedChoiceBuilder, ChoiceEngine } from './ChoiceEngine';
+import { useGame } from './GameProvider';
+import type { GameState, Consequence } from '@/engine/state/gameState';
+import type { SceneDefinition, SceneConfig } from '@/engine/narrative/scenes';
+import {
+  createSceneRuntime,
+  getPhaseEnterConsequences,
+  handleChoice as engineHandleChoice,
+} from '@/engine/narrative/sceneEngine';
+import { AdvancedChoiceBuilder, ChoiceEngine } from './ChoiceEngine';
 import { DialogueSystem } from './DialogueSystem';
 import { Card } from '@/components/ui/card';
 
-// Scene Configuration Types
-export interface SceneConfig {
-  id: string;
-  title: string;
-  backgroundImage: string;
-  atmosphereType: 'mystical' | 'dark' | 'ancient' | 'corrupted' | 'peaceful';
-  description: string;
-  lore: string;
-  statusIndicators: Array<{
-    label: string;
-    color: string;
-    animation: string;
-  }>;
-}
-
-export interface ScenePhase {
-  id: string;
-  speaker: string;
-  background?: string;
-  text: string | ((state: GameState) => string);
-  choices: AdvancedChoice[];
-  onEnter?: (state: GameState) => Consequence[];
-  onChoice?: (choiceId: string, state: GameState) => {
-    consequences: Consequence[];
-    nextPhase?: string;
-    nextScene?: string;
-  };
-}
-
-export interface SceneDefinition {
-  config: SceneConfig;
-  phases: ScenePhase[];
-  initialPhase: string;
-  onSceneEnter?: (state: GameState) => Consequence[];
-  onSceneExit?: (state: GameState) => Consequence[];
-}
+// Re-export core scene types for existing imports in scene components.
+export type { SceneDefinition } from '@/engine/narrative/scenes';
 
 // Scene Builder Component
 interface SceneBuilderProps {
@@ -61,11 +34,11 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   }, []);
   
   const handleChoice = (choiceId: string) => {
-    const phase = sceneDefinition.phases.find(p => p.id === currentPhase);
+    const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
     if (!phase) return;
 
     // Find the underlying AdvancedChoice definition for potential skill checks
-    const baseChoice = phase.choices.find(c => c.id === choiceId);
+    const baseChoice = phase.choices.find((c) => c.id === choiceId);
 
     // Resolve skill checks, if any
     if (baseChoice?.skillCheck) {
@@ -78,53 +51,68 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
         : (skillCheck.failureConsequences as Consequence[]);
 
       if (extraConsequences.length > 0) {
-        dispatch({ type: 'APPLY_CONSEQUENCES', consequences: extraConsequences });
+        dispatch({
+          type: 'APPLY_CONSEQUENCES',
+          consequences: extraConsequences,
+        });
       }
     }
 
-    if (!phase.onChoice) return;
-    
-    const result = phase.onChoice(choiceId, state);
-    
-    // Apply consequences from the scene definition
+    const runtime = {
+      scene: sceneDefinition,
+      currentPhaseId: currentPhase,
+    };
+
+    const result = engineHandleChoice(runtime, choiceId, state);
+
     if (result.consequences.length > 0) {
-      dispatch({ type: 'APPLY_CONSEQUENCES', consequences: result.consequences });
+      dispatch({
+        type: 'APPLY_CONSEQUENCES',
+        consequences: result.consequences,
+      });
     }
-    
-    // Handle phase transition
-    if (result.nextPhase) {
-      setCurrentPhase(result.nextPhase);
+
+    if (result.runtime.currentPhaseId !== currentPhase) {
+      setCurrentPhase(result.runtime.currentPhaseId);
     }
-    
-    // Handle scene transition
+
     if (result.nextScene) {
-      // Mark current scene as completed
-      dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
+      dispatch({
+        type: 'COMPLETE_SCENE',
+        scene: sceneDefinition.config.id,
+      });
       dispatch({ type: 'SET_SCENE', scene: result.nextScene });
     }
   };
   
-  const currentPhaseData = sceneDefinition.phases.find(p => p.id === currentPhase);
+  const currentPhaseData = sceneDefinition.phases.find(
+    (p) => p.id === currentPhase,
+  );
   if (!currentPhaseData) return null;
-  
-  // Apply phase enter consequences
+
+  // Apply phase enter consequences via the engine helper
   React.useEffect(() => {
-    if (currentPhaseData.onEnter) {
-      const consequences = currentPhaseData.onEnter(state);
-      if (consequences.length > 0) {
-        dispatch({ type: 'APPLY_CONSEQUENCES', consequences });
-      }
+    const runtime = createSceneRuntime(sceneDefinition);
+    const { consequences } = getPhaseEnterConsequences(
+      { ...runtime, currentPhaseId: currentPhase },
+      state,
+    );
+    if (consequences.length > 0) {
+      dispatch({ type: 'APPLY_CONSEQUENCES', consequences });
     }
-  }, [currentPhase]);
-  
+  }, [currentPhase, dispatch, sceneDefinition, state]);
+
   // Process text (can be function or string)
   const text = typeof currentPhaseData.text === 'function' 
     ? currentPhaseData.text(state)
     : currentPhaseData.text;
   
   // Filter and build choices
-  const availableChoices = AdvancedChoiceBuilder.filterVisibleChoices(currentPhaseData.choices, state);
-  
+  const availableChoices = AdvancedChoiceBuilder.filterVisibleChoices(
+    currentPhaseData.choices,
+    state,
+  );
+
   // Get atmosphere classes
   const atmosphereClasses = getAtmosphereClasses(sceneDefinition.config.atmosphereType);
   
@@ -251,20 +239,30 @@ export const SceneUtils = {
   createChoiceRequirement: (type: string, value: any, operator?: string): any => ({
     type,
     value,
-    operator
+    operator,
   }),
-  
-  createConsequence: (type: string, target: string, value: any, operator?: string): Consequence => ({
+
+  createConsequence: (
+    type: string,
+    target: string,
+    value: any,
+    operator?: string,
+  ): Consequence => ({
     type: type as any,
     target,
     value,
-    operator: operator as any
+    operator: operator as any,
   }),
-  
-  createSkillCheck: (skill: string, difficulty: number, successConsequences: Consequence[], failureConsequences: Consequence[]) => ({
+
+  createSkillCheck: (
+    skill: string,
+    difficulty: number,
+    successConsequences: Consequence[],
+    failureConsequences: Consequence[],
+  ) => ({
     skill: skill as any,
     difficulty,
     successConsequences,
-    failureConsequences
-  })
+    failureConsequences,
+  }),
 };

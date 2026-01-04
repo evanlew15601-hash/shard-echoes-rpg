@@ -14,12 +14,22 @@ import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 import { HermitCave } from './scenes/HermitCave';
 import { NorthGate } from './scenes/NorthGate';
 import { UISettingsProvider } from './UISettingsContext';
+import { createSaveGame } from '@/engine/save/saveManager';
+import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
+import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
 
 function GameRenderer() {
   const { state } = useGame();
 
   // Render current scene
   const renderScene = () => {
+    // First try the Embervale scene registry for data-driven / registered scenes
+    const RegisteredScene = getEmbervaleSceneComponent(state.currentScene);
+    if (RegisteredScene) {
+      return <RegisteredScene />;
+    }
+
+    // Fallback to the existing switch-based mapping for legacy scenes
     switch (state.currentScene) {
       case 'prologue-awakening':
         return <PrologueAwakening />;
@@ -97,32 +107,16 @@ function GameRenderer() {
 }
 
 function GameWithSave() {
-  const { state, dispatch } = useGame();
+  const { state } = useGame();
 
-  // Load saved game on first mount if we are still in the menu and a save exists
+  // Auto-save on any state change using the structured save system
   React.useEffect(() => {
-    if (state.gamePhase !== 'menu') return;
-    if (typeof window === 'undefined') return;
-    const raw = window.localStorage.getItem('embervale_pending_load');
-    if (!raw) return;
-    try {
-      const parsed = JSON.parse(raw);
-      dispatch({ type: 'LOAD_GAME', state: parsed });
-      window.localStorage.removeItem('embervale_pending_load');
-    } catch {
-      // Ignore malformed data
-      window.localStorage.removeItem('embervale_pending_load');
-    }
-  }, [state.gamePhase, dispatch]);
-
-  // Auto-save on any state change
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem('embervale_save', JSON.stringify(state));
-    } catch {
-      // Ignore storage errors
-    }
+    const saveManager = new LocalStorageSaveManager();
+    const save = createSaveGame(state, {
+      slotId: 'auto',
+      label: 'Auto Save',
+    });
+    void saveManager.saveSlot('auto', save);
   }, [state]);
 
   return <GameRenderer />;

@@ -19,6 +19,8 @@ import portrait10 from '@/assets/portrait-10.jpg';
 import portrait11 from '@/assets/portrait-11.jpg';
 import portrait12 from '@/assets/portrait-12.jpg';
 import { useUISettings } from './UISettingsContext';
+import { questIds } from '@/game-content/embervale/quests/questIds';
+import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -61,33 +63,101 @@ export function GameUI() {
     state.storyFlags['tutorial-completed'] === true;
 
   // Quest tracking for tutorial/early-game content
+  const woundrootEngineCompleted = state.quests.completed.includes(
+    questIds.WOUNDROOT_FORTRESS,
+  );
+  const woundrootEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.WOUNDROOT_FORTRESS,
+  );
+
   const woundrootCompleted =
     state.storyFlags.woundrootQuestComplete === true ||
-    state.completedScenes.includes('the-woundroot');
-  const woundrootKnown = state.unlockedScenes.includes('the-woundroot');
+    state.completedScenes.includes('the-woundroot') ||
+    woundrootEngineCompleted;
+  const woundrootKnown =
+    state.unlockedScenes.includes('the-woundroot') ||
+    woundrootEngineActive ||
+    woundrootEngineCompleted;
+
+  const villageQuestEngineCompleted = state.quests.completed.includes(
+    questIds.VILLAGE_INVESTIGATION,
+  );
+  const villageQuestEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.VILLAGE_INVESTIGATION,
+  );
+  const villageQuestEngineProgress = state.quests.active.find(
+    (q) => q.questId === questIds.VILLAGE_INVESTIGATION,
+  );
 
   const villageQuestCompleted =
     state.storyFlags.villageQuestComplete === true ||
-    state.completedScenes.includes('village-quest');
-  const villageQuestKnown = state.unlockedScenes.includes('village-quest');
+    state.completedScenes.includes('village-quest') ||
+    villageQuestEngineCompleted;
+
+  const villageQuestKnown =
+    state.unlockedScenes.includes('village-quest') ||
+    villageQuestEngineActive ||
+    villageQuestEngineCompleted;
+
+  const villageQuestDef = getQuestDefinition(questIds.VILLAGE_INVESTIGATION);
+  const villageQuestStage =
+    villageQuestDef &&
+    villageQuestEngineProgress &&
+    villageQuestDef.stages.find(
+      (stage) => stage.id === villageQuestEngineProgress.currentStageId,
+    );
+
+  const woundrootQuestDef = getQuestDefinition(questIds.WOUNDROOT_FORTRESS);
+  const hermitQuestDef = getQuestDefinition(questIds.HERMIT_WISDOM);
+  const emberforgeQuestDef = getQuestDefinition(questIds.EMBERFORGE_RUINS);
+  const trainingQuestDef = getQuestDefinition(questIds.TRAINING_GROUNDS);
+
+  const hermitEngineCompleted = state.quests.completed.includes(
+    questIds.HERMIT_WISDOM,
+  );
+  const hermitEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.HERMIT_WISDOM,
+  );
 
   const hermitQuestStarted =
     state.storyFlags.hermitQuestStarted === true ||
-    state.unlockedScenes.includes('hermit-cave');
-  const hermitQuestCompleted = state.storyFlags.hermitQuestComplete === true;
+    state.unlockedScenes.includes('hermit-cave') ||
+    hermitEngineActive ||
+    hermitEngineCompleted;
+  const hermitQuestCompleted =
+    state.storyFlags.hermitQuestComplete === true || hermitEngineCompleted;
+
+  const emberforgeEngineCompleted = state.quests.completed.includes(
+    questIds.EMBERFORGE_RUINS,
+  );
+  const emberforgeEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.EMBERFORGE_RUINS,
+  );
 
   const emberforgeQuestStarted =
     state.storyFlags.emberforgeQuestStarted === true ||
-    state.unlockedScenes.includes('emberforge-ruins');
+    state.unlockedScenes.includes('emberforge-ruins') ||
+    emberforgeEngineActive ||
+    emberforgeEngineCompleted;
   const emberforgeQuestCompleted =
     state.storyFlags.emberforgeQuestComplete === true ||
-    state.completedScenes.includes('emberforge-ruins');
+    state.completedScenes.includes('emberforge-ruins') ||
+    emberforgeEngineCompleted;
+
+  const trainingEngineCompleted = state.quests.completed.includes(
+    questIds.TRAINING_GROUNDS,
+  );
+  const trainingEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.TRAINING_GROUNDS,
+  );
 
   const trainingQuestStarted =
     state.storyFlags.trainingQuestStarted === true ||
-    state.unlockedScenes.includes('skill-training');
+    state.unlockedScenes.includes('skill-training') ||
+    trainingEngineActive ||
+    trainingEngineCompleted;
   const trainingQuestCompleted =
-    state.storyFlags.trainingQuestComplete === true;
+    state.storyFlags.trainingQuestComplete === true || trainingEngineCompleted;
 
   // Visual feedback for key stat changes
   const [hpPulse, setHpPulse] = React.useState(false);
@@ -150,6 +220,7 @@ export function GameUI() {
     label: string;
     type: 'main' | 'side';
     status: 'active' | 'completed';
+    stageLabel?: string;
   };
 
   const questEntries: QuestEntry[] = [];
@@ -157,7 +228,7 @@ export function GameUI() {
   if (woundrootKnown) {
     questEntries.push({
       id: 'woundroot',
-      label: 'Woundroot Fortress',
+      label: woundrootQuestDef?.name ?? 'Woundroot Fortress',
       type: 'main',
       status: woundrootCompleted ? 'completed' : 'active'
     });
@@ -166,16 +237,17 @@ export function GameUI() {
   if (villageQuestKnown) {
     questEntries.push({
       id: 'village-quest',
-      label: 'Village Investigation',
+      label: villageQuestDef?.name ?? 'Village Investigation',
       type: 'main',
-      status: villageQuestCompleted ? 'completed' : 'active'
+      status: villageQuestCompleted ? 'completed' : 'active',
+      stageLabel: villageQuestStage?.label
     });
   }
 
   if (hermitQuestStarted) {
     questEntries.push({
       id: 'hermit',
-      label: 'Hermit’s Wisdom',
+      label: hermitQuestDef?.name ?? 'Hermit’s Wisdom',
       type: 'side',
       status: hermitQuestCompleted ? 'completed' : 'active'
     });
@@ -184,7 +256,7 @@ export function GameUI() {
   if (emberforgeQuestStarted) {
     questEntries.push({
       id: 'emberforge',
-      label: 'Emberforge Ruins',
+      label: emberforgeQuestDef?.name ?? 'Emberforge Ruins',
       type: 'side',
       status: emberforgeQuestCompleted ? 'completed' : 'active'
     });
@@ -193,7 +265,7 @@ export function GameUI() {
   if (trainingQuestStarted) {
     questEntries.push({
       id: 'training',
-      label: 'Training Grounds',
+      label: trainingQuestDef?.name ?? 'Training Grounds',
       type: 'side',
       status: trainingQuestCompleted ? 'completed' : 'active'
     });
@@ -497,6 +569,11 @@ export function GameUI() {
                         >
                           <span className="text-foreground">
                             {quest.label}
+                            {quest.stageLabel && quest.status !== 'completed' && (
+                              <span className="ml-1 text-[9px] md:text-[10px] text-muted-foreground">
+                                · {quest.stageLabel}
+                              </span>
+                            )}
                           </span>
                           <Badge
                             variant={quest.status === 'completed' ? 'outline' : 'secondary'}

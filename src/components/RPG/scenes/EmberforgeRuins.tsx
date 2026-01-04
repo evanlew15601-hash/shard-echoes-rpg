@@ -1,6 +1,8 @@
 import React from 'react';
 import { SceneBuilder, SceneDefinition, SceneUtils } from '../SceneBuilder';
 import sceneImage from '@/assets/scene-emberforge.jpg';
+import { useGame } from '../GameProvider';
+import { questIds } from '@/game-content/embervale/quests/questIds';
 
 const emberforgeSceneDefinition: SceneDefinition = {
   config: {
@@ -292,5 +294,45 @@ The flames seem to burn brighter as you prepare to leave, as if acknowledging yo
 };
 
 export function EmberforgeRuins() {
-  return <SceneBuilder sceneDefinition={emberforgeSceneDefinition} />;
+  const { state, dispatch } = useGame();
+
+  // Start Emberforge Ruins quest when the quest is marked as started
+  React.useEffect(() =&gt; {
+    if (
+      state.storyFlags.emberforgeQuestStarted === true &amp;&amp;
+      !state.quests.active.some((q) =&gt; q.questId === questIds.EMBERFORGE_RUINS) &amp;&amp;
+      !state.quests.completed.includes(questIds.EMBERFORGE_RUINS)
+    ) {
+      dispatch({
+        type: 'START_QUEST',
+        questId: questIds.EMBERFORGE_RUINS,
+        initialStageId: 'investigation',
+      });
+    }
+  }, [
+    state.storyFlags.emberforgeQuestStarted,
+    state.quests.active,
+    state.quests.completed,
+    dispatch,
+  ]);
+
+  // Complete Emberforge Ruins quest when the completion flag is set
+  React.useEffect(() =&gt; {
+    if (
+      state.storyFlags.emberforgeQuestComplete === true &amp;&amp;
+      !state.quests.completed.includes(questIds.EMBERFORGE_RUINS)
+    ) {
+      dispatch({
+        type: 'ADVANCE_QUEST_STAGE',
+        questId: questIds.EMBERFORGE_RUINS,
+        stageId: 'resolution',
+      });
+      dispatch({
+        type: 'COMPLETE_QUEST',
+        questId: questIds.EMBERFORGE_RUINS,
+      });
+    }
+  }, [state.storyFlags.emberforgeQuestComplete, state.quests.completed, dispatch]);
+
+  return &lt;SceneBuilder sceneDefinition={emberforgeSceneDefinition} /&gt;;
 }

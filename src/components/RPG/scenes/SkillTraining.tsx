@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Sword, Eye, Heart, Zap, Users } from 'lucide-react';
 import sceneTraining from '@/assets/scene-emberforge.jpg';
+import { questIds } from '@/game-content/embervale/quests/questIds';
 
 export function SkillTraining() {
   const { state, dispatch } = useGame();
@@ -14,14 +15,32 @@ export function SkillTraining() {
   const [selectedSkill, setSelectedSkill] = useState<keyof typeof state.skills | null>(null);
   const [trainingProgress, setTrainingProgress] = useState(0);
 
-  // Mark this as a side-quest style path when first entered
+  // Mark this as a side-quest style path and start the Training Grounds quest when first entered
   useEffect(() => {
-    dispatch({
-      type: 'SET_STORY_FLAG',
-      flag: 'trainingQuestStarted',
-      value: true
-    });
-  }, [dispatch]);
+    if (state.storyFlags.trainingQuestStarted !== true) {
+      dispatch({
+        type: 'SET_STORY_FLAG',
+        flag: 'trainingQuestStarted',
+        value: true
+      });
+    }
+
+    if (
+      !state.quests.active.some((q) => q.questId === questIds.TRAINING_GROUNDS) &&
+      !state.quests.completed.includes(questIds.TRAINING_GROUNDS)
+    ) {
+      dispatch({
+        type: 'START_QUEST',
+        questId: questIds.TRAINING_GROUNDS,
+        initialStageId: 'briefing',
+      });
+    }
+  }, [
+    state.storyFlags.trainingQuestStarted,
+    state.quests.active,
+    state.quests.completed,
+    dispatch,
+  ]);
 
   const skillInfo = {
     combat: {
@@ -86,6 +105,15 @@ export function SkillTraining() {
           type: 'SET_STORY_FLAG',
           flag: 'trainingQuestComplete',
           value: true
+        });
+        dispatch({
+          type: 'ADVANCE_QUEST_STAGE',
+          questId: questIds.TRAINING_GROUNDS,
+          stageId: 'resolution',
+        });
+        dispatch({
+          type: 'COMPLETE_QUEST',
+          questId: questIds.TRAINING_GROUNDS,
         });
         // Do not mark the training grounds as a completed scene so it remains revisitable.
         dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
