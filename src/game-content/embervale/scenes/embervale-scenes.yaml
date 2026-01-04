@@ -253,7 +253,10 @@ scenes:
           - id: return-thornwall
             text: Return to Thornwall Village.
             type: default
-            nextScene: thornwall-village
+            consequences:
+              - type: scene
+                target: set
+                value: thornwall-village
           - id: open-map
             text: Study your map and consider where to travel next.
             type: insight
@@ -261,7 +264,10 @@ scenes:
               - type: flag
                 flag: tutorial-completed
                 value: true
-            nextScene: worldmap
+            consequences:
+              - type: gamePhase
+                target: set
+                value: worldmap
 
   - id: tutorial-ending
     config:
@@ -307,4 +313,9 @@ scenes:
               - type: flag
                 target: worldMapUnlocked
                 value: true
-            nextScene: worldmap
+              - type: scene
+                target: unlock
+                value: north-gate
+              - type: gamePhase
+                target: set
+                value: worldmap

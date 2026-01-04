@@ -1,4 +1,5 @@
 import type { GameState, Skills, Equipment, Consequence } from '@/engine/state/gameState';
+import { startQuest, advanceQuestStage, completeQuest } from '@/engine/narrative/quests';
 
 /**
  * Apply a list of narrative consequences to the given GameState, returning
@@ -102,6 +103,145 @@ export function applyConsequences(
           [consequence.target]: consequence.value,
         };
         break;
+
+      case 'scene': {
+        const sceneId = consequence.value as string;
+        switch (consequence.target) {
+          case 'set':
+            newState = {
+              ...newState,
+              currentScene: sceneId,
+              sceneHistory: [...newState.sceneHistory, sceneId],
+            };
+            break;
+          case 'unlock':
+            if (!newState.unlockedScenes.includes(sceneId)) {
+              newState = {
+                ...newState,
+                unlockedScenes: [...newState.unlockedScenes, sceneId],
+              };
+            }
+            break;
+          case 'complete':
+            if (!newState.completedScenes.includes(sceneId)) {
+              newState = {
+                ...newState,
+                completedScenes: [...newState.completedScenes, sceneId],
+              };
+            }
+            break;
+        }
+        break;
+      }
+
+      case 'quest': {
+        const payload = consequence.value as {
+          id?: string;
+          stageId?: string;
+        };
+
+        switch (consequence.target) {
+          case 'start':
+            if (payload && typeof payload.id === 'string') {
+              newState = startQuest(
+                newState,
+                payload.id,
+                payload.stageId ?? null,
+              );
+            }
+            break;
+          case 'advance':
+            if (
+              payload &&
+              typeof payload.id === 'string' &&
+              typeof payload.stageId === 'string'
+            ) {
+              newState = advanceQuestStage(
+                newState,
+                payload.id,
+                payload.stageId,
+              );
+            }
+            break;
+          case 'complete':
+            if (typeof consequence.value === 'string') {
+              newState = completeQuest(
+                newState,
+                consequence.value as string,
+              );
+            } else if (payload && typeof payload.id === 'string') {
+              newState = completeQuest(newState, payload.id);
+            }
+            break;
+        }
+        break;
+      }
+
+      case 'gamePhase': {
+        if (consequence.target === 'set') {
+          newState = {
+            ...newState,
+            gamePhase: consequence.value as GameState['gamePhase'],
+          };
+        }
+        break;
+      }
+
+      case 'skillPoints': {
+        if (consequence.target === 'adjust') {
+          const delta = Number(consequence.value) || 0;
+          newState = {
+            ...newState,
+            skillPoints: Math.max(0, newState.skillPoints + delta),
+          };
+        }
+        break;
+      }
+
+      case 'companion': {
+        const value = consequence.value as any;
+
+        if (consequence.target === 'add' && typeof value === 'string') {
+          if (!newState.activeCompanions.includes(value)) {
+            newState = {
+              ...newState,
+              activeCompanions: [...newState.activeCompanions, value],
+            };
+          }
+        } else if (
+          consequence.target === 'remove' &&
+          typeof value === 'string'
+        ) {
+          newState = {
+            ...newState,
+            activeCompanions: newState.activeCompanions.filter(
+              (companionId) => companionId !== value,
+            ),
+          };
+        } else if (
+          consequence.target === 'loyalty' &&
+          value &&
+          typeof value.id === 'string'
+        ) {
+          const { id, delta } = value as { id: string; delta: number };
+          const companionKey = `companion${
+            id.charAt(0).toUpperCase() + id.slice(1)
+          }Loyalty` as keyof GameState;
+
+          newState = {
+            ...newState,
+            [companionKey]: Math.max(
+              0,
+              Math.min(
+                100,
+                (newState[companionKey] as number) +
+                  (typeof delta === 'number' ? delta : 0),
+              ),
+            ),
+          };
+        }
+        break;
+      }
     }
   }
 
