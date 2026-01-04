@@ -110,9 +110,18 @@ scenes:
                 target: emberguard
                 value: 15
                 operator: '+'
+              - type: companion
+                target: add
+                value: kael
               - type: flag
                 target: kaelJoined
                 value: true
+              - type: mainPath
+                target: set
+                value: emberguard
+              - type: scene
+                target: unlock
+                value: thornwall-village
             nextScene: thornwall-village
           - id: explore
             text: Explore the changed lands alone for a while before settling anywhere.
@@ -121,6 +130,12 @@ scenes:
               - type: flag
                 target: mainPathIndependent
                 value: true
+              - type: mainPath
+                target: set
+                value: independent
+              - type: scene
+                target: unlock
+                value: thornwall-village
             nextScene: thornwall-village
           - id: information
             text: Ask about the Scaled Choir and their discovery.
@@ -133,6 +148,12 @@ scenes:
               - type: flag
                 target: soughtKnowledge
                 value: true
+              - type: mainPath
+                target: set
+                value: scaledchoir
+              - type: scene
+                target: unlock
+                value: thornwall-village
             nextScene: thornwall-village
 
   - id: thornwall-village

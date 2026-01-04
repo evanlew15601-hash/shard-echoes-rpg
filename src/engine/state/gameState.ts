@@ -65,7 +65,8 @@ export interface Consequence {
     | 'scene'
     | 'quest'
     | 'gamePhase'
-    | 'skillPoints';
+    | 'skillPoints'
+    | 'mainPath';
   target: string;
   value: any;
   operator?: '+' | '-' | '=';

@@ -242,6 +242,25 @@ export function applyConsequences(
         }
         break;
       }
+
+      case 'mainPath': {
+        if (consequence.target === 'set') {
+          const value = consequence.value as GameState['mainQuestPath'];
+          if (
+            value === 'emberguard' ||
+            value === 'scaledchoir' ||
+            value === 'independent' ||
+            value === 'voidwalker' ||
+            value === null
+          ) {
+            newState = {
+              ...newState,
+              mainQuestPath: value,
+            };
+          }
+        }
+        break;
+      }
     }
   }
 
