@@ -442,6 +442,12 @@ All colors MUST be HSL.
     @apply min-h-screen relative overflow-hidden flex flex-col bg-background text-foreground;
   }
 
+  /* In mobile UI scale, allow vertical scrolling so bottom buttons remain reachable */
+  :root[data-ui-scale='mobile'] .game-screen {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
   .game-background {
     @apply absolute inset-0 overflow-hidden;
     z-index: 0;
@@ -534,6 +540,12 @@ All colors MUST be HSL.
     padding-bottom: 0.75rem;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
+  }
+
+  /* Slightly tighter HUD padding on mobile so it occupies less vertical space */
+  :root[data-ui-scale='mobile'] .hud-layer {
+    padding-top: 0.25rem;
+    padding-bottom: 0.5rem;
   }
 
   .hud-layer::after {
