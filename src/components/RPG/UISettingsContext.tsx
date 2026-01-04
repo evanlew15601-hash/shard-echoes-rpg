@@ -33,8 +33,17 @@ function getInitialScale(): UiScale {
     // Ignore storage errors and fall back to a sensible default
   }
 
-  // Default to a more compact UI on small screens so the layout feels less cluttered
-  return window.innerWidth < 768 ? 'compact' : 'standard';
+  // Default scales based on viewport width:
+  // - Phones: dedicated mobile layout
+  // - Small laptops / tablets: compact but still close to desktop
+  // - Larger screens: standard
+  if (window.innerWidth < 640) {
+    return 'mobile';
+  }
+  if (window.innerWidth < 1024) {
+    return 'compact';
+  }
+  return 'standard';
 }
 
 function getInitialEffectsMode(): EffectsMode {
