@@ -193,11 +193,11 @@ All colors MUST be HSL.
       hsl(var(--primary-glow)), 
       hsl(var(--primary))
     );
-    background-size: 200% auto;
+    background-size: 300% auto;
     color: transparent;
     -webkit-background-clip: text;
     background-clip: text;
-    animation: shimmer 3s ease-in-out infinite;
+    animation: shimmer 6s ease-in-out infinite;
   }
 
   .atmospheric-background {
@@ -294,21 +294,16 @@ All colors MUST be HSL.
   /* Advanced Typography Effects */
   .glow-text {
     color: hsl(var(--primary-glow));
-    text-shadow: 
-      0 0 5px hsl(var(--primary-glow)),
-      0 0 10px hsl(var(--primary-glow)),
-      0 0 15px hsl(var(--primary-glow)),
-      0 0 20px hsl(var(--primary));
-    animation: text-glow 3s ease-in-out infinite;
+    text-shadow:
+      0 0 6px hsl(var(--primary-glow) / 0.7),
+      0 0 18px hsl(var(--primary) / 0.5);
   }
 
   .ember-text {
     color: hsl(var(--secondary));
-    text-shadow: 
-      0 0 5px hsl(var(--secondary)),
-      0 0 10px hsl(var(--secondary)),
-      0 0 15px hsl(var(--accent));
-    animation: ember-flicker 2s ease-in-out infinite;
+    text-shadow:
+      0 0 6px hsl(var(--secondary) / 0.7),
+      0 0 16px hsl(var(--accent) / 0.5);
   }
 
   /* Pixel Art Enhancements */
@@ -627,6 +622,20 @@ All colors MUST be HSL.
     );
     opacity: 0.85;
     pointer-events: none;
+  }
+
+  .menu-panel::after,
+  .card-scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 20% 0%, hsl(var(--foreground) / 0.06) 0, transparent 55%),
+      radial-gradient(circle at 80% 100%, hsl(var(--foreground) / 0.04) 0, transparent 60%),
+      linear-gradient(135deg, hsl(0 0% 100% / 0.03), hsl(0 0% 0% / 0.04));
+    mix-blend-mode: soft-light;
+    opacity: 0.5;
   }
 
   .card-scene {
