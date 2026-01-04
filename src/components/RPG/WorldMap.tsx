@@ -58,7 +58,7 @@ const mapLocations: MapLocation[] = [
     name: "Miller's Homestead",
     description: 'Small farming compound by the creek. The family has lived here for three generations.',
     position: { x: 35, y: 40 }, // West of town, along the water
-    unlocked: false,
+    unlocked: true,
     type: 'side'
   },
 
@@ -86,7 +86,7 @@ const mapLocations: MapLocation[] = [
     name: 'The Wounded Knight',
     description: 'Kael recovers at the village inn, haunted by memories of his fallen order.',
     position: { x: 48, y: 52 }, // Very close to village center
-    unlocked: false,
+    unlocked: true,
     type: 'companion'
   },
   {
@@ -94,7 +94,7 @@ const mapLocations: MapLocation[] = [
     name: 'Forest Watcher',
     description: 'Lyra tends to the sacred grove, protecting ancient secrets from those who would exploit them.',
     position: { x: 28, y: 58 }, // Near the grove, but separate encounter
-    unlocked: false,
+    unlocked: true,
     type: 'companion'
   },
 
@@ -104,7 +104,7 @@ const mapLocations: MapLocation[] = [
     name: 'Thornbriar Bandits',
     description: 'Outlaws who prey on merchant caravans. Their camp blocks the main road north.',
     position: { x: 65, y: 25 }, // North mountain pass - blocking progress
-    unlocked: false,
+    unlocked: true,
     type: 'side'
   },
   {
@@ -112,7 +112,7 @@ const mapLocations: MapLocation[] = [
     name: 'Whispering Caverns',
     description: 'Natural cave system where shards grow wild. Beautiful but dangerous for the untrained.',
     position: { x: 40, y: 30 }, // Central-north, mountain access
-    unlocked: false,
+    unlocked: true,
     type: 'faction'
   },
 

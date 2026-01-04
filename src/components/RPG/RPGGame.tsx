@@ -20,8 +20,35 @@ import { BanditCamp } from './scenes/BanditCamp';
 import { CrystalCaverns } from './scenes/CrystalCaverns';
 import { UISettingsProvider } from './UISettingsContext';
 
+// Single source of truth for implemented scenes in the core renderer.
+const IMPLEMENTED_SCENES = new Set<string>([
+  'prologue-awakening',
+  'the-woundroot',
+  'thornwall-village',
+  'village-quest',
+  'skill-training',
+  'tutorial-ending',
+  'emberforge-ruins',
+  'hermit-cave',
+  'north-gate',
+  'millers-farm',
+  'companion-kael',
+  'companion-lyra',
+  'bandit-camp',
+  'crystal-caverns'
+]);
+
 function GameRenderer() {
-  const { state } = useGame();
+  const { state, dispatch } = useGame();
+
+  // If we ever end up with an unknown scene id during gameplay, recover
+  // gracefully by sending the player back to Thornwall instead of rendering
+  // a broken screen.
+  React.useEffect(() => {
+    if (state.gamePhase === 'gameplay' && !IMPLEMENTED_SCENES.has(state.currentScene)) {
+      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+    }
+  }, [state.gamePhase, state.currentScene, dispatch]);
 
   // Render current scene
   const renderScene = () => {
