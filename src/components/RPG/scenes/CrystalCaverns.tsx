@@ -121,7 +121,7 @@ As you listen, you realize the faint ringing in your ears is not imagination at 
       </div>
 
       {/* Header Card */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border hover-mystical">
           <Card className="max-w-3xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/40 shadow-deep mystical-glow">
             <div className="p-8 space-y-4 text-center">

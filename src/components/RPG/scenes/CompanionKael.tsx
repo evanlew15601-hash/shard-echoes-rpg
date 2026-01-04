@@ -119,7 +119,7 @@ When you approach, he studies you for a long moment. \"You were at the crash sit
       </div>
 
       {/* Header Card */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border hover-mystical">
           <Card className="max-w-3xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
             <div className="p-8 space-y-4 text-center">

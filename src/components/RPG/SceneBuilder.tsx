@@ -48,24 +48,44 @@ interface SceneBuilderProps {
 
 export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   const { state, dispatch } = useGame();
-  const [currentPhase, setCurrentPhase] = React.useState(sceneDefinition.initialPhase);
-  
+  const [currentPhase, setCurrentPhase] = React.useState(
+    sceneDefinition.initialPhase
+  );
+
+  // Scene enter consequences – run once when the scene mounts
   React.useEffect(() => {
-    // Apply scene enter consequences
     if (sceneDefinition.onSceneEnter) {
       const consequences = sceneDefinition.onSceneEnter(state);
       if (consequences.length > 0) {
         dispatch({ type: 'APPLY_CONSEQUENCES', consequences });
       }
     }
-  }, []);
-  
+  }, [sceneDefinition, state, dispatch]);
+
+  // Phase enter consequences – run each time the phase id changes
+  React.useEffect(() => {
+    const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
+    if (phase?.onEnter) {
+      const consequences = phase.onEnter(state);
+      if (consequences.length > 0) {
+        dispatch({ type: 'APPLY_CONSEQUENCES', consequences });
+      }
+    }
+  }, [currentPhase, sceneDefinition, state, dispatch]);
+
   const handleChoice = (choiceId: string) => {
-    const phase = sceneDefinition.phases.find(p => p.id === currentPhase);
-    if (!phase) return;
+    const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
+    if (!phase) {
+      console.error('[SceneBuilder] handleChoice missing phase', {
+        choiceId,
+        currentPhase,
+        sceneId: sceneDefinition.config.id,
+      });
+      return;
+    }
 
     // Find the underlying AdvancedChoice definition for potential skill checks
-    const baseChoice = phase.choices.find(c => c.id === choiceId);
+    const baseChoice = phase.choices.find((c) => c.id === choiceId);
 
     // Resolve skill checks, if any
     if (baseChoice?.skillCheck) {
@@ -83,19 +103,27 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     }
 
     if (!phase.onChoice) return;
-    
+
     const result = phase.onChoice(choiceId, state);
-    
+
     // Apply consequences from the scene definition
     if (result.consequences.length > 0) {
       dispatch({ type: 'APPLY_CONSEQUENCES', consequences: result.consequences });
     }
-    
+
     // Handle phase transition
     if (result.nextPhase) {
-      setCurrentPhase(result.nextPhase);
+      const exists = sceneDefinition.phases.some((p) => p.id === result.nextPhase);
+      if (!exists) {
+        console.error('[SceneBuilder] nextPhase is invalid', {
+          nextPhase: result.nextPhase,
+          sceneId: sceneDefinition.config.id,
+        });
+      } else {
+        setCurrentPhase(result.nextPhase);
+      }
     }
-    
+
     // Handle scene transition
     if (result.nextScene) {
       // Mark current scene as completed
@@ -103,24 +131,24 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
       dispatch({ type: 'SET_SCENE', scene: result.nextScene });
     }
   };
-  
-  const currentPhaseData = sceneDefinition.phases.find(p => p.id === currentPhase);
-  if (!currentPhaseData) return null;
-  
-  // Apply phase enter consequences
-  React.useEffect(() => {
-    if (currentPhaseData.onEnter) {
-      const consequences = currentPhaseData.onEnter(state);
-      if (consequences.length > 0) {
-        dispatch({ type: 'APPLY_CONSEQUENCES', consequences });
-      }
-    }
-  }, [currentPhase]);
-  
+
+  const currentPhaseData = sceneDefinition.phases.find(
+    (p) => p.id === currentPhase
+  );
+  if (!currentPhaseData) {
+    console.error('[SceneBuilder] currentPhaseData missing', {
+      currentPhase,
+      sceneId: sceneDefinition.config.id,
+      phases: sceneDefinition.phases.map((p) => p.id),
+    });
+    return null;
+  }
+
   // Process text (can be function or string)
-  const text = typeof currentPhaseData.text === 'function' 
-    ? currentPhaseData.text(state)
-    : currentPhaseData.text;
+  const text =
+    typeof currentPhaseData.text === 'function'
+      ? currentPhaseData.text(state)
+      : currentPhaseData.text;
   
   // Filter and build choices
   const availableChoices = AdvancedChoiceBuilder.filterVisibleChoices(currentPhaseData.choices, state);
@@ -151,7 +179,7 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
       <div className={atmosphereClasses.effects} />
       
       {/* Scene Description */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border hover-mystical">
           <Card className="max-w-3xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep mystical-glow">
             <div className="p-8 space-y-6">

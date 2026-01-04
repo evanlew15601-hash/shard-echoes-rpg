@@ -261,7 +261,7 @@ export function SkillTraining() {
       </div>
       
       {/* Scene Description */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border">
           <Card className="max-w-4xl mx-auto bg-card/95 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
             <div className="p-8 space-y-6">

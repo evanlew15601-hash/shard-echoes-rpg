@@ -429,7 +429,7 @@ export function TheWoundroot() {
       <div className="absolute top-1/2 left-1/5 w-4 h-4 bg-destructive/50 rounded-full blur-lg animate-ping" style={{ animationDelay: '1.5s' }} />
       
       {/* Enhanced Scene Description */}
-      <div className="relative z-10 pt-24 px-4">
+      <div className="relative z-10 pt-24 pb-40 px-4">
         <div className="fantasy-border hover-mystical">
           <Card className="max-w-4xl mx-auto bg-card/98 backdrop-blur-lg border-2 border-destructive/40 shadow-deep mystical-glow">
             <div className="p-8 space-y-6">
