@@ -8,12 +8,17 @@ import { Badge } from '@/components/ui/badge';
 import { Sword, Eye, Heart, Zap, Users } from 'lucide-react';
 import sceneTraining from '@/assets/scene-emberforge.jpg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
+import { getEmbervaleSceneDefinition } from '@/engine/narrative/sceneLoader';
 
 export function SkillTraining() {
   const { state, dispatch } = useGame();
   const [trainingPhase, setTrainingPhase] = useState<'selection' | 'training' | 'completion'>('selection');
   const [selectedSkill, setSelectedSkill] = useState<keyof typeof state.skills | null>(null);
   const [trainingProgress, setTrainingProgress] = useState(0);
+
+  // YAML-backed config for narrative framing of the training grounds
+  const trainingSceneDefinition = getEmbervaleSceneDefinition('skill-training');
+  const trainingConfig = trainingSceneDefinition?.config;
 
   // Mark this as a side-quest style path and start the Training Grounds quest when first entered
   useEffect(() => {
@@ -122,20 +127,36 @@ export function SkillTraining() {
   };
 
   const trainSkill = (improvement: number, cost: number = 0) => {
-    if (!selectedSkill || state.skillPoints &lt; cost) return;
+    if (!selectedSkill || state.skillPoints < cost) return;
     
     const before = state.skills[selectedSkill];
     const after = Math.min(100, before + improvement);
 
     dispatch({ type: 'ADJUST_SKILL', skill: selectedSkill, value: improvement });
-    if (cost &gt; 0) {
+    if (cost > 0) {
       // Spend actual skill points from the pool
       dispatch({ type: 'ADJUST_SKILL_POINTS', value: -cost });
     }
+
+    // Meeting Lyra through stealth training can unlock her companion scene
+    if (
+      selectedSkill === 'stealth' &&
+      state.storyFlags.metLyra !== true
+    ) {
+      dispatch({
+        type: 'SET_STORY_FLAG',
+        flag: 'metLyra',
+        value: true,
+      });
+      dispatch({
+        type: 'UNLOCK_SCENE',
+        scene: 'companion-lyra',
+      });
+    }
     
-    setTrainingProgress(prev =&gt; {
+    setTrainingProgress(prev => {
       const next = Math.min(100, prev + improvement * 2);
-      if (next &gt;= 80) {
+      if (next >= 80) {
         setTrainingPhase('completion');
       }
       return next;
@@ -299,11 +320,12 @@ export function SkillTraining() {
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
                 <h1 className="heading-scene cinematic-text text-primary">
-                  Village Training Grounds
+                  {trainingConfig?.title ?? 'Village Training Grounds'}
                 </h1>
                 <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full" />
                 <p className="text-sm font-fantasy text-primary/80 italic">
-                  "Hone your abilities with expert guidance"
+                  {trainingConfig?.lore ??
+                    '"Hone your abilities with expert guidance"'}
                 </p>
               </div>
 

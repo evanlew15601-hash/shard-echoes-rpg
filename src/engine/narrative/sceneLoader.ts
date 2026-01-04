@@ -11,6 +11,7 @@ import type {
 import { checkAllRequirements } from './requirements';
 import type { SceneChoice } from './choices';
 import embervaleScenesYaml from '@/game-content/embervale/scenes/embervale-scenes.yaml?raw';
+import embervaleCompanionScenesYaml from '@/game-content/embervale/scenes/embervale-companions.yaml?raw';
 import { embervaleSceneBackgrounds } from '@/game-content/embervale/scenes/assets';
 
 interface YamlSceneRoot {
@@ -100,22 +101,42 @@ export function buildSceneDefinition(
 }
 
 /**
- * Load all scenes defined in the Embervale YAML bundle and expose them by id.
+ * Helper to parse a YAML scene bundle and return its scenes array.
+ */
+function parseYamlScenes(
+  rawYaml: string,
+  sourceLabel: string,
+): YamlSceneDefinition[] {
+  const data = parse(rawYaml) as Partial<YamlSceneRoot>;
+
+  if (!data || !Array.isArray(data.scenes)) {
+    throw new Error(
+      `Invalid Embervale scene YAML in ${sourceLabel}: expected a "scenes" array at the top level.`,
+    );
+  }
+
+  return data.scenes;
+}
+
+/**
+ * Load all scenes defined in the Embervale YAML bundles and expose them by id.
  * This is a first step toward fully data-driven scenes; other regions can
  * follow the same pattern with their own YAML files.
  */
 function buildEmbervaleSceneMap(): Record<string, SceneDefinition> {
-  const data = parse(embervaleScenesYaml) as Partial<YamlSceneRoot>;
+  const mainScenes = parseYamlScenes(
+    embervaleScenesYaml,
+    'embervale-scenes.yaml',
+  );
+  const companionScenes = parseYamlScenes(
+    embervaleCompanionScenesYaml,
+    'embervale-companions.yaml',
+  );
 
-  if (!data || !Array.isArray(data.scenes)) {
-    throw new Error(
-      'Invalid Embervale scene YAML: expected a "scenes" array at the top level.',
-    );
-  }
-
+  const allScenes = [...mainScenes, ...companionScenes];
   const map: Record<string, SceneDefinition> = {};
 
-  for (const scene of data.scenes) {
+  for (const scene of allScenes) {
     if (!scene.id) {
       throw new Error('Encountered a scene without an id in Embervale YAML.');
     }

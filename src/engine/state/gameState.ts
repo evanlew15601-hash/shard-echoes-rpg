@@ -35,8 +35,38 @@ export interface ChoiceRequirement {
 }
 
 // Consequence System
+/**
+ * Consequence is a generic narrative-side effect that can be applied to the game
+ * state. Shapes by type:
+ * - 'scene':
+ *   - target: 'set' | 'unlock' | 'complete'
+ *   - value: string (scene id)
+ * - 'quest':
+ *   - target: 'start'   value: { id: string; stageId?: string }
+ *   - target: 'advance' value: { id: string; stageId: string }
+ *   - target: 'complete' value: string | { id: string }
+ * - 'gamePhase':
+ *   - target: 'set'     value: GameState['gamePhase']
+ * - 'skillPoints':
+ *   - target: 'adjust'  value: number
+ * - 'companion':
+ *   - target: 'add' | 'remove'   value: string (companion id)
+ *   - target: 'loyalty'          value: { id: string; delta: number }
+ */
 export interface Consequence {
-  type: 'morality' | 'faction' | 'skill' | 'equipment' | 'flag' | 'companion' | 'scene' | 'hp';
+  type:
+    | 'morality'
+    | 'faction'
+    | 'skill'
+    | 'equipment'
+    | 'flag'
+    | 'hp'
+    | 'companion'
+    | 'scene'
+    | 'quest'
+    | 'gamePhase'
+    | 'skillPoints'
+    | 'mainPath';
   target: string;
   value: any;
   operator?: '+' | '-' | '=';

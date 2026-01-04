@@ -1,196 +1,22 @@
-import React, { useState } from 'react';
-import { DialogueSystem } from '../DialogueSystem';
-import { useGame } from '../GameProvider';
+import React from 'react';
 import { Card } from '@/components/ui/card';
 import sceneAwakening from '@/assets/scene-awakening.jpg';
+import { EmbervaleYamlScene } from '../EmbervaleYamlScene';
 
 export function PrologueAwakening() {
-  const { state, dispatch } = useGame();
-  const [scenePhase, setScenePhase] = useState<'awakening' | 'stranger' | 'choice' | 'departure'>('awakening');
-
-  const handleChoice = (choiceId: string) => {
-    switch (scenePhase) {
-      case 'awakening':
-        if (choiceId === 'investigate') {
-          dispatch({ type: 'ADJUST_MORALITY', value: 5 });
-          setScenePhase('stranger');
-        } else if (choiceId === 'ignore') {
-          dispatch({ type: 'ADJUST_MORALITY', value: -5 });
-          setScenePhase('departure');
-        }
-        break;
-
-      case 'stranger':
-        if (choiceId === 'help') {
-          dispatch({ type: 'ADJUST_MORALITY', value: 10 });
-          dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 5 });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'helpedStranger', value: true });
-        } else if (choiceId === 'suspicious') {
-          dispatch({ type: 'ADJUST_MORALITY', value: -5 });
-          dispatch({ type: 'ADJUST_FACTION', faction: 'voidwalkers', value: 5 });
-        } else if (choiceId === 'demand-payment') {
-          dispatch({ type: 'ADJUST_MORALITY', value: -15 });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'demandedPayment', value: true });
-        }
-        setScenePhase('choice');
-        break;
-
-      case 'choice':
-        if (choiceId === 'emberguard') {
-          // Commit to traveling with Kael and the Emberguard path
-          dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 15 });
-          dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'emberguard' });
-          dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
-          dispatch({
-            type: 'SET_STORY_FLAG',
-            flag: 'kaelJoined',
-            value: true
-          });
-        } else if (choiceId === 'explore') {
-          // Independent path: you and Kael part ways for now
-          dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'independent' });
-        } else if (choiceId === 'information') {
-          // Lean toward the Scaled Choir's discoveries
-          dispatch({ type: 'ADJUST_FACTION', faction: 'scaledchoir', value: 10 });
-          dispatch({ type: 'SET_STORY_FLAG', flag: 'soughtKnowledge', value: true });
-          dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'scaledchoir' });
-        }
-        
-        // Always unlock the next main area
-        dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
-        dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
-        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
-        break;
-
-      case 'departure':
-        if (choiceId === 'head-to-village') {
-          // You chose to ignore the cries, but the valley still pulls you toward Thornwall
-          dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
-          dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
-          dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
-        }
-        break;
-    }
-  };
-
-  const getSceneContent = () => {
-    // Helper to present the chosen background in a readable way
-    const formattedBackground =
-      state.background ? state.background.replace(/([A-Z])/g, ' $1').trim() : 'sharpened';
-
-    switch (scenePhase) {
-      case 'awakening':
-        return {
-          speaker: 'Narrator',
-          text: `You awaken in a field of ash and broken stone. The last thing you remember is a brilliant purple light tearing across the sky—the Sundering Echo. Your ${formattedBackground} instincts tell you something has changed fundamentally in the world. In the distance, you hear someone crying for help.
-
-In Embervale, your choices shape who you become. Some options are tied to skills or backgrounds, others to simple instinct. There is rarely only one \"right\" path.`,
-          choices: [
-            {
-              id: 'investigate',
-              text: 'Investigate the cries for help.',
-              type: 'insight' as const
-            },
-            {
-              id: 'ignore',
-              text: 'Ignore the cries and focus on finding shelter.',
-              type: 'default' as const
-            }
-          ]
-        };
-
-      case 'stranger':
-        return {
-          speaker: 'Wounded Stranger',
-          background: 'Emberguard Scout',
-          text: '"Please... the shard creatures... they came from nowhere after the Echo. My leg is trapped under this rubble. I carry urgent news for the Emberguard—the Scaled Choir has found something in the ruins of Shardspire Citadel."',
-          choices: [
-            {
-              id: 'help',
-              text: 'Help free the stranger immediately.',
-              type: 'charm' as const
-            },
-            {
-              id: 'suspicious',
-              text: 'Question them about these "shard creatures" first.',
-              type: 'insight' as const
-            },
-            {
-              id: 'demand-payment',
-              text: 'Offer to help, but only for payment.',
-              type: 'default' as const,
-              requirement: {
-                type: 'background' as const,
-                value: 'FallenNoble'
-              }
-            }
-          ]
-        };
-
-      case 'choice':
-        return {
-          speaker: 'Kael',
-          background: 'Emberguard Scout - Grateful',
-          text: state.storyFlags.helpedStranger 
-            ? '"Thank you for your aid. I am Kael of the Emberguard. The world has changed, and we need people like you. Where will you go now? The roads to Emberguard territories are open to you, or perhaps you wish to explore the changed lands on your own?"'
-            : '"I understand your caution. The world has become dangerous. I am Kael of the Emberguard. Whatever your reasons, you should know that Embervale is no longer the realm it once was. What path calls to you?"',
-          choices: [
-            {
-              id: 'emberguard',
-              text: 'Join Kael and seek out the Emberguard.',
-              type: 'default' as const
-            },
-            {
-              id: 'explore',
-              text: 'Explore the changed lands alone for a while before settling anywhere.',
-              type: 'stealth' as const
-            },
-            {
-              id: 'information',
-              text: 'Ask about the Scaled Choir and their discovery.',
-              type: 'insight' as const
-            }
-          ]
-        };
-
-      case 'departure':
-        return {
-          speaker: 'Narrator',
-          text: 'You turn away from the cries and follow the broken road instead. The sky still glows faintly with the afterimage of the Sundering Echo, and the land bears its scars.\n\nYou recall talk of a frontier village in this valley—Thornwall—where travelers once stopped before heading deeper into Embervale. Whatever else you ignore today, you cannot ignore the need for shelter and answers.',
-          choices: [
-            {
-              id: 'head-to-village',
-              text: 'Head toward the distant lights of Thornwall Village.',
-              type: 'default' as const
-            }
-          ]
-        };
-
-      default:
-        return {
-          speaker: 'Narrator',
-          text: 'You set out into the transformed world of Embervale...',
-          choices: []
-        };
-    }
-  };
-
-  const sceneContent = getSceneContent();
-
   return (
     <div className="game-screen atmospheric-background floating-particles mystical-orbs">
-      
       {/* Cinematic Scene Background */}
       <div className="game-background">
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneAwakening})` }}
         />
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
-          style={{ 
+          style={{
             backgroundImage: `url(${sceneAwakening})`,
-            filter: 'blur(2px) contrast(1.3) saturate(1.2)'
+            filter: 'blur(2px) contrast(1.3) saturate(1.2)',
           }}
         />
         {/* Atmospheric Overlays */}
@@ -202,7 +28,7 @@ In Embervale, your choices shape who you become. Some options are tied to skills
       {/* Cinematic framing */}
       <div className="game-vignette" />
       <div className="game-letterbox" />
-      
+
       {/* Enhanced Scene Description */}
       <div className="game-content pt-24 pb-32 px-4">
         <div className="fantasy-border hover-mystical">
@@ -214,17 +40,19 @@ In Embervale, your choices shape who you become. Some options are tied to skills
                 </h1>
                 <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full animate-glow-pulse" />
               </div>
-              
+
               <div className="prose prose-invert max-w-none space-y-4">
                 <p className="body-dialogue text-muted-foreground">
-                  The <span className="text-primary-glow font-semibold">Sundering Echo</span> has passed, leaving Embervale forever changed. 
-                  Ancient shards of power lie scattered across the realm, their whispers calling to those who would claim their secrets.
+                  The <span className="text-primary-glow font-semibold">Sundering Echo</span> has
+                  passed, leaving Embervale forever changed. Ancient shards of power lie scattered
+                  across the realm, their whispers calling to those who would claim their secrets.
                 </p>
                 <p className="body-dialogue text-accent/80 italic">
-                  Your journey begins in the aftermath of transformation, where every choice will echo through eternity...
+                  Your journey begins in the aftermath of transformation, where every choice will
+                  echo through eternity...
                 </p>
               </div>
-              
+
               {/* Atmospheric Status Indicators */}
               <div className="flex flex-col sm:flex-row justify-center sm:space-x-8 space-y-2 sm:space-y-0 pt-4 border-t border-border/30">
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
@@ -245,16 +73,8 @@ In Embervale, your choices shape who you become. Some options are tied to skills
         </div>
       </div>
 
-      {/* Dialogue System */}
-      {sceneContent.choices.length > 0 && (
-        <DialogueSystem
-          speaker={sceneContent.speaker}
-          text={sceneContent.text}
-          choices={sceneContent.choices}
-          background={sceneContent.background}
-          onChoice={handleChoice}
-        />
-      )}
+      {/* YAML-driven narrative */}
+      <EmbervaleYamlScene sceneId="prologue-awakening" />
     </div>
   );
 }

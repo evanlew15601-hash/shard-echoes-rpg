@@ -9,6 +9,8 @@ import { TutorialEnding } from '@/components/RPG/scenes/TutorialEnding';
 import { EmberforgeRuins } from '@/components/RPG/scenes/EmberforgeRuins';
 import { HermitCave } from '@/components/RPG/scenes/HermitCave';
 import { NorthGate } from '@/components/RPG/scenes/NorthGate';
+import { CompanionKael } from '@/components/RPG/scenes/CompanionKael';
+import { CompanionLyra } from '@/components/RPG/scenes/CompanionLyra';
 
 export type EmbervaleSceneComponentMap = Partial<
   Record<SceneId, React.ComponentType>
@@ -24,6 +26,8 @@ export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   [sceneIds.EMBERFORGE_RUINS]: EmberforgeRuins,
   [sceneIds.HERMIT_CAVE]: HermitCave,
   [sceneIds.NORTH_GATE]: NorthGate,
+  [sceneIds.COMPANION_KAEL]: CompanionKael,
+  [sceneIds.COMPANION_LYRA]: CompanionLyra,
 };
 
 export function getEmbervaleSceneComponent(
