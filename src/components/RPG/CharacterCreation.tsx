@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useGame, GameHelpers } from './GameProvider';
+import { useUISettings } from './UISettingsContext';
 import portrait01 from '@/assets/portrait-01.jpg';
 import portrait02 from '@/assets/portrait-02.jpg';
 import portrait03 from '@/assets/portrait-03.jpg';
@@ -55,8 +56,11 @@ const backgrounds = [
 
 export function CharacterCreation() {
   const { state, dispatch } = useGame();
-  const [selectedBackground, setSelectedBackground] = useState<string | null>(null);
-  const [selectedPortrait, setSelectedPortrait] = useState<number>(0);
+  const { uiScale } = useUISettings();
+  const isMobileScale = uiScale === 'mobile';
+
+  const [selectedBackground, setSelectedBackground] = useState&lt;string | null&gt;(null);
+  const [selectedPortrait, setSelectedPortrait] = useState&lt;number&gt;(0);
   const [characterName, setCharacterName] = useState('');
 
   const selectBackground = (backgroundId: typeof backgrounds[0]['id']) => {
@@ -89,6 +93,176 @@ export function CharacterCreation() {
 
   const selectedBg = backgrounds.find(bg => bg.id === selectedBackground);
 
+  const backgroundCards = (
+    <div className="space-y-4">
+      {backgrounds.map((bg) => (
+        <Card
+          key={bg.id}
+          className={`p-4 sm:p-6 cursor-pointer transition-all duration-300 border-2 hover:scale-[1.01] sm:hover:scale-[1.02] ${
+            selectedBackground === bg.id 
+              ? 'border-primary bg-primary/10 shadow-mystical ring-2 ring-primary/20' 
+              : 'border-border/30 bg-card/60 hover:border-primary/40 hover:bg-card/80'
+          }`}
+          onClick={() => selectBackground(bg.id)}
+        >
+          <div className="flex gap-3 sm:gap-4">
+            {/* Background Icon */}
+            <div className="flex-shrink-0">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg border-2 border-primary/30 bg-gradient-mystical flex items-center justify-center">
+                <span className="text-lg sm:text-2xl font-decorative text-primary">
+                  {bg.name.charAt(0)}
+                </span>
+              </div>
+            </div>
+            
+            {/* Background Info */}
+            <div className="flex-1 space-y-2 sm:space-y-3 min-w-0">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-lg sm:text-xl font-decorative font-semibold text-foreground truncate">{bg.name}</h3>
+                <span className="text-xs text-accent font-medium bg-accent/10 px-2 sm:px-3 py-1 rounded-full border border-accent/20 whitespace-nowrap">
+                  {bg.bonus}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-prose">
+                {bg.description}
+              </p>
+              
+              {/* Selection Indicator */}
+              {selectedBackground === bg.id && (
+                <div className="flex items-center gap-2 text-primary text-sm font-fantasy">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                  <span>Selected</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+
+  const innerContent = (
+    <div className={`game-content max-w-6xl space-y-8 p-6 pt-12 ${isMobileScale ? 'pb-24' : 'pb-12'}`}>
+      
+      {/* Header */}
+      <div className="text-center space-y-4">
+        <h1 className="heading-scene cinematic-text text-primary">Create Your Character</h1>
+        <p className="body-dialogue text-muted-foreground">
+          Choose your background and shape your destiny in Thornwall Valley
+        </p>
+        <div className="w-32 h-0.5 bg-gradient-mystical mx-auto opacity-60" />
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
+        
+        {/* Character Portrait Display */}
+        <div className="lg:col-span-1 space-y-4">
+          {/* Main Portrait Display */}
+          <Card className="card-scene bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden">
+            <div className="aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] relative">
+                <div 
+                  className="w-full h-full bg-cover bg-center pixel-perfect rounded-lg"
+                  style={{ 
+                    backgroundImage: `url(${portraitOptions[selectedPortrait].image})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
+                  }}
+                />
+              <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-transparent" />
+              
+              {/* Character Info Overlay */}
+              <div className="absolute bottom-4 left-4 right-4">
+                <div className="space-y-3">
+                  <Label htmlFor="character-name" className="text-sm font-medium text-foreground">
+                    Character Name
+                  </Label>
+                  <Input
+                    id="character-name"
+                    type="text"
+                    placeholder="Enter your name..."
+                    value={characterName}
+                    onChange={(e) => setCharacterName(e.target.value)}
+                    className="bg-background/80 backdrop-blur-sm border-border/50"
+                    maxLength={20}
+                  />
+                  {selectedBg && (
+                    <div className="text-center">
+                      <h3 className="text-lg font-decorative text-primary">{selectedBg.name}</h3>
+                      <p className="text-xs text-accent/80">{selectedBg.bonus}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Portrait Selection Grid */}
+          <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-3 sm:p-4">
+            <h3 className="heading-ui text-foreground mb-3">Choose Portrait</h3>
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              {portraitOptions.map((portrait) => (
+                <button
+                  key={portrait.id}
+                  onClick={() => setSelectedPortrait(portrait.id)}
+                  className={`aspect-square rounded-lg border-2 transition-all duration-200 overflow-hidden ${
+                    selectedPortrait === portrait.id 
+                      ? 'border-primary shadow-mystical ring-2 ring-primary/20' 
+                      : 'border-border/30 hover:border-primary/40'
+                  }`}
+                >
+                  <div 
+                    className="w-full h-full bg-cover bg-center pixel-perfect"
+                    style={{ 
+                      backgroundImage: `url(${portrait.image})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center'
+                    }}
+                  />
+                </button>
+              ))}
+            </div>
+          </Card>
+        </div>
+
+        {/* Background Selection */}
+        <div className="lg:col-span-2 space-y-4">
+          <h2 className="heading-ui text-foreground">Choose Your Background</h2>
+          
+          {isMobileScale ? (
+            <div className="max-h-[420px] overflow-y-auto pr-2 sm:pr-4 -mr-2">
+              {backgroundCards}
+            </div>
+          ) : (
+            <ScrollArea className="h-[400px] sm:h-[500px] lg:h-[600px] pr-2 sm:pr-4">
+              {backgroundCards}
+            </ScrollArea>
+          )}
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex justify-center gap-6 pt-8 pb-4">
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' })}
+        >
+          Back to Menu
+        </Button>
+        
+        <Button 
+          variant="mystical" 
+          size="lg"
+          onClick={startGame}
+          disabled={!selectedBackground || !characterName.trim()}
+          className="px-12 font-decorative"
+        >
+          Begin Your Journey
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="game-screen atmospheric-background floating-particles">
       <div className="game-background">
@@ -97,165 +271,13 @@ export function CharacterCreation() {
       <div className="game-vignette" />
       <div className="game-letterbox" />
 
-      <ScrollArea className="h-screen character-creation-scroll">
-        <div className="game-content character-creation-content max-w-6xl space-y-8 p-6 pt-12 pb-12">
-          
-          {/* Header */}
-          <div className="text-center space-y-4">
-            <h1 className="heading-scene cinematic-text text-primary">Create Your Character</h1>
-            <p className="body-dialogue text-muted-foreground">
-              Choose your background and shape your destiny in Thornwall Valley
-            </p>
-            <div className="w-32 h-0.5 bg-gradient-mystical mx-auto opacity-60" />
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
-            
-            {/* Character Portrait Display */}
-            <div className="lg:col-span-1 space-y-4">
-              {/* Main Portrait Display */}
-              <Card className="card-scene bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden">
-                <div className="aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] relative">
-                    <div 
-                      className="w-full h-full bg-cover bg-center pixel-perfect rounded-lg"
-                      style={{ 
-                        backgroundImage: `url(${portraitOptions[selectedPortrait].image})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center'
-                      }}
-                    />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-transparent" />
-                  
-                  {/* Character Info Overlay */}
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <div className="space-y-3">
-                      <Label htmlFor="character-name" className="text-sm font-medium text-foreground">
-                        Character Name
-                      </Label>
-                      <Input
-                        id="character-name"
-                        type="text"
-                        placeholder="Enter your name..."
-                        value={characterName}
-                        onChange={(e) => setCharacterName(e.target.value)}
-                        className="bg-background/80 backdrop-blur-sm border-border/50"
-                        maxLength={20}
-                      />
-                      {selectedBg && (
-                        <div className="text-center">
-                          <h3 className="text-lg font-decorative text-primary">{selectedBg.name}</h3>
-                          <p className="text-xs text-accent/80">{selectedBg.bonus}</p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </Card>
-
-              {/* Portrait Selection Grid */}
-              <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-3 sm:p-4">
-                <h3 className="heading-ui text-foreground mb-3">Choose Portrait</h3>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {portraitOptions.map((portrait) => (
-                    <button
-                      key={portrait.id}
-                      onClick={() => setSelectedPortrait(portrait.id)}
-                      className={`aspect-square rounded-lg border-2 transition-all duration-200 overflow-hidden ${
-                        selectedPortrait === portrait.id 
-                          ? 'border-primary shadow-mystical ring-2 ring-primary/20' 
-                          : 'border-border/30 hover:border-primary/40'
-                      }`}
-                    >
-                      <div 
-                        className="w-full h-full bg-cover bg-center pixel-perfect"
-                        style={{ 
-                          backgroundImage: `url(${portrait.image})`,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center'
-                        }}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </Card>
-            </div>
-
-            {/* Background Selection */}
-            <div className="lg:col-span-2 space-y-4">
-              <h2 className="heading-ui text-foreground">Choose Your Background</h2>
-              
-              <ScrollArea className="h-[400px] sm:h-[500px] lg:h-[600px] pr-2 sm:pr-4">
-                <div className="space-y-4">
-                  {backgrounds.map((bg) => (
-                    <Card
-                      key={bg.id}
-                      className={`p-4 sm:p-6 cursor-pointer transition-all duration-300 border-2 hover:scale-[1.01] sm:hover:scale-[1.02] ${
-                        selectedBackground === bg.id 
-                          ? 'border-primary bg-primary/10 shadow-mystical ring-2 ring-primary/20' 
-                          : 'border-border/30 bg-card/60 hover:border-primary/40 hover:bg-card/80'
-                      }`}
-                      onClick={() => selectBackground(bg.id)}
-                    >
-                      <div className="flex gap-3 sm:gap-4">
-                        {/* Background Icon */}
-                        <div className="flex-shrink-0">
-                          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg border-2 border-primary/30 bg-gradient-mystical flex items-center justify-center">
-                            <span className="text-lg sm:text-2xl font-decorative text-primary">
-                              {bg.name.charAt(0)}
-                            </span>
-                          </div>
-                        </div>
-                        
-                        {/* Background Info */}
-                        <div className="flex-1 space-y-2 sm:space-y-3 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className="text-lg sm:text-xl font-decorative font-semibold text-foreground truncate">{bg.name}</h3>
-                            <span className="text-xs text-accent font-medium bg-accent/10 px-2 sm:px-3 py-1 rounded-full border border-accent/20 whitespace-nowrap">
-                              {bg.bonus}
-                            </span>
-                          </div>
-                          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-prose">
-                            {bg.description}
-                          </p>
-                          
-                          {/* Selection Indicator */}
-                          {selectedBackground === bg.id && (
-                            <div className="flex items-center gap-2 text-primary text-sm font-fantasy">
-                              <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                              <span>Selected</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </ScrollArea>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex justify-center gap-6 pt-8 pb-4">
-            <Button 
-              variant="outline" 
-              size="lg"
-              onClick={() => dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' })}
-            >
-              Back to Menu
-            </Button>
-            
-            <Button 
-              variant="mystical" 
-              size="lg"
-              onClick={startGame}
-              disabled={!selectedBackground || !characterName.trim()}
-              className="px-12 font-decorative"
-            >
-              Begin Your Journey
-            </Button>
-          </div>
-        </div>
-      </ScrollArea>
+      {isMobileScale ? (
+        innerContent
+      ) : (
+        <ScrollArea className="h-screen character-creation-scroll">
+          {innerContent}
+        </ScrollArea>
+      )}
     </div>
   );
 }
