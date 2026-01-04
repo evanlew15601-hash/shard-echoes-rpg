@@ -80,6 +80,18 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     }
 
     if (result.nextScene) {
+      // Special handling for the world map, which is a game phase rather than a scene
+      if (result.nextScene === 'worldmap') {
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+        return;
+      }
+
+      // For normal scene-to-scene transitions, unlock the target, mark this scene
+      // complete, and move the player there.
+      dispatch({
+        type: 'UNLOCK_SCENE',
+        scene: result.nextScene,
+      });
       dispatch({
         type: 'COMPLETE_SCENE',
         scene: sceneDefinition.config.id,

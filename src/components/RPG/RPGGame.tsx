@@ -107,7 +107,29 @@ function GameRenderer() {
 }
 
 function GameWithSave() {
-  const { state } = useGame();
+  const { state, dispatch } = useGame();
+
+  // Derive main quest path and core companions from story flags when needed.
+  React.useEffect(() => {
+    if (!state.mainQuestPath) {
+      if (state.storyFlags.kaelJoined === true) {
+        dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'emberguard' });
+      } else if (state.storyFlags.soughtKnowledge === true) {
+        dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'scaledchoir' });
+      } else if (state.storyFlags.mainPathIndependent === true) {
+        dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'independent' });
+      }
+    }
+  }, [state.mainQuestPath, state.storyFlags, dispatch]);
+
+  React.useEffect(() => {
+    if (
+      state.storyFlags.kaelJoined === true &&
+      !state.activeCompanions.includes('kael')
+    ) {
+      dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+    }
+  }, [state.storyFlags.kaelJoined, state.activeCompanions, dispatch]);
 
   // Auto-save on any state change using the structured save system
   React.useEffect(() => {
