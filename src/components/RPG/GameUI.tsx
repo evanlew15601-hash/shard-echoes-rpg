@@ -71,6 +71,11 @@ export function GameUI() {
       (stage) => stage.id === villageQuestEngineProgress.currentStageId,
     );
 
+  const woundrootQuestDef = getQuestDefinition(questIds.WOUNDROOT_FORTRESS);
+  const hermitQuestDef = getQuestDefinition(questIds.HERMIT_WISDOM);
+  const emberforgeQuestDef = getQuestDefinition(questIds.EMBERFORGE_RUINS);
+  const trainingQuestDef = getQuestDefinition(questIds.TRAINING_GROUNDS);
+
   const hermitQuestStarted =
     state.storyFlags.hermitQuestStarted === true ||
     state.unlockedScenes.includes('hermit-cave');
@@ -102,7 +107,7 @@ export function GameUI() {
   if (woundrootKnown) {
     questEntries.push({
       id: 'woundroot',
-      label: 'Woundroot Fortress',
+      label: woundrootQuestDef?.name ?? 'Woundroot Fortress',
       type: 'main',
       status: woundrootCompleted ? 'completed' : 'active'
     });
@@ -121,7 +126,7 @@ export function GameUI() {
   if (hermitQuestStarted) {
     questEntries.push({
       id: 'hermit',
-      label: 'Hermit’s Wisdom',
+      label: hermitQuestDef?.name ?? 'Hermit’s Wisdom',
       type: 'side',
       status: hermitQuestCompleted ? 'completed' : 'active'
     });
@@ -130,7 +135,7 @@ export function GameUI() {
   if (emberforgeQuestStarted) {
     questEntries.push({
       id: 'emberforge',
-      label: 'Emberforge Ruins',
+      label: emberforgeQuestDef?.name ?? 'Emberforge Ruins',
       type: 'side',
       status: emberforgeQuestCompleted ? 'completed' : 'active'
     });
@@ -139,7 +144,7 @@ export function GameUI() {
   if (trainingQuestStarted) {
     questEntries.push({
       id: 'training',
-      label: 'Training Grounds',
+      label: trainingQuestDef?.name ?? 'Training Grounds',
       type: 'side',
       status: trainingQuestCompleted ? 'completed' : 'active'
     });
