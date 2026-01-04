@@ -17,6 +17,7 @@ import { UISettingsProvider } from './UISettingsContext';
 import { createSaveGame } from '@/engine/save/saveManager';
 import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
+import { GameErrorBoundary } from './GameErrorBoundary';
 
 function GameRenderer() {
   const { state } = useGame();
@@ -56,8 +57,19 @@ function GameRenderer() {
               <div className="text-center space-y-4">
                 <h2 className="heading-scene text-primary">Scene Not Found</h2>
                 <p className="body-dialogue text-muted-foreground">
-                  The scene "{state.currentScene}" is not yet implemented.
+                  The scene "{state.currentScene}" is not yet implemented or is temporarily unavailable.
                 </p>
+                <div className="mt-4 flex justify-center">
+                  <button
+                    type="button"
+                    className="px-4 py-2 rounded-md border border-border/60 bg-card/80 text-sm font-fantasy hover:border-primary/60"
+                    onClick={() => {
+                      window.location.reload();
+                    }}
+                  >
+                    Return to Main Menu
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -150,7 +162,9 @@ export function RPGGame() {
   return (
     <GameProvider>
       <UISettingsProvider>
-        <GameWithSave />
+        <GameErrorBoundary>
+          <GameWithSave />
+        </GameErrorBoundary>
       </UISettingsProvider>
     </GameProvider>
   );

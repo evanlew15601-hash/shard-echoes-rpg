@@ -37,6 +37,14 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   }, []);
   
   const handleChoice = (choiceId: string) => {
+    // Engine-level safety net: if we ever present a synthetic fallback choice,
+    // handle it here so the player can always recover from a bad scene state.
+    if (choiceId === '__fallback-return-village') {
+      dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      return;
+    }
+
     const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
     if (!phase) return;
 
@@ -174,6 +182,23 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     state,
   );
 
+  // If, for any reason, all narrative choices are filtered out (e.g. due to
+  // misconfigured requirements or flags), provide a safe fallback so the
+  // player is never left on an empty/black screen with no options.
+  const hasRealChoices = availableChoices.length > 0;
+  const safeChoices = hasRealChoices
+    ? availableChoices
+    : [
+        {
+          id: '__fallback-return-village',
+          text: 'Return to Thornwall Village',
+          type: 'default' as const,
+          disabled: false,
+          description:
+            'Continue your journey from Thornwall Village. This option appears because this scene currently has no available choices.',
+        },
+      ];
+
   // Get atmosphere classes
   const atmosphereClasses = getAtmosphereClasses(
     sceneDefinition.config.atmosphereType,
@@ -234,15 +259,13 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
       </div>
 
       {/* Dialogue System – primary place where narrative text and options live */}
-      {availableChoices.length > 0 && (
-        <DialogueSystem
-          speaker={currentPhaseData.speaker}
-          text={text}
-          choices={availableChoices}
-          background={currentPhaseData.background}
-          onChoice={handleChoice}
-        />
-      )}
+      <DialogueSystem
+        speaker={currentPhaseData.speaker}
+        text={text}
+        choices={safeChoices}
+        background={currentPhaseData.background}
+        onChoice={handleChoice}
+      />
     </div>
   );
 }
