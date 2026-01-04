@@ -11,6 +11,7 @@ import type {
 import { checkAllRequirements } from './requirements';
 import type { SceneChoice } from './choices';
 import embervaleScenesYaml from '@/game-content/embervale/scenes/embervale-scenes.yaml?raw';
+import { embervaleSceneBackgrounds } from '@/game-content/embervale/scenes/assets';
 
 interface YamlSceneRoot {
   scenes: YamlSceneDefinition[];
@@ -24,10 +25,14 @@ interface YamlSceneRoot {
 export function buildSceneDefinition(
   yamlDef: YamlSceneDefinition,
 ): SceneDefinition {
+  const backgroundKey = yamlDef.config.backgroundImage;
+  const resolvedBackground =
+    embervaleSceneBackgrounds[backgroundKey] ?? backgroundKey;
+
   const config: SceneConfig = {
     id: yamlDef.id,
     title: yamlDef.config.title,
-    backgroundImage: yamlDef.config.backgroundImage,
+    backgroundImage: resolvedBackground,
     atmosphereType: yamlDef.config.atmosphereType,
     description: yamlDef.config.description,
     lore: yamlDef.config.lore,
@@ -75,8 +80,8 @@ export function buildSceneDefinition(
           return { consequences: [] };
         }
 
-        const consequences: Consequence[] = (choice.consequences ??
-          []) as Consequence[];
+        const consequences: Consequence[] =
+          (choice.consequences ?? []) as Consequence[];
 
         return {
           consequences,
