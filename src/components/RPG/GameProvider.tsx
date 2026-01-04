@@ -185,6 +185,85 @@ const initialState: GameState = {
   gamePhase: 'menu'
 };
 
+// Safely merge a previously saved state with the current initialState shape.
+// This prevents older saves (with missing fields) from crashing newer UIs.
+function hydrateLoadedState(rawState: GameState): GameState {
+  const loaded: Partial<GameState> = rawState ?? {};
+
+  const safeNumber = (value: any, fallback: number): number =>
+    typeof value === 'number' && !Number.isNaN(value) ? value : fallback;
+
+  const skills: Skills = {
+    ...initialState.skills,
+    ...(loaded.skills ?? {})
+  };
+
+  const equipment = {
+    weapon: loaded.equipment?.weapon ?? initialState.equipment.weapon,
+    armor: loaded.equipment?.armor ?? initialState.equipment.armor,
+    accessory: loaded.equipment?.accessory ?? initialState.equipment.accessory,
+    tool: loaded.equipment?.tool ?? initialState.equipment.tool
+  };
+
+  const storyFlags: Record<string, boolean | number | string> = {
+    ...initialState.storyFlags,
+    ...(loaded.storyFlags ?? {})
+  };
+
+  const unlockedScenes = Array.isArray(loaded.unlockedScenes) && loaded.unlockedScenes.length > 0
+    ? Array.from(new Set([...initialState.unlockedScenes, ...loaded.unlockedScenes]))
+    : initialState.unlockedScenes;
+
+  const completedScenes = Array.isArray(loaded.completedScenes)
+    ? loaded.completedScenes
+    : initialState.completedScenes;
+
+  const sceneHistory = Array.isArray(loaded.sceneHistory)
+    ? loaded.sceneHistory
+    : initialState.sceneHistory;
+
+  const inventory = Array.isArray(loaded.inventory)
+    ? loaded.inventory
+    : initialState.inventory;
+
+  const currentScene =
+    typeof loaded.currentScene === 'string' && loaded.currentScene.length > 0
+      ? loaded.currentScene
+      : initialState.currentScene;
+
+  const gamePhase =
+    loaded.gamePhase ?? initialState.gamePhase;
+
+  const mainQuestPath =
+    typeof loaded.mainQuestPath !== 'undefined'
+      ? loaded.mainQuestPath
+      : initialState.mainQuestPath;
+
+  return {
+    ...initialState,
+    ...loaded,
+    hp: safeNumber(loaded.hp, initialState.hp),
+    maxHp: safeNumber(loaded.maxHp, initialState.maxHp),
+    moralityScore: safeNumber(loaded.moralityScore, initialState.moralityScore),
+    factionEmberguard: safeNumber(loaded.factionEmberguard, initialState.factionEmberguard),
+    factionScaledChoir: safeNumber(loaded.factionScaledChoir, initialState.factionScaledChoir),
+    factionVoidwalkers: safeNumber(loaded.factionVoidwalkers, initialState.factionVoidwalkers),
+    companionKaelLoyalty: safeNumber(loaded.companionKaelLoyalty, initialState.companionKaelLoyalty),
+    companionLyraLoyalty: safeNumber(loaded.companionLyraLoyalty, initialState.companionLyraLoyalty),
+    companionThornLoyalty: safeNumber(loaded.companionThornLoyalty, initialState.companionThornLoyalty),
+    skills,
+    equipment,
+    inventory,
+    storyFlags,
+    unlockedScenes,
+    completedScenes,
+    sceneHistory,
+    currentScene,
+    gamePhase,
+    mainQuestPath
+  };
+}
+
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'START_GAME':
@@ -196,8 +275,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'LOAD_GAME':
-      // Replace the entire game state with a previously saved state
-      return action.state;
+      // Merge a previously saved state with the current initialState shape
+      return hydrateLoadedState(action.state);
     
     case 'SET_CHARACTER_BACKGROUND':
       return { ...state, background: action.background };
@@ -208,16 +287,20 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_CHARACTER_PORTRAIT':
       return { ...state, characterPortrait: action.portrait };
     
-    case 'SET_SCENE': 
-      // Only allow moving to a scene if it's unlocked and not already completed
-      if (state.unlockedScenes.includes(action.scene) && !state.completedScenes.includes(action.scene)) {
-        return {
-          ...state,
-          currentScene: action.scene,
-          sceneHistory: [...state.sceneHistory, action.scene]
-        };
-      }
-      return state;
+    case 'SET_SCENE': {
+      // Always move to the requested scene, and auto-unlock it if necessary.
+      const nextScene = action.scene;
+      const unlockedScenes = state.unlockedScenes.includes(nextScene)
+        ? state.unlockedScenes
+        : [...state.unlockedScenes, nextScene];
+
+      return {
+        ...state,
+        currentScene: nextScene,
+        unlockedScenes,
+        sceneHistory: [...state.sceneHistory, nextScene]
+      };
+    }
     
     case 'SET_GAME_PHASE':
       return { ...state, gamePhase: action.phase };
