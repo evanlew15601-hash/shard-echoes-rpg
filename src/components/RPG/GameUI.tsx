@@ -20,6 +20,7 @@ import portrait11 from '@/assets/portrait-11.jpg';
 import portrait12 from '@/assets/portrait-12.jpg';
 import { useUISettings } from './UISettingsContext';
 import { questIds } from '@/game-content/embervale/quests/questIds';
+import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -48,6 +49,9 @@ export function GameUI() {
   const villageQuestEngineActive = state.quests.active.some(
     (q) => q.questId === questIds.VILLAGE_INVESTIGATION,
   );
+  const villageQuestEngineProgress = state.quests.active.find(
+    (q) => q.questId === questIds.VILLAGE_INVESTIGATION,
+  );
 
   const villageQuestCompleted =
     state.storyFlags.villageQuestComplete === true ||
@@ -58,6 +62,14 @@ export function GameUI() {
     state.unlockedScenes.includes('village-quest') ||
     villageQuestEngineActive ||
     villageQuestEngineCompleted;
+
+  const villageQuestDef = getQuestDefinition(questIds.VILLAGE_INVESTIGATION);
+  const villageQuestStage =
+    villageQuestDef &&
+    villageQuestEngineProgress &&
+    villageQuestDef.stages.find(
+      (stage) => stage.id === villageQuestEngineProgress.currentStageId,
+    );
 
   const hermitQuestStarted =
     state.storyFlags.hermitQuestStarted === true ||
@@ -82,6 +94,7 @@ export function GameUI() {
     label: string;
     type: 'main' | 'side';
     status: 'active' | 'completed';
+    stageLabel?: string;
   };
 
   const questEntries: QuestEntry[] = [];
@@ -98,9 +111,10 @@ export function GameUI() {
   if (villageQuestKnown) {
     questEntries.push({
       id: 'village-quest',
-      label: 'Village Investigation',
+      label: villageQuestDef?.name ?? 'Village Investigation',
       type: 'main',
-      status: villageQuestCompleted ? 'completed' : 'active'
+      status: villageQuestCompleted ? 'completed' : 'active',
+      stageLabel: villageQuestStage?.label
     });
   }
 
@@ -402,6 +416,11 @@ export function GameUI() {
                         >
                           <span className="text-foreground">
                             {quest.label}
+                            {quest.stageLabel && quest.status !== 'completed' && (
+                              <span className="ml-1 text-[9px] md:text-[10px] text-muted-foreground">
+                                · {quest.stageLabel}
+                              </span>
+                            )}
                           </span>
                           <Badge
                             variant={quest.status === 'completed' ? 'outline' : 'secondary'}
