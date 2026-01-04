@@ -21,6 +21,7 @@ import portrait12 from '@/assets/portrait-12.jpg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
 import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
 import { DisplaySettingsDialog } from './DisplaySettingsDialog';
+import { useUISettings } from './UISettingsContext';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -30,7 +31,8 @@ const portraitOptions = [
 export function GameUI() {
   const { state, dispatch } = useGame();
   const [showPartyManager, setShowPartyManager] = React.useState(false);
-  const [showSettings, setShowSettings] = React.useState(fal_code  const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
+  const [showSettings, setShowSettings] = React.useState(false);
+  const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
 
   // Subtle path / faction theming for the HUD
   let hudTheme: 'emberguard' | 'scaledchoir' | 'voidwalker' | null = null;
