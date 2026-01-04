@@ -1,6 +1,4 @@
 import type { GameState, Skills, Equipment, Consequence } from '@/engine/state/gameState';
-
-import type { GameState, Skills, Equipment, Consequence } from '@/engine/state/gameState';
 import { startQuest, advanceQuestStage, completeQuest } from '@/engine/narrative/quests';
 
 /**

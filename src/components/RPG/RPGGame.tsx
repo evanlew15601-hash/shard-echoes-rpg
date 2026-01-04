@@ -154,39 +154,4 @@ export function RPGGame() {
       </UISettingsProvider>
     </GameProvider>
   );
-});
-      }
-    }
-  }, [state.mainQuestPath, state.storyFlags, dispatch]);
-
-  React.useEffect(() => {
-    if (
-      state.storyFlags.kaelJoined === true &&
-      !state.activeCompanions.includes('kael')
-    ) {
-      dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
-    }
-  }, [state.storyFlags.kaelJoined, state.activeCompanions, dispatch]);
-
-  // Auto-save on any state change using the structured save system
-  React.useEffect(() => {
-    const saveManager = new LocalStorageSaveManager();
-    const save = createSaveGame(state, {
-      slotId: 'auto',
-      label: 'Auto Save',
-    });
-    void saveManager.saveSlot('auto', save);
-  }, [state]);
-
-  return <GameRenderer />;
-}
-
-export function RPGGame() {
-  return (
-    <GameProvider>
-      <UISettingsProvider>
-        <GameWithSave />
-      </UISettingsProvider>
-    </GameProvider>
-  );
 }
