@@ -71,7 +71,7 @@ export function MainMenu() {
           }}
         />
         {/* Atmospheric Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/75 to-background/100" />
         <div className="mystical-mist" />
         <div className="ember-sparks" />
       </div>

@@ -566,9 +566,9 @@ All colors MUST be HSL.
   /* Typography scales */
 
   .heading-hero {
-    @apply font-decorative font-black tracking-[0.18em] uppercase;
+    @apply font-decorative font-black uppercase;
     font-size: clamp(2.5rem, 3.5vw + 0.9rem, 3.5rem);
-    letter-spacing: 0.18em;
+    letter-spacing: 0.12em;
   }
 
   /* Make the logo/title fit better on narrow or small screens */
@@ -590,7 +590,7 @@ All colors MUST be HSL.
   }
 
   .heading-ui {
-    @apply font-fantasy font-semibold tracking-wide text-xs sm:text-sm uppercase;
+    @apply font-semibold tracking-wide text-[0.7rem] sm:text-xs uppercase;
     letter-spacing: 0.16em;
   }
 

@@ -333,15 +333,15 @@ export function GameUI() {
                 )}
 
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-foreground text-xs md:text-sm truncate">
+                  <h3 className="font-semibold text-foreground text-sm md:text-base truncate">
                     {state.characterName || 'Wanderer'}
                   </h3>
-                  <p className="text-[10px] md:text-xs text-muted-foreground truncate">
+                  <p className="text-xs md:text-sm text-muted-foreground truncate">
                     {state.background?.replace(/([A-Z])/g, ' $1').trim() || 'Unknown'}
                   </p>
                 </div>
 
-                <Badge variant="secondary" className="text-[10px] md:text-xs flex-shrink-0">
+                <Badge variant="secondary" className="text-xs flex-shrink-0">
                   {GameHelpers.getMoralityLabel(state.moralityScore)}
                 </Badge>
               </div>
@@ -420,17 +420,17 @@ export function GameUI() {
                   <span className="heading-ui text-muted-foreground">Faction Standing</span>
                 </div>
 
-                <div className="space-y-2 text-[10px] md:text-xs">
+                <div className="space-y-2 text-xs md:text-sm">
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Emberguard</span>
-                    <div className="flex items-center gap-1">
-                      <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      <div className="w-20 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
                           className={`h-full bg-secondary transition-all duration-300 ${emberguardPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionEmberguard}%` }}
                         />
                       </div>
-                      <span className="text-foreground w-8 text-right">
+                      <span className="text-foreground w-10 text-right">
                         {state.factionEmberguard}
                       </span>
                     </div>
@@ -438,14 +438,14 @@ export function GameUI() {
 
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Scaled Choir</span>
-                    <div className="flex items-center gap-1">
-                      <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      <div className="w-20 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
                           className={`h-full bg-primary transition-all duration-300 ${scaledChoirPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionScaledChoir}%` }}
                         />
                       </div>
-                      <span className="text-foreground w-8 text-right">
+                      <span className="text-foreground w-10 text-right">
                         {state.factionScaledChoir}
                       </span>
                     </div>
@@ -453,14 +453,14 @@ export function GameUI() {
 
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Voidwalkers</span>
-                    <div className="flex items-center gap-1">
-                      <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      <div className="w-20 h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
                           className={`h-full bg-destructive transition-all duration-300 ${voidwalkersPulse ? 'stat-pulse' : ''}`}
                           style={{ width: `${state.factionVoidwalkers}%` }}
                         />
                       </div>
-                      <span className="text-foreground w-8 text-right">
+                      <span className="text-foreground w-10 text-right">
                         {state.factionVoidwalkers}
                       </span>
                     </div>
@@ -469,9 +469,9 @@ export function GameUI() {
 
                 {/* Quest overview for tutorial/early-game paths */}
                 {hasQuestsToShow && (
-                  <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
+                  <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-xs md:text-sm">
                     <div className="flex items-center gap-1">
-                      <Star className="w-3 h-3 text-primary" />
+                      <Star className="w-4 h-4 text-primary" />
                       <span className="heading-ui text-muted-foreground">Quests</span>
                     </div>
                     <div className="space-y-1">
@@ -483,14 +483,14 @@ export function GameUI() {
                           <span className="text-foreground">
                             {quest.label}
                             {quest.stageLabel && quest.status !== 'completed' && (
-                              <span className="ml-1 text-[9px] md:text-[10px] text-muted-foreground">
+                              <span className="ml-1 text-[0.7rem] text-muted-foreground">
                                 · {quest.stageLabel}
                               </span>
                             )}
                           </span>
                           <Badge
                             variant={quest.status === 'completed' ? 'outline' : 'secondary'}
-                            className="text-[10px] md:text-[11px]"
+                            className="text-[0.7rem] md:text-xs"
                           >
                             {quest.type === 'main' ? 'Main' : 'Side'} ·{' '}
                             {quest.status === 'completed' ? 'Done' : 'Active'}
@@ -503,9 +503,9 @@ export function GameUI() {
 
                 {/* Active companions */}
                 {state.activeCompanions.length > 0 && (
-                  <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-[10px] md:text-xs">
+                  <div className="mt-2 pt-2 border-t border-border/40 space-y-1 text-xs md:text-sm">
                     <div className="flex items-center gap-1">
-                      <Users className="w-3 h-3 text-primary" />
+                      <Users className="w-4 h-4 text-primary" />
                       <span className="heading-ui text-muted-foreground">
                         Active Companions
                       </span>
@@ -521,7 +521,7 @@ export function GameUI() {
                           </span>
                           <Badge
                             variant="outline"
-                            className="text-[10px] md:text-[11px]"
+                            className="text-[0.7rem] md:text-xs"
                           >
                             Loyalty: {getCompanionLoyalty(companionId)}
                           </Badge>
