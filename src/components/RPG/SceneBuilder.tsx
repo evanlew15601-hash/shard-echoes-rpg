@@ -103,7 +103,48 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   const currentPhaseData = sceneDefinition.phases.find(
     (p) => p.id === currentPhase,
   );
-  if (!currentPhaseData) return null;
+
+  // If a phase id is missing or misconfigured, fail gracefully instead of
+  // showing a blank screen. This gives the player a way to recover.
+  if (!currentPhaseData) {
+    return (
+      <div className="game-screen atmospheric-background floating-particles">
+        <div className="game-background">
+          <div className="absolute inset-0 bg-gradient-to-b from-destructive/10 via-background/30 to-background/95" />
+        </div>
+        <div className="game-vignette" />
+        <div className="game-letterbox" />
+
+        <div className="game-content pt-24 pb-32">
+          <div className="fantasy-border hover-mystical">
+            <Card className="card-scene max-w-3xl mx-auto border-destructive/40">
+              <div className="p-6 space-y-4 text-center">
+                <h2 className="heading-scene text-destructive">
+                  Scene Error
+                </h2>
+                <p className="body-ui text-muted-foreground">
+                  Something went wrong while loading this scene. You can safely
+                  return to Thornwall Village and continue playing.
+                </p>
+                <div className="flex justify-center gap-4 pt-4">
+                  <button
+                    type="button"
+                    className="px-4 py-2 rounded-md border border-border/60 bg-card/80 text-sm font-fantasy hover:border-primary/60"
+                    onClick={() => {
+                      dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+                      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+                    }}
+                  >
+                    Return to Thornwall Village
+                  </button>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Apply phase enter consequences via the engine helper, but only once per phase
   React.useEffect(() => {
@@ -134,22 +175,23 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   );
 
   // Get atmosphere classes
-  const atmosphereClasses = getAtmosphereClasses(sceneDefinition.config.atmosphereType);
-  
+  const atmosphereClasses = getAtmosphereClasses(
+    sceneDefinition.config.atmosphereType,
+  );
+
   return (
     <div className={`game-screen ${atmosphereClasses.background}`}>
-      
       {/* Dynamic Scene Background */}
       <div className="game-background">
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
           style={{ backgroundImage: `url(${sceneDefinition.config.backgroundImage})` }}
         />
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
-          style={{ 
+          style={{
             backgroundImage: `url(${sceneDefinition.config.backgroundImage})`,
-            filter: 'blur(2px) contrast(1.3) saturate(1.2)'
+            filter: 'blur(2px) contrast(1.3) saturate(1.2)',
           }}
         />
         {/* Atmospheric Overlays */}
@@ -162,43 +204,36 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
       {/* Cinematic framing */}
       <div className="game-vignette" />
       <div className="game-letterbox" />
-      
-      {/* Scene Description */}
-      <div className="game-content pt-24 pb-32">
-        <div className="fantasy-border hover-mystical">
-          <Card className="card-scene max-w-3xl mx-auto">
-            <div className="p-8 space-y-6">
-              <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text">
-                  {sceneDefinition.config.title}
-                </h1>
-                <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
-              </div>
-              
-              <div className="prose prose-invert max-w-none space-y-4">
-                <p className="body-dialogue text-muted-foreground">
-                  {sceneDefinition.config.description}
-                </p>
-                <p className="body-dialogue text-accent/80 italic">
-                  {sceneDefinition.config.lore}
-                </p>
-              </div>
-              
-              {/* Dynamic Status Indicators */}
-              <div className="flex justify-center space-x-8 pt-4 border-t border-border/30">
-                {sceneDefinition.config.statusIndicators.map((indicator, index) => (
-                  <div key={index} className="flex items-center space-x-2 text-sm font-fantasy">
-                    <div className={`w-3 h-3 rounded-full ${indicator.color} ${indicator.animation}`} />
-                    <span className={`${indicator.color.replace('bg-', 'text-')}/80`}>{indicator.label}</span>
-                  </div>
-                ))}
-              </div>
+
+      {/* Compact scene header (small overlay instead of a full middle card) */}
+      <div className="game-content pt-20 pb-28">
+        <div className="max-w-4xl mx-auto flex flex-col gap-2 text-center pointer-events-none">
+          <h1 className="heading-scene cinematic-text">
+            {sceneDefinition.config.title}
+          </h1>
+          {sceneDefinition.config.statusIndicators?.length ? (
+            <div className="flex flex-wrap justify-center gap-3 text-xs font-fantasy mt-1">
+              {sceneDefinition.config.statusIndicators.map((indicator, index) => (
+                <span
+                  key={index}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-background/70 border border-border/50"
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${indicator.color} ${indicator.animation}`}
+                  />
+                  <span
+                    className={`${indicator.color.replace('bg-', 'text-')}/80`}
+                  >
+                    {indicator.label}
+                  </span>
+                </span>
+              ))}
             </div>
-          </Card>
+          ) : null}
         </div>
       </div>
 
-      {/* Dialogue System */}
+      {/* Dialogue System – primary place where narrative text and options live */}
       {availableChoices.length > 0 && (
         <DialogueSystem
           speaker={currentPhaseData.speaker}
