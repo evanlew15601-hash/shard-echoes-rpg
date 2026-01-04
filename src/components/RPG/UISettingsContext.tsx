@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-type UiScale = 'compact' | 'standard' | 'large';
+type UiScale = 'compact' | 'standard' | 'large' | 'mobile';
 type EffectsMode = 'full' | 'reduced';
 
 interface UISettingsContextValue {
