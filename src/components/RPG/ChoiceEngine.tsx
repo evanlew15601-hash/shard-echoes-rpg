@@ -69,7 +69,23 @@ export class ChoiceEngine {
 
   static getChoiceDescription(choiceType: string, state: GameState): string {
     const successChance = this.getChoiceSuccessChance(choiceType, state);
-    const skillValue = this.getSkillBonus(choiceType as keyof Skills, state);
+
+    let skillKey: keyof Skills | null = null;
+    switch (choiceType) {
+      case 'combat':
+      case 'charm':
+      case 'insight':
+      case 'stealth':
+        skillKey = choiceType as keyof Skills;
+        break;
+      case 'shard':
+        skillKey = 'arcana';
+        break;
+      default:
+        skillKey = null;
+    }
+
+    const skillValue = skillKey ? this.getSkillBonus(skillKey, state) : 0;
 
     switch (choiceType) {
       case 'combat':
