@@ -4,6 +4,7 @@ import { CombatSystem } from '../CombatSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
 import sceneHollowroot from '@/assets/scene-hollowroot.jpg';
+import { questIds } from '@/game-content/embervale/quests/questIds';
 
 export function TheWoundroot() {
   const { state, dispatch } = useGame();
@@ -16,12 +17,28 @@ export function TheWoundroot() {
     switch (currentPhase) {
       case 'approach':
         if (choiceId === 'examine-barrier') {
+          // Start Woundroot quest tracking when the player engages with the site
+          dispatch({
+            type: 'START_QUEST',
+            questId: questIds.WOUNDROOT_FORTRESS,
+            initialStageId: 'investigation',
+          });
           setScenePhase('barrier-discovery');
         } else if (choiceId === 'call-out') {
           dispatch({ type: 'ADJUST_MORALITY', value: 5 });
+          dispatch({
+            type: 'START_QUEST',
+            questId: questIds.WOUNDROOT_FORTRESS,
+            initialStageId: 'investigation',
+          });
           setScenePhase('kael-encounter');
         } else if (choiceId === 'force-entry') {
           dispatch({ type: 'ADJUST_MORALITY', value: -10 });
+          dispatch({
+            type: 'START_QUEST',
+            questId: questIds.WOUNDROOT_FORTRESS,
+            initialStageId: 'investigation',
+          });
           setScenePhase('corruption');
         }
         break;
@@ -97,6 +114,11 @@ export function TheWoundroot() {
             dispatch({ type: 'SET_STORY_FLAG', flag: 'learnedWoundOrigin', value: true });
           }
         }
+        dispatch({
+          type: 'ADVANCE_QUEST_STAGE',
+          questId: questIds.WOUNDROOT_FORTRESS,
+          stageId: 'discovery',
+        });
         setScenePhase('resolution');
         break;
 
@@ -130,6 +152,15 @@ export function TheWoundroot() {
           type: 'SET_STORY_FLAG',
           flag: 'woundrootQuestComplete',
           value: true
+        });
+        dispatch({
+          type: 'ADVANCE_QUEST_STAGE',
+          questId: questIds.WOUNDROOT_FORTRESS,
+          stageId: 'resolution',
+        });
+        dispatch({
+          type: 'COMPLETE_QUEST',
+          questId: questIds.WOUNDROOT_FORTRESS,
         });
         
         // Unlock next areas based on choices

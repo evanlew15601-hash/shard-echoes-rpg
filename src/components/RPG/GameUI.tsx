@@ -38,10 +38,21 @@ export function GameUI() {
     state.storyFlags['tutorial-completed'] === true;
 
   // Quest tracking for tutorial/early-game content
+  const woundrootEngineCompleted = state.quests.completed.includes(
+    questIds.WOUNDROOT_FORTRESS,
+  );
+  const woundrootEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.WOUNDROOT_FORTRESS,
+  );
+
   const woundrootCompleted =
     state.storyFlags.woundrootQuestComplete === true ||
-    state.completedScenes.includes('the-woundroot');
-  const woundrootKnown = state.unlockedScenes.includes('the-woundroot');
+    state.completedScenes.includes('the-woundroot') ||
+    woundrootEngineCompleted;
+  const woundrootKnown =
+    state.unlockedScenes.includes('the-woundroot') ||
+    woundrootEngineActive ||
+    woundrootEngineCompleted;
 
   const villageQuestEngineCompleted = state.quests.completed.includes(
     questIds.VILLAGE_INVESTIGATION,
@@ -76,23 +87,52 @@ export function GameUI() {
   const emberforgeQuestDef = getQuestDefinition(questIds.EMBERFORGE_RUINS);
   const trainingQuestDef = getQuestDefinition(questIds.TRAINING_GROUNDS);
 
+  const hermitEngineCompleted = state.quests.completed.includes(
+    questIds.HERMIT_WISDOM,
+  );
+  const hermitEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.HERMIT_WISDOM,
+  );
+
   const hermitQuestStarted =
     state.storyFlags.hermitQuestStarted === true ||
-    state.unlockedScenes.includes('hermit-cave');
-  const hermitQuestCompleted = state.storyFlags.hermitQuestComplete === true;
+    state.unlockedScenes.includes('hermit-cave') ||
+    hermitEngineActive ||
+    hermitEngineCompleted;
+  const hermitQuestCompleted =
+    state.storyFlags.hermitQuestComplete === true || hermitEngineCompleted;
+
+  const emberforgeEngineCompleted = state.quests.completed.includes(
+    questIds.EMBERFORGE_RUINS,
+  );
+  const emberforgeEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.EMBERFORGE_RUINS,
+  );
 
   const emberforgeQuestStarted =
     state.storyFlags.emberforgeQuestStarted === true ||
-    state.unlockedScenes.includes('emberforge-ruins');
+    state.unlockedScenes.includes('emberforge-ruins') ||
+    emberforgeEngineActive ||
+    emberforgeEngineCompleted;
   const emberforgeQuestCompleted =
     state.storyFlags.emberforgeQuestComplete === true ||
-    state.completedScenes.includes('emberforge-ruins');
+    state.completedScenes.includes('emberforge-ruins') ||
+    emberforgeEngineCompleted;
+
+  const trainingEngineCompleted = state.quests.completed.includes(
+    questIds.TRAINING_GROUNDS,
+  );
+  const trainingEngineActive = state.quests.active.some(
+    (q) => q.questId === questIds.TRAINING_GROUNDS,
+  );
 
   const trainingQuestStarted =
     state.storyFlags.trainingQuestStarted === true ||
-    state.unlockedScenes.includes('skill-training');
+    state.unlockedScenes.includes('skill-training') ||
+    trainingEngineActive ||
+    trainingEngineCompleted;
   const trainingQuestCompleted =
-    state.storyFlags.trainingQuestComplete === true;
+    state.storyFlags.trainingQuestComplete === true || trainingEngineCompleted;
 
   type QuestEntry = {
     id: string;
