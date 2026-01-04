@@ -144,7 +144,12 @@ export function WorldMap() {
     'tutorial-ending',
     'emberforge-ruins',
     'hermit-cave',
-    'north-gate'
+    'north-gate',
+    'millers-farm',
+    'companion-kael',
+    'companion-lyra',
+    'bandit-camp',
+    'crystal-caverns'
   ]);
 
   const closeMap = () => {

@@ -13,6 +13,11 @@ import { TutorialEnding } from './scenes/TutorialEnding';
 import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 import { HermitCave } from './scenes/HermitCave';
 import { NorthGate } from './scenes/NorthGate';
+import { MillersFarm } from './scenes/MillersFarm';
+import { CompanionKaelScene } from './scenes/CompanionKael';
+import { CompanionLyraScene } from './scenes/CompanionLyra';
+import { BanditCamp } from './scenes/BanditCamp';
+import { CrystalCaverns } from './scenes/CrystalCaverns';
 import { UISettingsProvider } from './UISettingsContext';
 
 function GameRenderer() {
@@ -39,12 +44,24 @@ function GameRenderer() {
         return <HermitCave />;
       case 'north-gate':
         return <NorthGate />;
+      case 'millers-farm':
+        return <MillersFarm />;
+      case 'companion-kael':
+        return <CompanionKaelScene />;
+      case 'companion-lyra':
+        return <CompanionLyraScene />;
+      case 'bandit-camp':
+        return <BanditCamp />;
+      case 'crystal-caverns':
+        return <CrystalCaverns />;
       default:
         return (
           <div className="min-h-screen atmospheric-background floating-particles flex items-center justify-center">
             <div className="text-center space-y-4">
               <h2 className="text-2xl font-bold text-primary">Scene Not Found</h2>
-              <p className="text-muted-foreground">The scene "{state.currentScene}" is not yet implemented.</p>
+              <p className="text-muted-foreground">
+                The scene "{state.currentScene}" is not yet implemented. Returning to Thornwall Village.
+              </p>
             </div>
           </div>
         );
