@@ -99,15 +99,28 @@ function GameWithSave() {
   React.useEffect(() => {
     if (state.gamePhase !== 'menu') return;
     if (typeof window === 'undefined') return;
-    const raw = window.localStorage.getItem('embervale_pending_load');
+
+    let raw: string | null = null;
+    try {
+      raw = window.localStorage.getItem('embervale_pending_load');
+    } catch {
+      // If storage is blocked (e.g. Safari private mode or sandboxed iframe),
+      // bail out silently instead of crashing the app.
+      return;
+    }
+
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw);
       dispatch({ type: 'LOAD_GAME', state: parsed });
       window.localStorage.removeItem('embervale_pending_load');
     } catch {
-      // Ignore malformed data
-      window.localStorage.removeItem('embervale_pending_load');
+      // Ignore malformed data or storage errors
+      try {
+        window.localStorage.removeItem('embervale_pending_load');
+      } catch {
+        // Ignore if removal also fails
+      }
     }
   }, [state.gamePhase, dispatch]);
 

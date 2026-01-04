@@ -6,14 +6,23 @@ import heroImage from '@/assets/embervale-hero.jpg';
 
 export function MainMenu() {
   const { dispatch } = useGame();
+  const [hasSave, setHasSave] = React.useState(false);
 
   const startNewGame = () => {
     dispatch({ type: 'START_GAME' });
   };
 
-  const hasSave =
-    typeof window !== 'undefined' &&
-    !!window.localStorage.getItem('embervale_save');
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const existing = window.localStorage.getItem('embervale_save');
+      setHasSave(!!existing);
+    } catch {
+      // If storage is unavailable (e.g. Safari private mode or sandboxed iframe),
+      // just treat it as though there is no save file rather than crashing render.
+      setHasSave(false);
+    }
+  }, []);
 
   const continueGame = () => {
     if (!hasSave) return;
@@ -27,7 +36,7 @@ export function MainMenu() {
       // Trigger the game to move out of the menu; GameWithSave will then load the pending state
       dispatch({ type: 'LOAD_GAME', state: parsed });
     } catch {
-      // Ignore malformed saves
+      // Ignore malformed saves or storage errors
     }
   };
 
