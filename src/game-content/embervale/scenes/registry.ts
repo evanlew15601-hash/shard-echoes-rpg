@@ -1,7 +1,6 @@
 import React from 'react';
 import { sceneIds, type SceneId } from '@/game-content/embervale/ids/sceneIds';
 import { TheWoundroot } from '@/components/RPG/scenes/TheWoundroot';
-import { VillageQuest } from '@/components/RPG/scenes/VillageQuest';
 import { SkillTraining } from '@/components/RPG/scenes/SkillTraining';
 import { EmberforgeRuins } from '@/components/RPG/scenes/EmberforgeRuins';
 import { HermitCave } from '@/components/RPG/scenes/HermitCave';
@@ -23,6 +22,11 @@ const ThornwallVillageYaml: React.ComponentType = () =>
     sceneId: sceneIds.THORNWALL_VILLAGE,
   });
 
+const VillageQuestYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.VILLAGE_QUEST,
+  });
+
 const NorthGateYaml: React.ComponentType = () =>
   React.createElement(EmbervaleYamlScene, {
     sceneId: sceneIds.NORTH_GATE,
@@ -37,12 +41,12 @@ export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   // YAML-driven scenes
   [sceneIds.PROLOGUE_AWAKENING]: PrologueAwakeningYaml,
   [sceneIds.THORNWALL_VILLAGE]: ThornwallVillageYaml,
+  [sceneIds.VILLAGE_QUEST]: VillageQuestYaml,
   [sceneIds.NORTH_GATE]: NorthGateYaml,
   [sceneIds.TUTORIAL_ENDING]: TutorialEndingYaml,
 
   // Existing TSX scenes that are not yet migrated to YAML
   [sceneIds.THE_WOUNDROOT]: TheWoundroot,
-  [sceneIds.VILLAGE_QUEST]: VillageQuest,
   [sceneIds.SKILL_TRAINING]: SkillTraining,
   [sceneIds.EMBERFORGE_RUINS]: EmberforgeRuins,
   [sceneIds.HERMIT_CAVE]: HermitCave,
