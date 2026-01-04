@@ -73,14 +73,14 @@ function GameRenderer() {
           <MainMenu />
         </div>
       );
-    
+
     case 'character-creation':
       return (
         <div className="fixed inset-0 z-50 bg-background">
           <CharacterCreation />
         </div>
       );
-    
+
     case 'worldmap':
       return (
         <div className="fixed inset-0 z-40 bg-background">
@@ -88,7 +88,7 @@ function GameRenderer() {
           <WorldMap />
         </div>
       );
-    
+
     case 'gameplay':
       return (
         <div className="fixed inset-0 z-40 bg-background">
@@ -96,7 +96,7 @@ function GameRenderer() {
           {renderScene()}
         </div>
       );
-    
+
     default:
       return (
         <div className="fixed inset-0 z-50 bg-background">
@@ -109,15 +109,52 @@ function GameRenderer() {
 function GameWithSave() {
   const { state, dispatch } = useGame();
 
-  // Derive main quest path and core companions from story flags when needed.
+  // Bridge story flags to derived main quest path and companion state
   React.useEffect(() => {
-    if (!state.mainQuestPath) {
-      if (state.storyFlags.kaelJoined === true) {
-        dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'emberguard' });
-      } else if (state.storyFlags.soughtKnowledge === true) {
-        dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'scaledchoir' });
-      } else if (state.storyFlags.mainPathIndependent === true) {
-        dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'independent' });
+    const { storyFlags, mainQuestPath, activeCompanions } = state;
+
+    // Derive main quest path from high-level story flags
+    let derivedPath = mainQuestPath;
+    if (storyFlags.mainPathIndependent === true) {
+      derivedPath = 'independent';
+    } else if (storyFlags.soughtKnowledge === true) {
+      derivedPath = 'scaledchoir';
+    } else if (storyFlags.kaelJoined === true) {
+      derivedPath = 'emberguard';
+    }
+
+    if (derivedPath !== mainQuestPath) {
+      dispatch({ type: 'SET_MAIN_QUEST_PATH', path: derivedPath });
+    }
+
+    // Ensure Kael is in the active party if the narrative says he joined
+    if (storyFlags.kaelJoined === true && !activeCompanions.includes('kael')) {
+      dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+    }
+  }, [state, dispatch]);
+
+  // Auto-save on any state change using the structured save system
+  React.useEffect(() => {
+    const saveManager = new LocalStorageSaveManager();
+    const save = createSaveGame(state, {
+      slotId: 'auto',
+      label: 'Auto Save',
+    });
+    void saveManager.saveSlot('auto', save);
+  }, [state]);
+
+  return <GameRenderer />;
+}
+
+export function RPGGame() {
+  return (
+    <GameProvider>
+      <UISettingsProvider>
+        <GameWithSave />
+      </UISettingsProvider>
+    </GameProvider>
+  );
+});
       }
     }
   }, [state.mainQuestPath, state.storyFlags, dispatch]);
