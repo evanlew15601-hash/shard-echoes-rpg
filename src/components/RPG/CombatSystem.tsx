@@ -413,7 +413,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       
       {/* Combat Header */}
       <div className="game-content pt-6 px-4 sm:px-6 lg:px-8">
-        <Card className="bg-card/95 backdrop-blur-sm border-destructive/30 shadow-deep">
+        <Card className="bg-card/95 backdrop-blur-sm border border-border/80 shadow-deep">
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="heading-scene text-destructive">Combat</h2>
@@ -455,9 +455,12 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       <div className="game-content pt-4 pb-32">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
           {combatEnemies.map(enemy => (
-            <Card key={enemy.id} className={`bg-card/90 backdrop-blur-sm border-2 ${
-              enemy.currentHp > 0 ? 'border-destructive/40' : 'border-muted/40 opacity-50'
-            }`}>
+            <Card
+              key={enemy.id}
+              className={`bg-card/95 backdrop-blur-sm border ${
+                enemy.currentHp > 0 ? 'border-destructive/40' : 'border-muted/40 opacity-60'
+              }`}
+            >
               <div className="p-4 space-y-3">
                 <div className="text-center">
                   <h3 className="font-bold text-lg">{enemy.name}</h3>
@@ -492,7 +495,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       {/* Combat Actions */}
       {currentTurn === 'player' && (
         <div className="dialogue-layer">
-          <Card className="bg-card/95 backdrop-blur-sm border-primary/30 shadow-deep max-w-4xl mx-auto pointer-events-auto">
+          <Card className="bg-card/95 backdrop-blur-sm border border-border/80 shadow-deep max-w-4xl mx-auto pointer-events-auto">
             <div className="p-6 space-y-4">
               <h3 className="font-bold text-lg text-center">Choose Your Action</h3>
               

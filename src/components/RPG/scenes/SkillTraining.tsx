@@ -257,7 +257,7 @@ export function SkillTraining() {
       
       {/* Skill Overview Panel */}
       <div className="fixed top-20 left-4 z-30">
-        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[250px]">
+        <Card className="bg-card/95 backdrop-blur-sm border border-border/70 p-4 min-w-[250px]">
           <h3 className="heading-ui mb-3">Current Skills</h3>
           
           <div className="space-y-3">
@@ -281,7 +281,7 @@ export function SkillTraining() {
           </div>
 
           {selectedSkill && trainingPhase === 'training' && (
-            <div className="mt-4 p-3 bg-primary/10 rounded-lg border border-primary/20">
+            <div className="mt-4 p-3 bg-primary/8 rounded-lg border border-ring/40">
               <h4 className="text-sm font-medium text-primary">Training Progress</h4>
               <Progress value={trainingProgress} className="h-2 mt-2" />
               <p className="text-xs text-muted-foreground mt-1">
@@ -314,7 +314,10 @@ export function SkillTraining() {
                     const skillValue = state.skills[key as keyof typeof state.skills];
                     
                     return (
-                      <Card key={key} className="p-4 bg-card/60 border-border/30 hover:border-primary/40 transition-colors">
+                      <Card
+                        key={key}
+                        className="p-4 bg-card/70 border border-border/60 hover:border-ring/50 hover:bg-card/85 transition-colors"
+                      >
                         <div className="text-center space-y-2">
                           <Icon className="w-8 h-8 text-primary mx-auto" />
                           <h3 className="font-decorative font-semibold">{info.name}</h3>

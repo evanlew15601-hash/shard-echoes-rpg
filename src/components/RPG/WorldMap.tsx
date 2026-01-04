@@ -286,12 +286,12 @@ export function WorldMap() {
                 <div className={`map-marker ${markerTypeClass} ${isUnlocked ? 'animate-float' : ''}`}>
                   <div
                     className={`
-                    w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300
+                    w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-300
                     ${
                       isCurrentLocation
-                        ? 'bg-primary border-primary-glow shadow-mystical scale-125'
+                        ? 'bg-primary border-ring shadow-mystical scale-125'
                         : isUnlocked
-                        ? 'bg-card border-primary/40 hover:border-primary hover:scale-110 hover:shadow-mystical'
+                        ? 'bg-card border-border/70 hover:border-ring hover:scale-110 hover:shadow-mystical'
                         : 'bg-muted border-muted-foreground/30'
                     }
                   `}
@@ -360,7 +360,7 @@ export function WorldMap() {
         </div>
 
         {/* Legend */}
-        <Card className="absolute bottom-4 left-4 bg-card/90 backdrop-blur-sm border-primary/20">
+        <Card className="absolute bottom-4 left-4 bg-card/95 backdrop-blur-sm border border-border/80">
           <div className="p-4 space-y-2">
             <h3 className="font-semibold text-sm text-foreground mb-2">Legend</h3>
             <div className="space-y-1 text-xs">

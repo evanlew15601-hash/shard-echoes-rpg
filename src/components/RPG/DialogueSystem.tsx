@@ -45,12 +45,12 @@ const choiceIcons = {
 };
 
 const choiceStyles = {
-  combat: 'border-destructive/30 hover:border-destructive/50 hover:bg-destructive/5',
-  insight: 'border-primary/30 hover:border-primary/50 hover:bg-primary/5',
+  combat: 'border-destructive/40 hover:border-destructive/60 hover:bg-destructive/5',
+  insight: 'border-ring/50 hover:border-ring hover:bg-primary/5',
   stealth: 'border-muted-foreground/30 hover:border-muted-foreground/50 hover:bg-muted/20',
-  charm: 'border-accent/30 hover:border-accent/50 hover:bg-accent/5',
-  shard: 'border-primary-glow/40 hover:border-primary-glow/60 hover:bg-primary/10 mystical-glow',
-  default: 'border-border/30 hover:border-border/50'
+  charm: 'border-accent/40 hover:border-accent/60 hover:bg-accent/5',
+  shard: 'border-ring hover:border-ring/80 hover:bg-primary/10 mystical-glow',
+  default: 'border-border/40 hover:border-border/60'
 };
 
 export function DialogueSystem({ 
@@ -109,7 +109,7 @@ export function DialogueSystem({
       
       {/* Enhanced Speaker & Dialogue */}
       <div className="fantasy-border">
-        <Card className="bg-card/98 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
+        <Card className="bg-card/98 backdrop-blur-lg border border-border/80 shadow-deep">
           <div className="p-4 sm:p-6 lg:p-8">
             
             {/* Speaker Section with Portrait */}
@@ -117,7 +117,7 @@ export function DialogueSystem({
               {/* Character Portrait */}
               <div className="flex-shrink-0 relative">
                 {characterPortrait ? (
-                  <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border-2 sm:border-3 border-primary/40 fantasy-border">
+                  <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border border-border/70">
                     <img
                       src={characterPortrait}
                       alt={speaker}
@@ -127,14 +127,14 @@ export function DialogueSystem({
                     <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/20" />
                   </div>
                 ) : (
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-mystical flex items-center justify-center border-2 sm:border-3 border-primary/40 fantasy-border mystical-glow">
-                    <span className="text-primary-foreground font-decorative font-bold text-lg sm:text-xl lg:text-2xl">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-card/80 flex items-center justify-center border border-border/70">
+                    <span className="text-primary font-decorative font-bold text-lg sm:text-xl lg:text-2xl">
                       {speaker.charAt(0).toUpperCase()}
                     </span>
                   </div>
                 )}
                 {/* Character Aura Effect */}
-                <div className="absolute -inset-1 sm:-inset-2 bg-primary/20 rounded-full blur-sm sm:blur-md -z-10 animate-pulse" />
+                <div className="absolute -inset-1 sm:-inset-2 bg-primary/15 rounded-full blur-sm sm:blur-md -z-10" />
               </div>
               
               {/* Speaker Info */}
@@ -177,12 +177,12 @@ export function DialogueSystem({
           const isLocked = choice.locked || !isAvailable || choice.disabled;
           
           return (
-            <div key={choice.id} className="fantasy-border hover-mystical">
+            <div key={choice.id} className="hover-mystical">
               <Button
                 variant={isLocked ? "outline" : "choice"}
                 className={`choice-card justify-start text-left p-3 sm:p-4 lg:p-6 relative ${
                   choice.type ? choiceStyles[choice.type] : choiceStyles.default
-                } ${isLocked ? 'choice-card--locked' : ''} border-2 backdrop-blur-sm animate-cinematic-slide-up`}
+                } ${isLocked ? 'choice-card--locked' : ''} border backdrop-blur-sm animate-cinematic-slide-up`}
                 onClick={() => !isLocked && onChoice(choice.id)}
                 disabled={isLocked}
                 style={{ animationDelay: `${index * 0.08}s` }}

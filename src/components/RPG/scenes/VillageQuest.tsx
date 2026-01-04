@@ -417,7 +417,7 @@ export function VillageQuest() {
 
       {/* Quest Progress Indicator */}
       <div className="fixed top-20 left-4 z-30">
-        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[200px]">
+        <Card className="bg-card/95 backdrop-blur-sm border border-border/70 p-4 min-w-[200px]">
           <h3 className="heading-ui mb-3">Village Investigation</h3>
           
           <div className="space-y-2">
@@ -451,7 +451,7 @@ export function VillageQuest() {
       {/* Scene Description */}
       <div className="game-content pt-24 pb-32">
         <div className="fantasy-border">
-          <Card className="card-scene max-w-4xl mx-auto border-secondary/30">
+          <Card className="card-scene max-w-4xl mx-auto">
             <div className="p-8 space-y-6">
               <div className="text-center space-y-4">
                 <h1 className="heading-scene cinematic-text text-secondary">
