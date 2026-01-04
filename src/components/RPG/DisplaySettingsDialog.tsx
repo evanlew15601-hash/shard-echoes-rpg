@@ -20,7 +20,7 @@ export function DisplaySettingsDialog({ open, onClose }: DisplaySettingsDialogPr
 
   return (
     <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center pointer-events-auto">
-      <Card className="w-full max-w-md bg-card/95 border-primary/30 shadow-deep">
+      <Card className="w-full max-w-md bg-card/95 border border-border/80 shadow-deep">
         <div className="p-4 md:p-6 space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div>

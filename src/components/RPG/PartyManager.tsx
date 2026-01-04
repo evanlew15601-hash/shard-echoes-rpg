@@ -109,13 +109,13 @@ export function PartyManager({ onClose }: PartyManagerProps) {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                   {/* Active companions */}
-                  <Card className="bg-card/90 border-primary/30">
+                  <Card className="bg-card/95 border border-border/70">
                     <div className="p-4 space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="heading-ui text-primary">
                           Active Party
                         </h3>
-                        <Badge variant="outline" className="text-[10px] md:text-xs">
+                        <Badge variant="outline" className="text-[0.7rem] md:text-xs">
                           {activeCompanions.length}/{maxActiveCompanions}
                         </Badge>
                       </div>
@@ -128,7 +128,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                           {activeCompanions.map(companion => (
                             <Card
                               key={companion.id}
-                              className="p-3 bg-background/60 border-border/40"
+                              className="p-3 bg-card/80 border border-border/60"
                             >
                               <div className="flex items-start gap-3">
                                 <div className="flex-1 space-y-1">
@@ -175,7 +175,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                   </Card>
 
                   {/* Available companions */}
-                  <Card className="bg-card/90 border-border/40">
+                  <Card className="bg-card/95 border border-border/70">
                     <div className="p-4 space-y-3">
                       <h3 className="heading-ui text-accent">
                         Available Allies
@@ -189,7 +189,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                           {availableCompanions.map(companion => (
                             <Card
                               key={companion.id}
-                              className="p-3 bg-background/60 border-border/40"
+                              className="p-3 bg-card/80 border border-border/60"
                             >
                               <div className="flex items-start gap-3">
                                 <div className="flex-1 space-y-1">
