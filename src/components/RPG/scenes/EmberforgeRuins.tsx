@@ -297,10 +297,10 @@ export function EmberforgeRuins() {
   const { state, dispatch } = useGame();
 
   // Start Emberforge Ruins quest when the quest is marked as started
-  React.useEffect(() =&gt; {
+  React.useEffect(() => {
     if (
-      state.storyFlags.emberforgeQuestStarted === true &amp;&amp;
-      !state.quests.active.some((q) =&gt; q.questId === questIds.EMBERFORGE_RUINS) &amp;&amp;
+      state.storyFlags.emberforgeQuestStarted === true &&
+      !state.quests.active.some((q) => q.questId === questIds.EMBERFORGE_RUINS) &&
       !state.quests.completed.includes(questIds.EMBERFORGE_RUINS)
     ) {
       dispatch({
@@ -317,9 +317,9 @@ export function EmberforgeRuins() {
   ]);
 
   // Complete Emberforge Ruins quest when the completion flag is set
-  React.useEffect(() =&gt; {
+  React.useEffect(() => {
     if (
-      state.storyFlags.emberforgeQuestComplete === true &amp;&amp;
+      state.storyFlags.emberforgeQuestComplete === true &&
       !state.quests.completed.includes(questIds.EMBERFORGE_RUINS)
     ) {
       dispatch({
@@ -334,5 +334,5 @@ export function EmberforgeRuins() {
     }
   }, [state.storyFlags.emberforgeQuestComplete, state.quests.completed, dispatch]);
 
-  return &lt;SceneBuilder sceneDefinition={emberforgeSceneDefinition} /&gt;;
+  return <SceneBuilder sceneDefinition={emberforgeSceneDefinition} />;
 }

@@ -249,10 +249,18 @@ export function WorldMap() {
             const isCurrentLocation = state.currentScene === location.id;
             const isUnlockedFromState = state.unlockedScenes.includes(location.id);
             const isCompleted = state.completedScenes.includes(location.id);
+
+            // Special-case the north gate: it becomes available once the tutorial
+            // is completed, even if it wasn't explicitly unlocked as a scene.
+            const northGateUnlockedByStory =
+              location.id === 'north-gate' &&
+              state.storyFlags['tutorial-completed'] === true;
+
             const isUnlocked =
               worldMapUnlocked &&
-              (location.unlocked || isUnlockedFromState) &&
+              (location.unlocked || isUnlockedFromState || northGateUnlockedByStory) &&
               implementedScenes.has(location.id);
+
             const isClickable = isUnlocked && (!isCompleted || isCurrentLocation);
             const colorClass = getLocationColor({
               ...location,

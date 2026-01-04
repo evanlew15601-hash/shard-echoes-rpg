@@ -1,29 +1,55 @@
-import type React from 'react';
+import React from 'react';
 import { sceneIds, type SceneId } from '@/game-content/embervale/ids/sceneIds';
-import { PrologueAwakening } from '@/components/RPG/scenes/PrologueAwakening';
 import { TheWoundroot } from '@/components/RPG/scenes/TheWoundroot';
-import { ThornwallVillage } from '@/components/RPG/scenes/ThornwallVillage';
-import { VillageQuest } from '@/components/RPG/scenes/VillageQuest';
 import { SkillTraining } from '@/components/RPG/scenes/SkillTraining';
-import { TutorialEnding } from '@/components/RPG/scenes/TutorialEnding';
 import { EmberforgeRuins } from '@/components/RPG/scenes/EmberforgeRuins';
 import { HermitCave } from '@/components/RPG/scenes/HermitCave';
-import { NorthGate } from '@/components/RPG/scenes/NorthGate';
+import { EmbervaleYamlScene } from '@/components/RPG/EmbervaleYamlScene';
 
 export type EmbervaleSceneComponentMap = Partial<
   Record<SceneId, React.ComponentType>
 >;
 
+// Lightweight wrapper components that render YAML-driven scenes via the
+// generic EmbervaleYamlScene + SceneBuilder pipeline.
+const PrologueAwakeningYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.PROLOGUE_AWAKENING,
+  });
+
+const ThornwallVillageYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.THORNWALL_VILLAGE,
+  });
+
+const VillageQuestYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.VILLAGE_QUEST,
+  });
+
+const NorthGateYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.NORTH_GATE,
+  });
+
+const TutorialEndingYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.TUTORIAL_ENDING,
+  });
+
 export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
-  [sceneIds.PROLOGUE_AWAKENING]: PrologueAwakening,
+  // YAML-driven scenes
+  [sceneIds.PROLOGUE_AWAKENING]: PrologueAwakeningYaml,
+  [sceneIds.THORNWALL_VILLAGE]: ThornwallVillageYaml,
+  [sceneIds.VILLAGE_QUEST]: VillageQuestYaml,
+  [sceneIds.NORTH_GATE]: NorthGateYaml,
+  [sceneIds.TUTORIAL_ENDING]: TutorialEndingYaml,
+
+  // Existing TSX scenes that are not yet migrated to YAML
   [sceneIds.THE_WOUNDROOT]: TheWoundroot,
-  [sceneIds.THORNWALL_VILLAGE]: ThornwallVillage,
-  [sceneIds.VILLAGE_QUEST]: VillageQuest,
   [sceneIds.SKILL_TRAINING]: SkillTraining,
-  [sceneIds.TUTORIAL_ENDING]: TutorialEnding,
   [sceneIds.EMBERFORGE_RUINS]: EmberforgeRuins,
   [sceneIds.HERMIT_CAVE]: HermitCave,
-  [sceneIds.NORTH_GATE]: NorthGate,
 };
 
 export function getEmbervaleSceneComponent(

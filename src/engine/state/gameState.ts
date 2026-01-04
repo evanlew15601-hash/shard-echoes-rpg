@@ -36,7 +36,17 @@ export interface ChoiceRequirement {
 
 // Consequence System
 export interface Consequence {
-  type: 'morality' | 'faction' | 'skill' | 'equipment' | 'flag' | 'companion' | 'scene' | 'hp';
+  type:
+    | 'morality'
+    | 'faction'
+    | 'skill'
+    | 'equipment'
+    | 'flag'
+    | 'companion'
+    | 'scene'
+    | 'hp'
+    | 'quest'
+    | 'skillPoints';
   target: string;
   value: any;
   operator?: '+' | '-' | '=';

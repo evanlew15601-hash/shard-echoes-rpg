@@ -272,10 +272,10 @@ export function HermitCave() {
   const { state, dispatch } = useGame();
 
   // Start the Hermit's Wisdom quest when the hermit quest is marked as started
-  React.useEffect(() =&gt; {
+  React.useEffect(() => {
     if (
-      state.storyFlags.hermitQuestStarted === true &amp;&amp;
-      !state.quests.active.some((q) =&gt; q.questId === questIds.HERMIT_WISDOM) &amp;&amp;
+      state.storyFlags.hermitQuestStarted === true &&
+      !state.quests.active.some((q) => q.questId === questIds.HERMIT_WISDOM) &&
       !state.quests.completed.includes(questIds.HERMIT_WISDOM)
     ) {
       dispatch({
@@ -292,9 +292,9 @@ export function HermitCave() {
   ]);
 
   // Mark the Hermit's Wisdom quest as completed when the flag is set
-  React.useEffect(() =&gt; {
+  React.useEffect(() => {
     if (
-      state.storyFlags.hermitQuestComplete === true &amp;&amp;
+      state.storyFlags.hermitQuestComplete === true &&
       !state.quests.completed.includes(questIds.HERMIT_WISDOM)
     ) {
       dispatch({
@@ -309,5 +309,5 @@ export function HermitCave() {
     }
   }, [state.storyFlags.hermitQuestComplete, state.quests.completed, dispatch]);
 
-  return &lt;SceneBuilder sceneDefinition={hermitSceneDefinition} /&gt;;
+  return <SceneBuilder sceneDefinition={hermitSceneDefinition} />;
 }

@@ -1,5 +1,8 @@
 import type { GameState, Skills, Equipment, Consequence } from '@/engine/state/gameState';
 
+import type { GameState, Skills, Equipment, Consequence } from '@/engine/state/gameState';
+import { startQuest, advanceQuestStage, completeQuest } from '@/engine/narrative/quests';
+
 /**
  * Apply a list of narrative consequences to the given GameState, returning
  * a new, updated state. This centralises the logic that was previously
@@ -96,12 +99,74 @@ export function applyConsequences(
         break;
       }
 
-      case 'flag':
-        newState.storyFlags = {
-          ...newState.storyFlags,
-          [consequence.target]: consequence.value,
-        };
+      case 'flag': {
+        const { operator, value } = consequence;
+        const currentValue = newState.storyFlags[consequence.target];
+
+        if (typeof value === 'number' && (operator === '+' || operator === '-')) {
+          const currentNumeric =
+            typeof currentValue === 'number' ? currentValue : 0;
+          const delta = operator === '+' ? value : -value;
+          newState.storyFlags = {
+            ...newState.storyFlags,
+            [consequence.target]: currentNumeric + delta,
+          };
+        } else {
+          newState.storyFlags = {
+            ...newState.storyFlags,
+            [consequence.target]: value,
+          };
+        }
         break;
+      }
+
+      case 'quest': {
+        const payload = consequence.value as
+          | {
+              action: 'start' | 'advance' | 'complete';
+              stage?: string | null;
+            }
+          | null
+          | undefined;
+        const action = payload?.action;
+        const stage = payload?.stage ?? null;
+
+        switch (action) {
+          case 'start':
+            newState = startQuest(newState, consequence.target, stage);
+            break;
+          case 'advance':
+            if (stage) {
+              newState = advanceQuestStage(
+                newState,
+                consequence.target,
+                stage,
+              );
+            }
+            break;
+          case 'complete':
+            newState = completeQuest(newState, consequence.target);
+            break;
+        }
+        break;
+      }
+
+      case 'skillPoints': {
+        const value = (consequence.value as number) ?? 0;
+        const op = consequence.operator || '+';
+        let next = newState.skillPoints;
+
+        if (op === '+') {
+          next += value;
+        } else if (op === '-') {
+          next -= value;
+        } else {
+          next = value;
+        }
+
+        newState.skillPoints = Math.max(0, next);
+        break;
+      }
     }
   }
 

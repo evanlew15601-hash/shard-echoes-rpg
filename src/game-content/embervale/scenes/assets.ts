@@ -9,6 +9,7 @@ import heroBackground from '@/assets/embervale-hero.jpg';
 export const embervaleSceneBackgrounds: Record<string, string> = {
   'prologue-awakening': prologueAwakening,
   'thornwall-village': villageBackground,
+  'village-quest': villageBackground,
   'north-gate': heroBackground,
   'tutorial-ending': heroBackground,
 
