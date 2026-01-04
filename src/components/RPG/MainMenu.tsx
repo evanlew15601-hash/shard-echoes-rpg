@@ -54,7 +54,7 @@ export function MainMenu() {
   };
 
   return (
-    <div className="game-screen atmospheric-background floating-particles mystical-orbs">
+    <div className="game-screen atmospheric-background floating-particles">
       <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
 
       {/* Dynamic Hero Background with Parallax */}
@@ -96,55 +96,54 @@ export function MainMenu() {
 
       {/* Main Menu Content */}
       <div className="game-content flex-1 flex items-center justify-center py-10">
-        <div className="fantasy-border hover-mystical">
-          <Card className="menu-panel w-full max-w-lg">
-            <div className="p-8 md:p-10 text-center space-y-8 md:space-y-10">
-              {/* Cinematic Title */}
-              <div className="space-y-4 md:space-y-6">
-                <h1 className="heading-hero cinematic-text animate-cinematic-pulse">
-                  EMBERVALE
-                </h1>
-                <div className="relative">
-                  <p className="heading-scene font-ancient glow-text">
-                    Echoes of the Shard
-                  </p>
-                  <div className="absolute -inset-4 bg-gradient-mystical opacity-20 blur-2xl rounded-full" />
-                </div>
-                <div className="flex justify-center">
-                  <div className="w-32 h-1 bg-gradient-mystical rounded-full animate-glow-pulse" />
-                </div>
+        <Card className="menu-panel w-full max-w-xl hover-mystical">
+          <div className="p-8 md:p-10 text-center space-y-8 md:space-y-10">
+            {/* Cinematic Title */}
+            <div className="space-y-4 md:space-y-6">
+              <h1 className="heading-hero cinematic-text animate-cinematic-pulse">
+                EMBERVALE
+              </h1>
+              <div className="relative">
+                <p className="heading-scene font-ancient glow-text">
+                  Echoes of the Shard
+                </p>
+                <div className="absolute -inset-4 bg-gradient-mystical opacity-20 blur-2xl rounded-full" />
               </div>
-
-              {/* Enhanced Menu Options */}
-              <div className="space-y-4 md:space-y-6">
-                <Button
-                  variant="mystical"
-                  size="lg"
-                  className="button-primary-3d w-full text-lg md:text-xl font-fantasy font-bold py-3 md:py-4 hover-mystical fantasy-border"
-                  onClick={startNewGame}
-                >
-                  <span className="relative z-10">Begin Your Journey</span>
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full text-base md:text-lg font-fantasy border-accent/40 hover:border-accent/70 hover-ember py-2.5 md:py-3"
-                  onClick={continueGame}
-                  disabled={!hasSave}
-                >
-                  {hasSave ? 'Continue' : 'Continue (No Save)'}
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="lg"
-                  className="w-full text-sm md:text-base text-muted-foreground font-fantasy hover:text-accent py-2.5 md:py-3"
-                  disabled
-                >
-                  Archives &amp; Lore
-                </Button>
+              <div className="flex justify-center">
+                <div className="w-32 h-1 bg-gradient-mystical rounded-full" />
               </div>
+            </div>
+
+            {/* Enhanced Menu Options */}
+            <div className="space-y-4 md:space-y-6">
+              <Button
+                variant="mystical"
+                size="lg"
+                className="button-primary-3d w-full text-lg md:text-xl font-fantasy font-bold py-3 md:py-4 hover-mystical"
+                onClick={startNewGame}
+              >
+                <span className="relative z-10">Begin Your Journey</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full text-base md:text-lg font-fantasy border-accent/40 hover:border-accent/70 hover-ember py-2.5 md:py-3"
+                onClick={continueGame}
+                disabled={!hasSave}
+              >
+                {hasSave ? 'Continue' : 'Continue (No Save)'}
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="lg"
+                className="w-full text-sm md:text-base text-muted-foreground font-fantasy hover:text-accent py-2.5 md:py-3"
+                disabled
+              >
+                Archives &amp; Lore
+              </Button>
+            </div>
 
               {/* Enhanced Lore Section */}
               <div className="pt-6 md:pt-8 border-t border-border/40 space-y-4">
