@@ -122,20 +122,20 @@ export function SkillTraining() {
   };
 
   const trainSkill = (improvement: number, cost: number = 0) => {
-    if (!selectedSkill || state.skillPoints &lt; cost) return;
+    if (!selectedSkill || state.skillPoints < cost) return;
     
     const before = state.skills[selectedSkill];
     const after = Math.min(100, before + improvement);
 
     dispatch({ type: 'ADJUST_SKILL', skill: selectedSkill, value: improvement });
-    if (cost &gt; 0) {
+    if (cost > 0) {
       // Spend actual skill points from the pool
       dispatch({ type: 'ADJUST_SKILL_POINTS', value: -cost });
     }
     
-    setTrainingProgress(prev =&gt; {
+    setTrainingProgress((prev) => {
       const next = Math.min(100, prev + improvement * 2);
-      if (next &gt;= 80) {
+      if (next >= 80) {
         setTrainingPhase('completion');
       }
       return next;

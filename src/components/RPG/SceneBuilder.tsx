@@ -21,8 +21,11 @@ interface SceneBuilderProps {
 
 export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   const { state, dispatch } = useGame();
-  const [currentPhase, setCurrentPhase] = React.useState(sceneDefinition.initialPhase);
-  
+  const [currentPhase, setCurrentPhase] = React.useState(
+    sceneDefinition.initialPhase,
+  );
+  const processedPhaseIdsRef = React.useRef<Set<string>>(new Set());
+
   React.useEffect(() => {
     // Apply scene enter consequences
     if (sceneDefinition.onSceneEnter) {
@@ -90,8 +93,13 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   );
   if (!currentPhaseData) return null;
 
-  // Apply phase enter consequences via the engine helper
+  // Apply phase enter consequences via the engine helper, but only once per phase
   React.useEffect(() => {
+    if (processedPhaseIdsRef.current.has(currentPhase)) {
+      return;
+    }
+    processedPhaseIdsRef.current.add(currentPhase);
+
     const runtime = createSceneRuntime(sceneDefinition);
     const { consequences } = getPhaseEnterConsequences(
       { ...runtime, currentPhaseId: currentPhase },
