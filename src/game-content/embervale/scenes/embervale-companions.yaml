@@ -1,0 +1,172 @@
+scenes:
+  - id: companion-kael
+    config:
+      title: Kael, Wounded Knight
+      backgroundImage: thornwall-village
+      atmosphereType: peaceful
+      description: >
+        In a quiet corner of the Weathered Stag inn, Kael recovers from wounds that run deeper than steel can reach.
+      lore: >
+        Once sworn to a proud order, now bound to a broken valley and an unquiet wound, Kael is learning how to live with the choices he survived.
+      statusIndicators:
+        - label: Recovery
+          color: bg-primary
+          animation: ''
+        - label: Duty
+          color: bg-secondary
+          animation: ''
+        - label: Trust
+          color: bg-accent
+          animation: animate-pulse
+    initialPhase: recovery
+    phases:
+      - id: recovery
+        speaker: Kael
+        background: Emberguard Scout in Recovery
+        text: >
+          You find Kael seated by the inn's hearth, armor set aside and bandages showing beneath his tunic. The firelight catches the line of old scars
+          that speak of battles long before Thornwall's troubles.
+
+          "Every time I close my eyes, I see the fortress walls," he admits quietly. "But the wards let you through when they would have burned others away.
+          Whatever fate has in mind, it seems determined to tie our paths together."
+        choices:
+          - id: ask-order
+            text: Ask him about the order he once served.
+            type: insight
+            consequences:
+              - type: companion
+                target: loyalty
+                value:
+                  id: kael
+                  delta: 10
+              - type: flag
+                target: kaelSharedOrderHistory
+                value: true
+            nextPhase: farewell
+          - id: reassure
+            text: Reassure him that his choices at the Woundroot still mattered.
+            type: charm
+            consequences:
+              - type: companion
+                target: loyalty
+                value:
+                  id: kael
+                  delta: 15
+              - type: morality
+                target: morality
+                value: 5
+                operator: '+'
+              - type: flag
+                target: kaelFeelsSupported
+                value: true
+            nextPhase: farewell
+          - id: keep-distance
+            text: Keep the conversation practical and focused on future threats.
+            type: default
+            consequences:
+              - type: companion
+                target: loyalty
+                value:
+                  id: kael
+                  delta: -5
+              - type: flag
+                target: kaelDistanceMaintained
+                value: true
+            nextPhase: farewell
+
+      - id: farewell
+        speaker: Narrator
+        text: >
+          As you rise to leave, Kael adjusts the strap of his armor with a wince that he tries—and fails—to hide.
+
+          "Whatever comes next," he says, "you won't be facing this valley alone." His gaze lingers on you a moment longer than protocol requires.
+        choices:
+          - id: return-village
+            text: Leave Kael to his rest and return to the village streets.
+            type: default
+            nextScene: thornwall-village
+
+  - id: companion-lyra
+    config:
+      title: Lyra, Forest Watcher
+      backgroundImage: hermit-cave
+      atmosphereType: peaceful
+      description: >
+        At the edge of Thornwall's grove, a quiet watcher moves between trees as easily as wind through leaves.
+      lore: >
+        Lyra has guarded the shard-touched groves since before the Echo scarred the valley. She trusts those who move with care—and remembers those who do not.
+      statusIndicators:
+        - label: Grove
+          color: bg-accent
+          animation: animate-glow-pulse
+        - label: Stealth
+          color: bg-secondary
+          animation: ''
+        - label: Trust
+          color: bg-primary
+          animation: ''
+    initialPhase: grove
+    phases:
+      - id: grove
+        speaker: Lyra
+        background: Watcher of the Thornwall Grove
+        text: >
+          You follow a faint trail of bent grass and disturbed leaves to a stand of ancient trees. Lyra waits there, half-shadowed, bow unstrung but never far from hand.
+
+          "I saw how you moved during training," she says. "Careful steps. Respect for the blind corners. Most people treat the valley as if it owes them safe passage."
+          Her eyes search yours. "You're different. Or trying to be."
+        choices:
+          - id: share-strategy
+            text: Share how you approach moving unseen in dangerous places.
+            type: stealth
+            consequences:
+              - type: companion
+                target: add
+                value: lyra
+              - type: companion
+                target: loyalty
+                value:
+                  id: lyra
+                  delta: 15
+              - type: flag
+                target: lyraJoined
+                value: true
+            nextPhase: parting
+          - id: ask-about-grove
+            text: Ask how long she has been watching over this grove.
+            type: insight
+            consequences:
+              - type: companion
+                target: loyalty
+                value:
+                  id: lyra
+                  delta: 5
+              - type: flag
+                target: lyraSharedHistory
+                value: true
+            nextPhase: parting
+          - id: refuse-help
+            text: Make it clear you prefer to work alone.
+            type: default
+            consequences:
+              - type: companion
+                target: loyalty
+                value:
+                  id: lyra
+                  delta: -10
+              - type: flag
+                target: lyraKeptDistance
+                value: true
+            nextPhase: parting
+
+      - id: parting
+        speaker: Narrator
+        text: >
+          Lyra melts back into the tree line with a grace that reminds you just how long she has called this grove home.
+
+          Whether as quiet ally or wary observer, she will be watching the paths you choose through Thornwall's wilds.
+        choices:
+          - id: return-village
+            text: Leave the grove and make your way back toward Thornwall Village.
+            type: default
+            nextScene: thornwall-village

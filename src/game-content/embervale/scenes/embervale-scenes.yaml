@@ -122,6 +122,9 @@ scenes:
               - type: scene
                 target: unlock
                 value: thornwall-village
+              - type: scene
+                target: unlock
+                value: companion-kael
             nextScene: thornwall-village
           - id: explore
             text: Explore the changed lands alone for a while before settling anywhere.
@@ -302,6 +305,9 @@ scenes:
               - type: flag
                 target: kaelJoined
                 value: true
+              - type: scene
+                target: unlock
+                value: companion-kael
               - type: flag
                 target: innVisited
                 value: true
@@ -1183,6 +1189,37 @@ scenes:
             text: Turn back and return to Thornwall Village.
             type: default
             nextScene: thornwall-village
+
+  - id: skill-training
+    config:
+      title: Village Training Grounds
+      backgroundImage: thornwall-village
+      atmosphereType: peaceful
+      description: >
+        A cleared yard where militia practice and travelers hone their abilities under the guidance of local experts.
+      lore: >
+        Thornwall cannot afford a standing army, so everyone learns a little of everything. The training grounds are where farmers become fighters,
+        merchants learn to read a blade’s intent, and the occasional wanderer discovers hidden potential.
+      statusIndicators:
+        - label: Instruction
+          color: bg-primary
+          animation: ''
+        - label: Discipline
+          color: bg-secondary
+          animation: ''
+        - label: Potential
+          color: bg-accent
+          animation: animate-glow-pulse
+    initialPhase: overview
+    phases:
+      - id: overview
+        speaker: Training Master
+        text: >
+          The training yard smells of dust, sweat, and ember-coal from the nearby forge. Practice dummies stand in a ragged line, their straw insides
+          spilling from old cuts. A few villagers watch from the fence, exchanging quiet bets on who will master their chosen skill first.
+
+          Here, you can focus on refining combat, charm, insight, stealth, or even arcana—each lesson forging you into someone the valley can rely on.
+        choices: []
 
       - id: meeting
         speaker: Hermit
