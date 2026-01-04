@@ -439,13 +439,9 @@ All colors MUST be HSL.
   /* Global cinematic shell */
 
   .game-screen {
-    @apply min-h-screen relative overflow-hidden flex flex-col bg-background text-foreground;
-  }
-
-  /* In mobile UI scale, allow vertical scrolling so bottom buttons remain reachable */
-  :root[data-ui-scale='mobile'] .game-screen {
-    overflow-y: auto;
+    @apply min-h-screen relative flex flex-col bg-background text-foreground;
     overflow-x: hidden;
+    overflow-y: auto;
   }
 
   /* Character creation layout tweaks */
@@ -534,7 +530,8 @@ All colors MUST be HSL.
   }
 
   :root[data-ui-scale='mobile'] .dialogue-layer {
-    padding-bottom: 0.25rem;
+    bottom: 4.5rem;
+    padding-bottom: 0.75rem;
   }
 
   .game-content {
@@ -603,6 +600,13 @@ All colors MUST be HSL.
   .dialogue-layer {
     @apply fixed bottom-0 left-0 right-0 z-40 px-4 pb-4 sm:pb-6;
     pointer-events: none;
+  }
+
+  /* On narrow screens, raise the dialogue layer so it sits above mobile browser chrome and overlays */
+  @media (max-width: 768px) {
+    .dialogue-layer {
+      bottom: 4.5rem;
+    }
   }
 
   /* Typography scales */

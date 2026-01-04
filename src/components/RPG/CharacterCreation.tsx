@@ -228,15 +228,9 @@ export function CharacterCreation() {
         <div className="lg:col-span-2 space-y-4">
           <h2 className="heading-ui text-foreground">Choose Your Background</h2>
           
-          {isMobileScale ? (
-            <div className="max-h-[420px] overflow-y-auto pr-2 sm:pr-4 -mr-2">
-              {backgroundCards}
-            </div>
-          ) : (
-            <ScrollArea className="h-[400px] sm:h-[500px] lg:h-[600px] pr-2 sm:pr-4">
-              {backgroundCards}
-            </ScrollArea>
-          )}
+          <div className="max-h-[420px] sm:max-h-[500px] lg:max-h-[600px] overflow-y-auto pr-2 sm:pr-4 -mr-2">
+            {backgroundCards}
+          </div>
         </div>
       </div>
 
