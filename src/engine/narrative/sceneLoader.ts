@@ -56,11 +56,11 @@ export function buildSceneDefinition(
           description: choice.description,
           requirements: requirementsArray as any,
           skillCheck: choice.skillCheck as any,
-          isVisible: (state) =>
-            checkAllRequirements(
-              requirementsArray as any[] | undefined,
-              state,
-            ),
+
+          // Requirements should generally *lock* choices (with reasons shown in UI)
+          // rather than hiding them entirely. This avoids dead-ends where a phase
+          // has no visible options.
+          isVisible: () => true,
           isEnabled: (state) =>
             checkAllRequirements(
               requirementsArray as any[] | undefined,

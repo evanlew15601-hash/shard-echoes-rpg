@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "compile:ink": "node scripts/compile-ink.mjs",
-    "dev": "npm run compile:ink && vite",
-    "build": "npm run compile:ink && vite build",
-    "build:dev": "npm run compile:ink && vite build --mode development",
-    "lint": "npm run compile:ink && eslint .",
+    "validate:content": "node scripts/validate-content.mjs",
+    "dev": "npm run validate:content && npm run compile:ink && vite",
+    "build": "npm run validate:content && npm run compile:ink && vite build",
+    "build:dev": "npm run validate:content && npm run compile:ink && vite build --mode development",
+    "lint": "npm run validate:content && npm run compile:ink && eslint .",
     "preview": "vite preview"
   },
   "dependencies": {

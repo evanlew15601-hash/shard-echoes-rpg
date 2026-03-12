@@ -37,6 +37,32 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   }, []);
   
   const handleChoice = (choiceId: string) => {
+    if (choiceId === '__fallback_menu') {
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
+      return;
+    }
+
+    if (choiceId === '__fallback_worldmap') {
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+      return;
+    }
+
+    if (choiceId === '__fallback_thornwall') {
+      dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      return;
+    }
+
+    if (choiceId === '__fallback_back') {
+      const prevScene = state.sceneHistory.length > 1
+        ? state.sceneHistory[state.sceneHistory.length - 2]
+        : null;
+      if (prevScene && state.unlockedScenes.includes(prevScene)) {
+        dispatch({ type: 'SET_SCENE', scene: prevScene });
+      }
+      return;
+    }
+
     const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
     if (!phase) return;
 
@@ -142,18 +168,63 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     state,
   );
 
+  const fallbackChoices = React.useMemo(() => {
+    if (availableChoices.length > 0) return [];
+
+    const fallback: any[] = [];
+
+    if (state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true) {
+      fallback.push({
+        id: '__fallback_worldmap',
+        text: 'Open the world map.',
+        type: 'default',
+      });
+    }
+
+    const prevScene = state.sceneHistory.length > 1
+      ? state.sceneHistory[state.sceneHistory.length - 2]
+      : null;
+    if (prevScene && state.unlockedScenes.includes(prevScene) && prevScene !== state.currentScene) {
+      fallback.push({
+        id: '__fallback_back',
+        text: 'Go back.',
+        type: 'default',
+      });
+    }
+
+    if (state.unlockedScenes.includes('thornwall-village') && state.currentScene !== 'thornwall-village') {
+      fallback.push({
+        id: '__fallback_thornwall',
+        text: 'Return to Thornwall Charter Station.',
+        type: 'default',
+      });
+    }
+
+    fallback.push({
+      id: '__fallback_menu',
+      text: 'Return to the main menu.',
+      type: 'default',
+    });
+
+    return fallback;
+  }, [availableChoices.length, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
+
+  const displayChoices =
+    availableChoices.length === 0
+      ? fallbackChoices
+      : hasEnabledChoice
+        ? availableChoices
+        : [...availableChoices, ...fallbackChoices];
+
   return (
     <SceneFrame config={sceneDefinition.config}>
-      {/* Dialogue System */}
-      {availableChoices.length > 0 && (
-        <DialogueSystem
-          speaker={currentPhaseData.speaker}
-          text={text}
-          choices={availableChoices}
-          background={currentPhaseData.background}
-          onChoice={handleChoice}
-        />
-      )}
+      <DialogueSystem
+        speaker={currentPhaseData.speaker}
+        text={text || '...'}
+        choices={displayChoices}
+        background={currentPhaseData.background}
+        onChoice={handleChoice}
+      />
     </SceneFrame>
   );
 }
