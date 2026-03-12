@@ -85,14 +85,36 @@ function getRequirementLockReason(
     case 'flag': {
       const flag = req.flag ?? 'unknown';
       const flagValue = state.storyFlags[flag];
-      const met = typeof req.value === 'boolean'
-        ? (typeof flagValue === 'boolean' ? flagValue : false) === req.value
-        : flagValue === req.value;
+
       // Use a friendlier label when possible
       const friendlyName = flag
         .replace(/([A-Z])/g, ' $1')
         .replace(/[-_]/g, ' ')
         .trim();
+
+      if (typeof req.value === 'boolean') {
+        const normalizedFlag = typeof flagValue === 'boolean' ? flagValue : false;
+        const op = req.operator ?? '==';
+        const met = op === '!=' ? normalizedFlag !== req.value : normalizedFlag === req.value;
+
+        const expectedLabel =
+          op === '!=' && req.value === true
+            ? `Must not have: ${capitalize(friendlyName)}`
+            : op === '!=' && req.value === false
+              ? `Must not have: ${capitalize(friendlyName)} = false`
+              : req.value === true
+                ? `Requires: ${capitalize(friendlyName)}`
+                : `Requires: ${capitalize(friendlyName)} = false`;
+
+        return {
+          label: met ? `${capitalize(friendlyName)}` : expectedLabel,
+          type: 'flag',
+          met,
+        };
+      }
+
+      const met = flagValue === req.value;
+
       return {
         label: met ? `${capitalize(friendlyName)}` : `Requires: ${capitalize(friendlyName)}`,
         type: 'flag',

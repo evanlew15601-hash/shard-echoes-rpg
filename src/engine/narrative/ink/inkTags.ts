@@ -291,6 +291,27 @@ function parseDoBody(body: string): Consequence | null {
       return { type: 'scene', target, operator: '=', value: true };
     }
 
+    case 'quest': {
+      const target = parts[1];
+      if (!target) return null;
+
+      const action = parts[2]?.trim();
+      if (!action) return null;
+
+      const stage = parts[3]?.trim() || null;
+
+      if (action === 'start' || action === 'advance' || action === 'complete') {
+        return {
+          type: 'quest',
+          target,
+          operator: '=',
+          value: { action, stage },
+        };
+      }
+
+      return null;
+    }
+
     case 'companion': {
       const target = parts[1];
       if (!target || !isKnownCompanion(target)) return null;

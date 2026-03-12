@@ -30,25 +30,25 @@ const backgrounds = [
   {
     id: 'FallenNoble' as const,
     name: 'Disgraced Charter Scion',
-    description: 'Born into chartered privilege and taught Concord clauses as bedtime stories. Now exiled, you still know which seals open doors—and which ones start wars. Starts with contacts among the Emberguard.',
+    description: 'Raised on seals, precedent, and quiet debts—until a mandate scandal stripped your name of recognition. You still have contacts among Emberguard wardens who remember the old stamp.',
     bonus: 'Faction: Emberguard +10'
   },
   {
     id: 'Outlander' as const,
     name: 'Grey-Road Courier',
-    description: 'You carried receipts, sealed packets, and unremarkable bundles through tense checkpoints. You know how to spot a stressed seal and how to keep moving when routes change. Starts with Voidwalker contacts.',
+    description: 'You carry sealed packets and questionable papers through tense checkpoints. You know which signatures still count—and which ones can be made to count.',
     bonus: 'Faction: Voidwalkers +10'
   },
   {
     id: 'Oracle' as const,
     name: 'Oath-Listener',
-    description: 'Ward-sensitive and trained to hear strain in promises. The Scaled Choir taught you to read boundaries, not just words—and to fear what happens when the record fails.',
+    description: 'Ward-sensitive in the way the Scaled Choir likes to name carefully. You hear stress in vows and see seams where boundaries lie about being whole.',
     bonus: 'Faction: Scaled Choir +10'
   },
   {
     id: 'Blacksmith' as const,
     name: 'Ember-Forge Hand',
-    description: 'You learned the honest labor of heat and iron—repairs, tools, and the taboos that cling to firecraft. In a post-crisis world, a steady hand at the forge is its own kind of mercy.',
+    description: 'You learned controlled fire, taboo alloys, and the brutal honesty of metal. When wards anchor to iron, you understand the bargain they\'re making.',
     bonus: 'Morality: Neutral +5'
   }
 ];

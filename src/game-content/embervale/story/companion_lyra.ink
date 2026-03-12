@@ -95,7 +95,7 @@ A thin line of shardglass runs through the soil—almost invisible, except where
 
 "It’s not growing," she says. "It’s remembering."
 
-* [Offer to help stabilize the seam.] #choiceId:cl_help_seam
+* [Offer to help stabilize the seam.] #choiceId:cl_help_seam #do:flag.lyraHelpedSeam=true #do:faction.scaledchoir+3
   -> lyra_help
 
 * [Ask who has been tampering with the wards.] #choiceId:cl_who_tampering
@@ -133,9 +133,6 @@ The shardglass line dulls, just slightly.
 Lyra nods once.
 
 "Good," she says. "You didn’t try to win. You tried to *understand*."
-
-#do:flag.lyraHelpedSeam=true
-#do:faction.scaledchoir+3
 
 -> lyra_offer
 

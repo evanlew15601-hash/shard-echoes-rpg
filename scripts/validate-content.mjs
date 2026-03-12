@@ -38,6 +38,14 @@ const EMBERVALE_SCENE_REGISTRY_TS = path.join(
   'scenes',
   'registry.ts',
 );
+const EMBERVALE_INK_REGISTRY_TS = path.join(
+  PROJECT_ROOT,
+  'src',
+  'engine',
+  'narrative',
+  'ink',
+  'inkRegistry.ts',
+);
 
 async function* walk(dir) {
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -95,6 +103,23 @@ function extractImplementedSceneKeysFromRegistry(source) {
   return out;
 }
 
+function extractInkStoryIdsFromRegistry(source) {
+  // Extract string literal union members from:
+  // export type InkStoryId = 'a' | 'b' | ...
+  const out = new Set();
+  const m = source.match(/export\s+type\s+InkStoryId\s*=([\s\S]*?);/);
+  if (!m) return out;
+
+  const body = m[1];
+  const re = /'([^']+)'/g;
+  let match;
+  while ((match = re.exec(body))) {
+    out.add(match[1]);
+  }
+
+  return out;
+}
+
 async function validateEmbervale() {
   const errors = [];
 
@@ -115,12 +140,29 @@ async function validateEmbervale() {
       .filter(Boolean),
   );
 
-  // Special engine targets.
-  const allowedNextScenes = new Set([
-    ...yamlSceneIds,
-    ...implementedSceneIds,
-    'worldmap',
-  ]);
+  for (const id of yamlSceneIds) {
+    if (!implementedSceneIds.has(id)) {
+      errors.push(
+        `YAML scene "${id}" exists in embervale-scenes.yaml but is not implemented in the scene registry. Add it to src/game-content/embervale/ids/sceneIds.ts and src/game-content/embervale/scenes/registry.ts.`,
+      );
+    }
+  }
+
+  const inkRegistryText = await fs.readFile(EMBERVALE_INK_REGISTRY_TS, 'utf-8');
+  const inkStoryIds = extractInkStoryIdsFromRegistry(inkRegistryText);
+
+  for (const scene of scenes) {
+    const storyId = scene?.ink?.storyId;
+    if (storyId && !inkStoryIds.has(storyId)) {
+      errors.push(
+        `Unknown Ink storyId "${storyId}" (YAML ${scene?.id ?? '?'}). Add it to src/engine/narrative/ink/inkRegistry.ts.`,
+      );
+    }
+  }
+
+  // nextScene must target something that can actually be rendered in-game.
+  // (YAML-only scenes that aren't registered are considered unimplemented.)
+  const allowedNextScenes = new Set([...implementedSceneIds, 'worldmap']);
 
   for (const scene of scenes) {
     const sceneId = scene?.id;

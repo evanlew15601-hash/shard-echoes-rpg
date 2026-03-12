@@ -92,9 +92,15 @@ export function checkRequirement(
 
       if (typeof requirement.value === 'boolean') {
         // Treat missing flags as false so authors can reliably check for
-        // \"flag is false\" in YAML and data-driven content.
+        // "flag is false" in YAML and data-driven content.
         const normalizedFlag =
           typeof flagValue === 'boolean' ? flagValue : false;
+        const op = requirement.operator || '==';
+
+        if (op === '!=') {
+          return normalizedFlag !== requirement.value;
+        }
+
         return normalizedFlag === requirement.value;
       } else if (typeof requirement.value === 'number') {
         const numericFlag = flagValue as number;
