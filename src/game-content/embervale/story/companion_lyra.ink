@@ -95,7 +95,7 @@ A thin line of shardglass runs through the soil—almost invisible, except where
 
 "It’s not growing," she says. "It’s remembering."
 
-* [Offer to help stabilize the seam.] #choiceId:cl_help_seam #do:flag.lyraHelpedSeam=true #do:faction.scaledchoir+3
+* [Offer to help stabilize the seam.] #choiceId:cl_help_seam #do:flag.lyraHelpedSeam=true #do:faction.scaledchoir+3 #do:approval.lyra+2
   -> lyra_help
 
 * [Ask who has been tampering with the wards.] #choiceId:cl_who_tampering
@@ -162,7 +162,7 @@ Lyra stands.
 
 "And if you keep showing up with receipts," she adds, "you’ll need someone who can tell you when they’re being used as a leash."
 
-* [Ask her to travel with you.] #choiceId:cl_ask_join #do:companion.lyra=join #do:flag.lyraJoined=true
+* [Ask her to travel with you.] #choiceId:cl_ask_join #do:companion.lyra=join #do:flag.lyraJoined=true #do:approval.lyra+3
   -> lyra_joined
 
 * [Say you work alone—for now.] #choiceId:cl_decline_join #do:flag.lyraDeclined=true #nextScene:thornwall-village

@@ -5,7 +5,11 @@ import type {
 } from '@/engine/state/gameState';
 import { checkRequirement } from '@/engine/narrative/requirements';
 import type { SceneChoice } from '@/engine/narrative/choices';
-import { estimateSuccessChance, skillScoreToModifier } from '@/engine/rules/checks';
+import {
+  estimateSuccessChance,
+  normalizeDc,
+  skillScoreToModifier,
+} from '@/engine/rules/checks';
 
 // Choice Engine for Dynamic Requirements and Consequences
 export class ChoiceEngine {
@@ -133,12 +137,20 @@ export class AdvancedChoiceBuilder {
       isEnabled = false;
     }
 
-    // Get skill description if it's a skill-based choice
     const description =
-      choice.description ||
-      (choice.type !== 'default'
-        ? ChoiceEngine.getChoiceDescription(choice.type, state)
-        : '');
+      choice.description ??
+      (choice.skillCheck
+        ? (() => {
+            const score = ChoiceEngine.getSkillBonus(choice.skillCheck!.skill, state);
+            const mod = skillScoreToModifier(score);
+            const dc = normalizeDc(choice.skillCheck!.difficulty);
+            const chance = Math.round(estimateSuccessChance(mod, dc) * 100);
+            const modLabel = mod >= 0 ? `+${mod}` : `${mod}`;
+            return `${capitalize(choice.skillCheck!.skill)} ${modLabel} vs DC ${dc} (${chance}%)`;
+          })()
+        : choice.type !== 'default'
+          ? ChoiceEngine.getChoiceDescription(choice.type, state)
+          : '');
 
     return {
       id: choice.id,
@@ -156,4 +168,8 @@ export class AdvancedChoiceBuilder {
       .map((choice) => this.buildChoice(choice, state))
       .filter((choice) => choice !== null);
   }
+}
+
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }

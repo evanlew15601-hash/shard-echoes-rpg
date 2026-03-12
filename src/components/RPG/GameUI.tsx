@@ -24,6 +24,7 @@ import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
 import { DisplaySettingsDialog } from './DisplaySettingsDialog';
 import { useUISettings } from './UISettingsContext';
 import { JournalDialog } from './JournalDialog';
+import { toast } from '@/components/ui/sonner';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -37,6 +38,27 @@ export function GameUI() {
   const [showSettings, setShowSettings] = React.useState(false);
   const [showJournal, setShowJournal] = React.useState(false);
   const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
+
+  const lastToastedSeqRef = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (lastToastedSeqRef.current === null) {
+      lastToastedSeqRef.current = state.dialogueLogSeq;
+      return;
+    }
+
+    if (state.dialogueLogSeq <= lastToastedSeqRef.current) return;
+    lastToastedSeqRef.current = state.dialogueLogSeq;
+
+    const last = state.dialogueLog[state.dialogueLog.length - 1];
+    if (!last || last.kind !== 'system') return;
+
+    const match = last.text.match(/^(Kael|Lyra|Thorn) (approves|disapproves)/);
+    if (!match) return;
+
+    toast(`${match[1]} ${match[2]}`, {
+      description: last.text,
+    });
+  }, [state.dialogueLog, state.dialogueLogSeq]);
 
   // Subtle path / faction theming for the HUD
   let hudTheme: 'emberguard' | 'scaledchoir' | 'voidwalker' | null = null;

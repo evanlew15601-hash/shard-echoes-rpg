@@ -108,6 +108,7 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     if (!hasChosenBefore && baseChoice?.skillCheck) {
       const { skillCheck } = baseChoice;
       const skillValue = ChoiceEngine.getSkillBonus(skillCheck.skill, state);
+      const skillLabel = capitalize(skillCheck.skill);
       const result = rollSkillCheck(skillValue, skillCheck.difficulty);
 
       const extraConsequences = result.success
@@ -116,6 +117,19 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
 
       toast(result.success ? 'Check succeeded' : 'Check failed', {
         description: formatCheck(result),
+      });
+
+      dispatch({
+        type: 'APPEND_DIALOGUE_LOG',
+        entries: [
+          {
+            kind: 'system',
+            sceneId: sceneDefinition.config.id,
+            text: `${skillLabel} check: ${formatCheck(result)} — ${
+              result.success ? 'Success' : 'Failure'
+            }`,
+          },
+        ],
       });
 
       if (extraConsequences.length > 0) {
@@ -294,6 +308,10 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
 }
 
 // Scene Definition Builder Utilities
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export const SceneUtils = {
   createChoiceRequirement: (type: string, value: any, operator?: string): any => ({
     type,

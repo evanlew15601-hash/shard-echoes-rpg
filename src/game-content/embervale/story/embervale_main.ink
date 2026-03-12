@@ -158,16 +158,16 @@ His gaze returns to the seal—broken or unbroken, he notices the state of it li
 
 “Who are you,” Kael says, “and whose mandate is that?”
 
-* [Tell him you’re a courier under Concord Hall mandate, bound for Thornwall Charter Station.] #choiceId:ev_ep1_kael_truth #do:faction.scaledchoir+1 #do:faction.emberguard+1
+* [Tell him you’re a courier under Concord Hall mandate, bound for Thornwall Charter Station.] #choiceId:ev_ep1_kael_truth #do:faction.scaledchoir+1 #do:faction.emberguard+1 #do:approval.kael+1
   -> kael_frames
 
-* [Lie: say you found the packet in the ash and were bringing it somewhere safe.] #choiceId:ev_ep1_kael_lie #do:morality-1 #do:flag.liedToKael=true
+* [Lie: say you found the packet in the ash and were bringing it somewhere safe.] #choiceId:ev_ep1_kael_lie #do:morality-1 #do:flag.liedToKael=true #do:approval.kael-2
   -> kael_lie
 
-* [Refuse. Mandate or not, you don’t answer to a stranger with a bow.] #choiceId:ev_ep1_kael_refuse #do:morality-1 #do:faction.emberguard-1
+* [Refuse. Mandate or not, you don’t answer to a stranger with a bow.] #choiceId:ev_ep1_kael_refuse #do:morality-1 #do:faction.emberguard-1 #do:approval.kael-1
   -> kael_refuse
 
-* {bg == "FallenNoble"} [Recite the Concord Hall courier clause—word for word.] #choiceId:ev_ep1_kael_concord_clause #req:bg=FallenNoble #do:faction.scaledchoir+1 #do:skill.charm+1
+* {bg == "FallenNoble"} [Recite the Concord Hall courier clause—word for word.] #choiceId:ev_ep1_kael_concord_clause #req:bg=FallenNoble #do:faction.scaledchoir+1 #do:skill.charm+1 #do:approval.kael+2
   ~ spoke_concord_clause = true
   -> kael_clause
 
@@ -336,7 +336,7 @@ Kael talks when you ask. When you don’t, he saves his breath.
 * [Ask Kael what he thinks was in the packet—before he saw it.] #choiceId:ev_ep1_road_ask_packet
   -> road_packet_talk
 
-* {opened_packet} [Tell Kael you broke the seal and saw a glass-slate inside.] #choiceId:ev_ep1_road_confess_opened #req:flag.openedPacket=true #do:morality+1 #do:faction.emberguard+1
+* {opened_packet} [Tell Kael you broke the seal and saw a glass-slate inside.] #choiceId:ev_ep1_road_confess_opened #req:flag.openedPacket=true #do:morality+1 #do:faction.emberguard+1 #do:approval.kael+2
   -> road_confess
 
 * [Walk in silence, focusing on the route and your own fractured memories.] #choiceId:ev_ep1_road_silence #do:flag.keptQuiet=true
@@ -391,14 +391,14 @@ The man looks up, eyes red-rimmed.
 
 Kael studies the cart. The break is too clean.
 
-* [Help him right the cart and drag it off the road.] #choiceId:ev_ep1_setpiece_help_cart #do:morality+2 #do:flag.helpedTraveler=true
+* [Help him right the cart and drag it off the road.] #choiceId:ev_ep1_setpiece_help_cart #do:morality+2 #do:flag.helpedTraveler=true #do:approval.kael+2
   ~ took_time_for_others = true
   -> setpiece_help
 
-* [Offer him water and directions, but keep moving.] #choiceId:ev_ep1_setpiece_offer_water #do:morality+1
+* [Offer him water and directions, but keep moving.] #choiceId:ev_ep1_setpiece_offer_water #do:morality+1 #do:approval.kael+1
   -> setpiece_brief
 
-* [Tell him to go to Thornwall and file under charter like everyone else. You can’t risk delay.] #choiceId:ev_ep1_setpiece_keep_moving #do:morality-1 #do:faction.scaledchoir+1
+* [Tell him to go to Thornwall and file under charter like everyone else. You can’t risk delay.] #choiceId:ev_ep1_setpiece_keep_moving #do:morality-1 #do:faction.scaledchoir+1 #do:approval.kael-2
   -> setpiece_leave
 
 * {skill_steel >= 40} [Use a spare stake and cord to lash a temporary wheel-rim. It won’t last, but it might roll.] #choiceId:ev_ep1_setpiece_improvise_wheel #req:skill.combat>=40 #do:morality+2
