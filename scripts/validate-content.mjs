@@ -194,15 +194,29 @@ async function validateEmbervale() {
   }
 
   // Validate Ink #nextScene tags against known scene ids.
+  // Also validate #interject:<companionId> tags to avoid typos.
   const nextSceneTag = /#nextScene:([A-Za-z0-9_-]+)/g;
+  const interjectTag = /#interject:([A-Za-z]+)(?:\s*(?:>=|<=|==|!=|>|=)\s*-?\d+(?:\.\d+)?)?/g;
+  const allowedCompanions = new Set(['kael', 'lyra', 'thorn']);
+
   for await (const filePath of walk(EMBERVALE_STORY_DIR)) {
     if (!filePath.endsWith('.ink')) continue;
 
     const source = await fs.readFile(filePath, 'utf-8');
+
     let match;
     while ((match = nextSceneTag.exec(source))) {
       const target = match[1];
       validateNextScene(target, allowedNextScenes, errors, `Ink ${path.relative(PROJECT_ROOT, filePath)}`);
+    }
+
+    while ((match = interjectTag.exec(source))) {
+      const id = match[1].toLowerCase();
+      if (!allowedCompanions.has(id)) {
+        errors.push(
+          `Unknown companion id in interject tag "${match[0]}" (Ink ${path.relative(PROJECT_ROOT, filePath)}). Expected one of: ${Array.from(allowedCompanions).join(', ')}.`,
+        );
+      }
     }
   }
 

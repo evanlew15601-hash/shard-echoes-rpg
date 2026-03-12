@@ -44,6 +44,8 @@ The clerk stamps a square of paper and slides it to you.
 
 You turn away from the charter desk.
 
+"Keep your receipt visible," Kael says. "It stops arguments from turning sharp." #interject:kael>=0
+
 Thornwall offers you choices the way it offers everyone: with rules attached.
 
 * [Head to the Weathered Stag inn and listen for useful names.] #choiceId:tw_hub_inn

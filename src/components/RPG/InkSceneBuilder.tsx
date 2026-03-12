@@ -62,14 +62,48 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     const outputTags: string[] = [];
     const chunks: string[] = [];
 
+    const getApproval = (companion: 'kael' | 'lyra' | 'thorn') => {
+      switch (companion) {
+        case 'kael':
+          return state.companionKaelApproval;
+        case 'lyra':
+          return state.companionLyraApproval;
+        case 'thorn':
+          return state.companionThornApproval;
+        default:
+          return 0;
+      }
+    };
+
+    const canInterject = (companion: 'kael' | 'lyra' | 'thorn', minApproval: number) => {
+      if (!state.activeCompanions.includes(companion)) return false;
+      return getApproval(companion) >= minApproval;
+    };
+
     while (story.canContinue) {
       const line = story.Continue();
-      if (line) {
-        chunks.push(line.trimEnd());
+      const tags = (story.currentTags as string[] | undefined) ?? [];
+
+      outputTags.push(...tags);
+
+      if (!line) continue;
+
+      const trimmedLine = line.trimEnd();
+      const lineTagInfo = parseInkLineTags(tags);
+
+      if (lineTagInfo.interject) {
+        const { companion, minApproval } = lineTagInfo.interject;
+
+        if (!canInterject(companion, minApproval)) {
+          continue;
+        }
+
+        const name = companion.charAt(0).toUpperCase() + companion.slice(1);
+        chunks.push(`${name}: ${trimmedLine.trim()}`);
+        continue;
       }
 
-      const tags = (story.currentTags as string[] | undefined) ?? [];
-      outputTags.push(...tags);
+      chunks.push(trimmedLine);
     }
 
     const nextText = chunks.join('\n').trim();

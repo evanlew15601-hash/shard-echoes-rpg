@@ -1,4 +1,10 @@
-import type { ChoiceRequirement, Consequence, Skills, GameState } from '@/engine/state/gameState';
+import type {
+  ChoiceRequirement,
+  Consequence,
+  Skills,
+  GameState,
+  CompanionId,
+} from '@/engine/state/gameState';
 import { checkAllRequirements } from '@/engine/narrative/requirements';
 
 export interface ParsedInkChoice {
@@ -12,6 +18,10 @@ export interface ParsedInkChoice {
 export interface ParsedInkLineTags {
   speaker?: string;
   background?: string;
+  interject?: {
+    companion: CompanionId;
+    minApproval: number;
+  };
 }
 
 export function parseInkLineTags(tags: string[]): ParsedInkLineTags {
@@ -26,6 +36,11 @@ export function parseInkLineTags(tags: string[]): ParsedInkLineTags {
 
     if (trimmed.startsWith('background:')) {
       result.background = trimmed.slice('background:'.length).trim();
+    }
+
+    const interject = parseInterjectTag(trimmed);
+    if (interject) {
+      result.interject = interject;
     }
   }
 
@@ -566,6 +581,31 @@ function matchTrailingMinus(expr: string): { left: string; operator: string; rig
 
 function isKnownFaction(value: string): value is ChoiceRequirement['faction'] {
   return value === 'emberguard' || value === 'scaledchoir' || value === 'voidwalkers';
+}
+
+function parseInterjectTag(tag: string): ParsedInkLineTags['interject'] | null {
+  if (!tag.startsWith('interject:')) return null;
+
+  // Formats:
+  // - interject:kael
+  // - interject:kael>=10
+  const raw = tag.slice('interject:'.length).trim();
+  if (!raw) return null;
+
+  const m = raw.match(/^([a-z]+)(?:\s*(>=|<=|==|!=|>|=)\s*(-?\d+(?:\.\d+)?))?$/i);
+  if (!m) return null;
+
+  const companion = m[1].toLowerCase();
+  if (!isKnownCompanion(companion)) return null;
+
+  const value = m[3] ? Number(m[3]) : 0;
+  if (Number.isNaN(value)) return null;
+
+  // We only use the number as a minimum threshold; the operator is accepted for authoring convenience.
+  return {
+    companion,
+    minApproval: value,
+  };
 }
 
 function isKnownCompanion(value: string): value is ChoiceRequirement['companion'] {
