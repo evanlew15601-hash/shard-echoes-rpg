@@ -133,9 +133,9 @@ export function applyConsequences(
 
       case 'companion': {
         const companionId = consequence.target;
-        const action = consequence.value as string | number;
+        const action = consequence.value;
 
-        if (action === 'add' || action === 'join' || action === true) {
+        if (action === 'add' || action === 'join' || action === 1) {
           // Add companion to active party
           if (!newState.activeCompanions.includes(companionId)) {
             newState = {
@@ -143,7 +143,7 @@ export function applyConsequences(
               activeCompanions: [...newState.activeCompanions, companionId],
             };
           }
-        } else if (action === 'remove' || action === 'leave' || action === false) {
+        } else if (action === 'remove' || action === 'leave' || action === 0) {
           // Remove companion from active party
           newState = {
             ...newState,
