@@ -5,12 +5,14 @@ import { useGame } from './GameProvider';
 import heroImage from '@/assets/embervale-hero.jpg';
 import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
 import { DisplaySettingsDialog } from './DisplaySettingsDialog';
+import { ArchivesLoreDialog } from './ArchivesLoreDialog';
 import { Settings } from 'lucide-react';
 
 export function MainMenu() {
   const { dispatch } = useGame();
   const [hasSave, setHasSave] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
+  const [showArchives, setShowArchives] = React.useState(false);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -56,6 +58,7 @@ export function MainMenu() {
   return (
     <div className="game-screen atmospheric-background floating-particles">
       <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
+      <ArchivesLoreDialog open={showArchives} onOpenChange={setShowArchives} />
 
       {/* Dynamic Hero Background with Parallax */}
       <div className="game-background">
@@ -139,7 +142,8 @@ export function MainMenu() {
                 variant="ghost"
                 size="lg"
                 className="w-full text-sm md:text-base text-muted-foreground font-fantasy hover:text-accent py-2.5 md:py-3"
-                disabled
+                type="button"
+                onClick={() => setShowArchives(true)}
               >
                 Archives &amp; Lore
               </Button>

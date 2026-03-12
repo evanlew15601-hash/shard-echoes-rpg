@@ -29,26 +29,26 @@ const portraitOptions = [
 const backgrounds = [
   {
     id: 'FallenNoble' as const,
-    name: 'Fallen Noble',
-    description: 'Once held lands and title, now cast into exile. Starts with connections to the Emberguard faction.',
+    name: 'Disgraced Charter Scion',
+    description: 'Born to a chartered house of the Concord, your seal was struck from the rolls. You still know the court\'s debts and doors—enough to call in an Emberguard favor.',
     bonus: 'Faction: Emberguard +10'
   },
   {
     id: 'Outlander' as const,
-    name: 'Outlander',
-    description: 'From beyond civilization\'s reach. Knows the wild paths and forgotten ways.',
+    name: 'Grey-Road Courier',
+    description: 'You ran the Grey-Road between warded towns, hauling messages, medicine, and quieter parcels. You\'ve learned to move unseen and trade favors with the roadbound and the Voidwalkers.',
     bonus: 'Faction: Voidwalkers +10'
   },
   {
     id: 'Oracle' as const,
-    name: 'Oracle',
-    description: 'Touched by visions of past and future. The shards whisper their secrets to you.',
+    name: 'Oath-Listener (Ward-Sensitive)',
+    description: 'You hear the strain in spoken oaths and feel wards stitched into stone. The Scaled Choir keeps the ward-sensitive close—whether as witnesses, instruments, or warnings.',
     bonus: 'Faction: Scaled Choir +10'
   },
   {
     id: 'Blacksmith' as const,
-    name: 'Blacksmith',
-    description: 'Master of forge and flame. Your creations are renowned across the realm.',
+    name: 'Ember-Forge Hand (Taboo Fire)',
+    description: 'You tended the Ember-Forge, working taboo fire that should not burn. You can read heat like scripture, and you know what it costs to make something that lasts.',
     bonus: 'Morality: Neutral +5'
   }
 ];

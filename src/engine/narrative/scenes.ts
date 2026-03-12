@@ -41,12 +41,21 @@ export interface ScenePhase {
 }
 
 /**
+ * Optional binding information for Ink-backed scenes.
+ */
+export interface InkSceneBinding {
+  storyId: string;
+  start?: string;
+}
+
+/**
  * Complete scene definition: config + phases + enter/exit behavior.
  */
 export interface SceneDefinition {
   config: SceneConfig;
   phases: ScenePhase[];
   initialPhase: string;
+  ink?: InkSceneBinding;
   onSceneEnter?: (state: GameState) => Consequence[];
   onSceneExit?: (state: GameState) => Consequence[];
 }
@@ -88,6 +97,7 @@ export interface YamlSceneConfig {
 export interface YamlSceneDefinition {
   id: string;
   config: YamlSceneConfig;
-  initialPhase: string;
-  phases: YamlScenePhase[];
+  ink?: InkSceneBinding;
+  initialPhase?: string;
+  phases?: YamlScenePhase[];
 }

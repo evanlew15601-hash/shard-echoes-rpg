@@ -1,4 +1,5 @@
 import type { GameState, ChoiceRequirement } from '@/engine/state/gameState';
+import { FACTION_SCORE_KEYS } from '@/engine/state/gameState';
 
 /**
  * Centralised requirement checking logic used by the choice / scene systems.
@@ -33,10 +34,7 @@ export function checkRequirement(
 
     case 'faction': {
       if (!requirement.faction) return false;
-      const factionKey = `faction${
-        requirement.faction.charAt(0).toUpperCase() +
-        requirement.faction.slice(1)
-      }` as keyof GameState;
+      const factionKey = FACTION_SCORE_KEYS[requirement.faction];
       const factionValue = state[factionKey] as number;
       const requiredFactionValue = requirement.value as number;
 

@@ -18,6 +18,9 @@ scenes:
         - label: Destiny
           color: bg-accent
           animation: animate-float-orb
+    ink:
+      storyId: embervale_main
+      start: start
     initialPhase: awakening
     phases:
       - id: awakening

@@ -1,11 +1,12 @@
 import type { GameState, Skills, Equipment, Consequence } from './gameState';
-import { initialState } from './gameState';
+import { initialState, FACTION_SCORE_KEYS } from './gameState';
 import { applyConsequences } from '@/engine/narrative/consequences';
 import {
   startQuest,
   advanceQuestStage,
   completeQuest,
 } from '@/engine/narrative/quests';
+import { codexEntryIds } from '@/game-content/embervale/codex/codexIds';
 
 export type GameAction =
   | { type: 'START_GAME' }
@@ -30,6 +31,10 @@ export type GameAction =
   | { type: 'REMOVE_COMPANION'; companion: string }
   | { type: 'ADJUST_SKILL_POINTS'; value: number }
   | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] }
+  | { type: 'RECORD_CHOICE'; choiceId: string }
+  | { type: 'SET_INK_STORY_STATE'; storyId: string; stateJson: string }
+  | { type: 'UNLOCK_CODEX_ENTRY'; entryId: string }
+  | { type: 'UNLOCK_CODEX_ENTRIES'; entryIds: string[] }
   | { type: 'START_QUEST'; questId: string; initialStageId?: string | null }
   | { type: 'ADVANCE_QUEST_STAGE'; questId: string; stageId: string }
   | { type: 'COMPLETE_QUEST'; questId: string };
@@ -42,6 +47,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...initialState,
         gameStarted: true,
         gamePhase: 'character-creation',
+        unlockedCodexEntryIds: [
+          codexEntryIds.CONCORD,
+          codexEntryIds.WARDS,
+          codexEntryIds.THE_TRIAD,
+          codexEntryIds.SUNDERING_ECHO,
+        ],
       };
 
     case 'LOAD_GAME':
@@ -82,9 +93,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'ADJUST_FACTION': {
-      const factionKey = `faction${
-        action.faction.charAt(0).toUpperCase() + action.faction.slice(1)
-      }` as keyof GameState;
+      const factionKey = FACTION_SCORE_KEYS[action.faction];
       return {
         ...state,
         [factionKey]: Math.max(
@@ -130,6 +139,35 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         storyFlags: { ...state.storyFlags, [action.flag]: action.value },
       };
+
+    case 'UNLOCK_CODEX_ENTRY':
+      if (state.unlockedCodexEntryIds.includes(action.entryId)) {
+        return state;
+      }
+      return {
+        ...state,
+        unlockedCodexEntryIds: [...state.unlockedCodexEntryIds, action.entryId],
+      };
+
+    case 'UNLOCK_CODEX_ENTRIES': {
+      if (action.entryIds.length === 0) return state;
+
+      const next = [...state.unlockedCodexEntryIds];
+      let changed = false;
+
+      for (const entryId of action.entryIds) {
+        if (!next.includes(entryId)) {
+          next.push(entryId);
+          changed = true;
+        }
+      }
+
+      if (!changed) return state;
+      return {
+        ...state,
+        unlockedCodexEntryIds: next,
+      };
+    }
 
     case 'ADJUST_HP':
       return {
@@ -204,6 +242,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         selectedChoiceIds: [...state.selectedChoiceIds, action.choiceId],
       };
+
+    case 'SET_INK_STORY_STATE': {
+      const next = {
+        ...(state.inkStoryState ?? {}),
+        [action.storyId]: action.stateJson,
+      };
+
+      return {
+        ...state,
+        inkStoryState: next,
+      };
+    }
 
     case 'START_QUEST':
       return startQuest(state, action.questId, action.initialStageId ?? null);

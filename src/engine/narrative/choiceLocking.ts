@@ -1,4 +1,5 @@
 import type { GameState, Skills, ChoiceRequirement } from '@/engine/state/gameState';
+import { FACTION_SCORE_KEYS } from '@/engine/state/gameState';
 
 /**
  * A human-readable reason why a choice is locked, suitable for display in the UI.
@@ -31,10 +32,12 @@ function getRequirementLockReason(
 
     case 'faction': {
       const factionName = req.faction ?? 'unknown';
-      const factionKey = `faction${capitalize(factionName)}` as keyof GameState;
-      const current = (state[factionKey] as number) ?? 0;
+
+      const factionKey = req.faction ? FACTION_SCORE_KEYS[req.faction] : null;
+      const current = factionKey ? ((state[factionKey] as number) ?? 0) : 0;
       const needed = req.value as number;
       const met = current >= needed;
+
       return {
         label: `${capitalize(factionName)} standing ${needed}+ (yours: ${current})`,
         type: 'faction',

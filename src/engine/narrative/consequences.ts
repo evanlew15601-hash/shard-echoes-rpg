@@ -1,4 +1,5 @@
 import type { GameState, Skills, Equipment, Consequence } from '@/engine/state/gameState';
+import { FACTION_SCORE_KEYS, isFactionId } from '@/engine/state/gameState';
 import { startQuest, advanceQuestStage, completeQuest } from '@/engine/narrative/quests';
 
 /**
@@ -29,24 +30,24 @@ export function applyConsequences(
       }
 
       case 'faction': {
-        const factionProp = `faction${
-          consequence.target.charAt(0).toUpperCase() +
-          consequence.target.slice(1)
-        }` as keyof GameState;
+        if (!isFactionId(consequence.target)) {
+          // Ignore unknown faction ids so data errors don't corrupt state.
+          break;
+        }
+
+        const factionProp = FACTION_SCORE_KEYS[consequence.target];
         const delta =
           consequence.operator === '+'
             ? (consequence.value as number)
             : consequence.operator === '-'
-            ? -(consequence.value as number)
-            : (consequence.value as number);
+              ? -(consequence.value as number)
+              : (consequence.value as number);
+
         newState = {
           ...newState,
           [factionProp]: Math.max(
             0,
-            Math.min(
-              100,
-              (newState[factionProp] as number) + delta,
-            ),
+            Math.min(100, (newState[factionProp] as number) + delta),
           ),
         };
         break;

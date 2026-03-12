@@ -39,7 +39,10 @@ export function buildSceneDefinition(
     statusIndicators: yamlDef.config.statusIndicators,
   };
 
-  const phases: ScenePhase[] = yamlDef.phases.map((phase: YamlScenePhase) => {
+  // Ink-backed scenes can omit YAML phases and rely purely on Ink for dialogue.
+  const yamlPhases = yamlDef.phases ?? [];
+
+  const phases: ScenePhase[] = yamlPhases.map((phase: YamlScenePhase) => {
     const choices: SceneChoice[] = phase.choices.map(
       (choice: YamlSceneChoice): SceneChoice => {
         const requirementsArray =
@@ -92,10 +95,18 @@ export function buildSceneDefinition(
     };
   });
 
+  if (!yamlDef.ink && phases.length === 0) {
+    throw new Error(
+      `Invalid YAML scene "${yamlDef.id}": expected phases unless an ink binding is provided.`,
+    );
+  }
+
   return {
     config,
     phases,
-    initialPhase: yamlDef.initialPhase,
+    initialPhase:
+      yamlDef.initialPhase ?? (phases[0]?.id ? phases[0].id : 'ink'),
+    ink: yamlDef.ink,
   };
 }
 

@@ -17,17 +17,45 @@ export interface Equipment {
 
 export interface Skills {
   combat: number; // 0-100
-  charm: number;  // 0-100
+  charm: number; // 0-100
   insight: number; // 0-100
   stealth: number; // 0-100
-  arcana: number;  // 0-100 (shard powers)
+  arcana: number; // 0-100 (shard powers)
 }
+
+export type FactionId = 'emberguard' | 'scaledchoir' | 'voidwalkers';
+
+export function isFactionId(value: string): value is FactionId {
+  return value === 'emberguard' || value === 'scaledchoir' || value === 'voidwalkers';
+}
+
+/**
+ * Map faction ids to their canonical GameState property keys.
+ *
+ * Note: we cannot use simple capitalization because we have mixed-case keys
+ * like `factionScaledChoir`.
+ */
+export const FACTION_SCORE_KEYS: Record<
+  FactionId,
+  'factionEmberguard' | 'factionScaledChoir' | 'factionVoidwalkers'
+> = {
+  emberguard: 'factionEmberguard',
+  scaledchoir: 'factionScaledChoir',
+  voidwalkers: 'factionVoidwalkers',
+};
 
 // Choice Requirement System
 export interface ChoiceRequirement {
-  type: 'skill' | 'faction' | 'morality' | 'background' | 'equipment' | 'flag' | 'companion';
+  type:
+    | 'skill'
+    | 'faction'
+    | 'morality'
+    | 'background'
+    | 'equipment'
+    | 'flag'
+    | 'companion';
   skill?: keyof Skills;
-  faction?: 'emberguard' | 'scaledchoir' | 'voidwalkers';
+  faction?: FactionId;
   flag?: string;
   companion?: 'kael' | 'lyra' | 'thorn';
   value: number | string | boolean;
@@ -105,10 +133,17 @@ export interface GameState {
   unlockedScenes: string[];
   completedScenes: string[];
   sceneHistory: string[]; // Track player's path through the story
+  selectedChoiceIds: string[]; // Track choices selected across revisits
   shardPowerUnlocked: boolean;
 
   // Dynamic Story Flags (expandable)
   storyFlags: Record<string, boolean | number | string>;
+
+  // Ink story runtime state (serialized per story id)
+  inkStoryState: Record<string, string>;
+
+  // Codex / Archives
+  unlockedCodexEntryIds: string[];
 
   // Major Story Branches
   mainQuestPath: 'emberguard' | 'scaledchoir' | 'independent' | 'voidwalker' | null;
@@ -178,6 +213,12 @@ export const initialState: GameState = {
     discoveredConspiracy: false,
   },
 
+  // Ink story runtime state (serialized per story id)
+  inkStoryState: {},
+
+  // Codex / Archives
+  unlockedCodexEntryIds: [],
+
   // Major Story Path
   mainQuestPath: null,
 
@@ -213,18 +254,6 @@ export const GameHelpers = {
     if (score > 50) return 'Righteous';
     if (score > 20) return 'Noble';
     if (score > -20) return 'Neutral';
-    if (score > -50) return 'Pragmatic';
-    return 'Ruthless';
-  },
-
-  getFactionStanding: (score: number) => {
-    if (score > 80) return 'Champion';
-    if (score > 60) return 'Ally';
-    if (score > 40) return 'Friend';
-    if (score > 20) return 'Neutral';
-    return 'Unknown';
-  },
-};ore > -20) return 'Neutral';
     if (score > -50) return 'Pragmatic';
     return 'Ruthless';
   },

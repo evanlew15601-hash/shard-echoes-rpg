@@ -3,9 +3,6 @@ import { SAVE_VERSION } from './saveTypes';
 
 /**
  * Migrate a saved game to the current SAVE_VERSION.
- *
- * For now we only have version 1, so this is a no-op passthrough. As the
- * engine evolves and SaveGame changes, add versioned migration logic here.
  */
 export function migrateSave(save: SaveGame): SaveGame {
   if (!save.meta || typeof save.meta.version !== 'number') {
@@ -13,27 +10,47 @@ export function migrateSave(save: SaveGame): SaveGame {
     throw new Error('Invalid save: missing or malformed metadata');
   }
 
-  // v2: current
   if (save.meta.version === SAVE_VERSION) {
     return save;
   }
 
-  // v1 -> v2 migration: hydrate new state fields used by the runtime.
-  if (save.meta.version === 1) {
-    const stateAny = save.state as any;
+  const stateAny = save.state as any;
 
+  // v1 -> v2: track one-shot choices across revisits.
+  if (save.meta.version === 1) {
+    const migratedV2: SaveGame = {
+      meta: {
+        ...save.meta,
+        version: 2,
+      },
+      state: {
+        ...save.state,
+        selectedChoiceIds: Array.isArray(stateAny.selectedChoiceIds)
+          ? stateAny.selectedChoiceIds
+          : [],
+      },
+    };
+
+    return migrateSave(migratedV2);
+  }
+
+  // v2 -> v3: codex / archives unlock tracking (+ default Ink runtime bucket).
+  if (save.meta.version === 2) {
     const migratedState = {
       ...save.state,
-      // Added in v2 to prevent re-applying one-shot consequences on scene revisits.
-      selectedChoiceIds: Array.isArray(stateAny.selectedChoiceIds)
-        ? stateAny.selectedChoiceIds
+      unlockedCodexEntryIds: Array.isArray(stateAny.unlockedCodexEntryIds)
+        ? stateAny.unlockedCodexEntryIds
         : [],
+      inkStoryState:
+        stateAny.inkStoryState && typeof stateAny.inkStoryState === 'object'
+          ? stateAny.inkStoryState
+          : {},
     };
 
     return {
       meta: {
         ...save.meta,
-        version: 2,
+        version: 3,
       },
       state: migratedState,
     };

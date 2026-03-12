@@ -1,0 +1,231 @@
+import React from 'react';
+import { Story } from 'inkjs';
+import { useGame } from './GameProvider';
+import type { Consequence } from '@/engine/state/gameState';
+import type { SceneDefinition } from '@/engine/narrative/scenes';
+import { getInkStoryContent } from '@/engine/narrative/ink/inkRegistry';
+import {
+  parseInkChoiceTags,
+  parseInkLineTags,
+  choiceIsEnabled,
+} from '@/engine/narrative/ink/inkTags';
+import { SceneFrame } from './SceneFrame';
+import { DialogueSystem } from './DialogueSystem';
+
+interface InkSceneBuilderProps {
+  sceneDefinition: SceneDefinition;
+}
+
+interface InkChoiceMeta {
+  index: number;
+  choiceKey: string;
+  consequences: Consequence[];
+  nextScene?: string;
+}
+
+export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
+  const { state, dispatch } = useGame();
+
+  const binding = sceneDefinition.ink;
+  const storyRef = React.useRef<Story | null>(null);
+  const choiceMetaRef = React.useRef<Record<string, InkChoiceMeta>>({});
+
+  const [speaker, setSpeaker] = React.useState('Narrator');
+  const [background, setBackground] = React.useState<string | undefined>(undefined);
+  const [text, setText] = React.useState('');
+  const [choices, setChoices] = React.useState<any[]>([]);
+
+  const persistStoryState = React.useCallback(() => {
+    if (!binding) return;
+    const story = storyRef.current;
+    if (!story) return;
+
+    const storyState = story.state as any;
+    const json =
+      typeof storyState?.toJson === 'function'
+        ? storyState.toJson()
+        : typeof storyState?.ToJson === 'function'
+          ? storyState.ToJson()
+          : undefined;
+
+    if (typeof json === 'string') {
+      dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: json });
+    }
+  }, [binding, dispatch]);
+
+  const advanceToContent = React.useCallback(() => {
+    const story = storyRef.current;
+    if (!story) return;
+
+    const outputTags: string[] = [];
+    const chunks: string[] = [];
+
+    while (story.canContinue) {
+      const line = story.Continue();
+      if (line) {
+        chunks.push(line.trimEnd());
+      }
+
+      const tags = (story.currentTags as string[] | undefined) ?? [];
+      outputTags.push(...tags);
+    }
+
+    const nextText = chunks.join('\n').trim();
+    const lineTagInfo = parseInkLineTags(outputTags);
+
+    if (lineTagInfo.speaker) setSpeaker(lineTagInfo.speaker);
+    if (lineTagInfo.background) setBackground(lineTagInfo.background);
+
+    setText(nextText);
+
+    const rawChoices = (story.currentChoices as any[]) ?? [];
+    const metaMap: Record<string, InkChoiceMeta> = {};
+
+    const renderedChoices = rawChoices.map((choice, idx) => {
+      const tags = (choice?.tags as string[] | undefined) ?? [];
+      const inkPath =
+        (choice?.pathStringOnChoice as string | undefined) ??
+        ((story.state as any)?.currentPathString as string | undefined) ??
+        'unknown';
+
+      const parsed = parseInkChoiceTags(tags, `choice_${idx}`);
+      const choiceKey = `${sceneDefinition.config.id}:${inkPath}:${parsed.choiceId}`;
+
+      metaMap[parsed.choiceId] = {
+        index: idx,
+        choiceKey,
+        consequences: parsed.consequences,
+        nextScene: parsed.nextScene,
+      };
+
+      const enabled = choiceIsEnabled(parsed.requirements, state);
+
+      return {
+        id: parsed.choiceId,
+        text: choice.text,
+        type: parsed.type ?? 'default',
+        disabled: !enabled,
+        requirements: parsed.requirements,
+      };
+    });
+
+    choiceMetaRef.current = metaMap;
+    setChoices(renderedChoices);
+
+    persistStoryState();
+  }, [persistStoryState, sceneDefinition.config.id, state]);
+
+  function hydrateStoryVariables(story: Story) {
+    // Bridge engine state into Ink variables so Ink-side conditionals can
+    // reflect the player character.
+    const vars = (story.variablesState ?? {}) as any;
+
+    // Background is modeled as a string in Ink (matching GameState.background)
+    vars.bg = state.background ?? 'Outlander';
+
+    // Skills are 0-100 in GameState; Ink can use the same scale.
+    vars.skill_insight = state.skills.insight;
+    vars.skill_charm = state.skills.charm;
+    vars.skill_steel = state.skills.combat;
+  }
+
+  React.useEffect(() => {
+    if (!binding) return;
+
+    const content = getInkStoryContent(binding.storyId);
+    if (!content) {
+      setText(`Missing Ink story content: ${binding.storyId}`);
+      setChoices([]);
+      return;
+    }
+
+    const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
+    const story = new Story(storyJson as any);
+
+    const savedState = state.inkStoryState?.[binding.storyId];
+    if (typeof savedState === 'string' && savedState.length > 0) {
+      const storyState = story.state as any;
+      if (typeof storyState?.LoadJson === 'function') {
+        storyState.LoadJson(savedState);
+      } else if (typeof storyState?.loadJson === 'function') {
+        storyState.loadJson(savedState);
+      }
+    } else if (binding.start) {
+      const choosePath = (story as any).ChoosePathString;
+      if (typeof choosePath === 'function') {
+        choosePath.call(story, binding.start);
+      }
+    }
+
+    hydrateStoryVariables(story);
+
+    storyRef.current = story;
+    advanceToContent();
+
+    return () => {
+      storyRef.current = null;
+      choiceMetaRef.current = {};
+    };
+  }, [binding?.storyId, binding?.start, sceneDefinition.config.id]);
+
+  // Keep Ink variables in sync with the authoritative engine state without
+  // resetting the story (e.g. if skills change via consequences).
+  React.useEffect(() => {
+    const story = storyRef.current;
+    if (!story || !binding) return;
+    hydrateStoryVariables(story);
+  }, [binding?.storyId, binding, state.background, state.skills.combat, state.skills.charm, state.skills.insight]);
+
+  const handleChoice = (choiceId: string) => {
+    const story = storyRef.current;
+    if (!story || !binding) return;
+
+    const meta = choiceMetaRef.current[choiceId];
+    if (!meta) return;
+
+    const hasChosenBefore = state.selectedChoiceIds.includes(meta.choiceKey);
+
+    if (!hasChosenBefore && meta.consequences.length > 0) {
+      dispatch({
+        type: 'APPLY_CONSEQUENCES',
+        consequences: meta.consequences,
+      });
+    }
+
+    if (!hasChosenBefore) {
+      dispatch({ type: 'RECORD_CHOICE', choiceId: meta.choiceKey });
+    }
+
+    story.ChooseChoiceIndex(meta.index);
+    advanceToContent();
+
+    if (meta.nextScene) {
+      if (meta.nextScene === 'worldmap') {
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+        return;
+      }
+
+      dispatch({ type: 'UNLOCK_SCENE', scene: meta.nextScene });
+      dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
+      dispatch({ type: 'SET_SCENE', scene: meta.nextScene });
+    }
+  };
+
+  if (!binding) {
+    return null;
+  }
+
+  return (
+    <SceneFrame config={sceneDefinition.config}>
+      {choices.length > 0 && (
+        <DialogueSystem
+          speaker={speaker}
+          text={text}
+          choices={choices}
+          background={background}
+          onChoice={handleChoice}
+        />
+      )}
+    </SceneFrame>
+  );
+}

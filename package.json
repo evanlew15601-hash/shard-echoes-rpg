@@ -4,14 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "build:dev": "vite build --mode development",
-    "lint": "eslint .",
+    "compile:ink": "node scripts/compile-ink.mjs",
+    "dev": "npm run compile:ink && vite",
+    "build": "npm run compile:ink && vite build",
+    "build:dev": "npm run compile:ink && vite build --mode development",
+    "lint": "npm run compile:ink && eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
+    "inkjs": "^2.4.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.1",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
