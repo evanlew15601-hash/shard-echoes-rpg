@@ -1,5 +1,7 @@
 import React from 'react';
 import { useGame } from './GameProvider';
+import { MAX_ACTIVE_COMPANIONS } from '@/engine/state/gameState';
+import type { CompanionId } from '@/engine/state/gameState';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,9 +14,16 @@ interface PartyManagerProps {
 
 export function PartyManager({ onClose }: PartyManagerProps) {
   const { state, dispatch } = useGame();
-  const maxActiveCompanions = 2;
+  const maxActiveCompanions = MAX_ACTIVE_COMPANIONS;
 
-  const companionDefinitions = [
+  const companionDefinitions: Array<{
+    id: CompanionId;
+    name: string;
+    role: string;
+    description: string;
+    loyalty: number;
+    known: boolean;
+  }> = [
     {
       id: 'kael',
       name: 'Kael',
@@ -31,7 +40,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
       description:
         'A watchful archer who knows every path and shadow in the valley.',
       loyalty: state.companionLyraLoyalty,
-      known: state.storyFlags.lyraMet === true
+      known: state.storyFlags.lyraJoined === true || state.storyFlags.lyraMet === true
     },
     {
       id: 'thorn',
@@ -40,7 +49,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
       description:
         'A quiet guardian of ancient groves, more at home with spirits than people.',
       loyalty: state.companionThornLoyalty,
-      known: state.storyFlags.thornMet === true
+      known: state.storyFlags.thornJoined === true || state.storyFlags.thornMet === true
     }
   ];
 
@@ -52,14 +61,20 @@ export function PartyManager({ onClose }: PartyManagerProps) {
     c => !state.activeCompanions.includes(c.id)
   );
 
-  const canAddMore = activeCompanions.length < maxActiveCompanions;
+  const canAddMore = state.activeCompanions.length < maxActiveCompanions;
 
-  const addToParty = (id: string) => {
-    if (!canAddMore) return;
+  const addToParty = (id: CompanionId) => {
+    if (!canAddMore) {
+      const toRemove = state.activeCompanions[0];
+      if (toRemove) {
+        dispatch({ type: 'REMOVE_COMPANION', companion: toRemove });
+      }
+    }
+
     dispatch({ type: 'ADD_COMPANION', companion: id });
   };
 
-  const removeFromParty = (id: string) => {
+  const removeFromParty = (id: CompanionId) => {
     dispatch({ type: 'REMOVE_COMPANION', companion: id });
   };
 
@@ -224,9 +239,8 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                                   size="sm"
                                   className="text-[10px]"
                                   onClick={() => addToParty(companion.id)}
-                                  disabled={!canAddMore}
                                 >
-                                  {canAddMore ? 'Add' : 'Party Full'}
+                                  {canAddMore ? 'Add' : 'Replace'}
                                 </Button>
                               </div>
                             </Card>

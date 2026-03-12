@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { useGame } from './GameProvider';
 import { ChoiceEngine } from './ChoiceEngine';
-import { Sword, Shield, Zap, Heart, Eye, Skull } from 'lucide-react';
+import { Sword, Shield, Zap, Heart, Eye, Skull, Users } from 'lucide-react';
 
 interface CombatAction {
   id: string;
@@ -122,10 +122,34 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
   const [combatEnemies, setCombatEnemies] = useState<Enemy[]>(enemies);
   const [currentTurn, setCurrentTurn] = useState<'player' | 'enemy'>('player');
   const [playerStamina, setPlayerStamina] = useState(100);
-  const [turnQueue, setTurnQueue] = useState<string[]>([]);
-  const [selectedAction, setSelectedAction] = useState<CombatAction | null>(null);
   const [combatLog, setCombatLog] = useState<string[]>(['Combat begins!']);
   const [actionCooldowns, setActionCooldowns] = useState<Record<string, number>>({});
+
+  const mountedRef = useRef(true);
+  const pendingTimeoutsRef = useRef<number[]>([]);
+  const combatEndedRef = useRef(false);
+  const combatEnemiesRef = useRef(combatEnemies);
+
+  useEffect(() => {
+    combatEnemiesRef.current = combatEnemies;
+  }, [combatEnemies]);
+
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+      pendingTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
+      pendingTimeoutsRef.current = [];
+    };
+  }, []);
+
+  const scheduleTimeout = (fn: () => void, delayMs: number) => {
+    const id = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      fn();
+    }, delayMs);
+    pendingTimeoutsRef.current.push(id);
+    return id;
+  };
 
   // Derived combat stats based on skills and companions
   const combatSkill = ChoiceEngine.getSkillBonus('combat', state);
@@ -134,11 +158,13 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
   const hasLyra = state.activeCompanions.includes('lyra');
   const hasThorn = state.activeCompanions.includes('thorn');
 
-  // Initialize turn order based on speed
-  useEffect(() => {
-    const turnOrder = ['player', ...combatEnemies.map(e => e.id)];
-    setTurnQueue(turnOrder);
-  }, [combatEnemies]);
+  const kaelMitigation = hasKael ? 2 + Math.floor(state.companionKaelLoyalty / 25) : 0;
+  const kaelDamageBonus = hasKael ? 2 + Math.floor(state.companionKaelLoyalty / 50) : 0;
+  const lyraAccuracyBonus = hasLyra ? 4 + Math.floor(state.companionLyraLoyalty / 25) : 0;
+  const lyraEnemyAccuracyDebuff = hasLyra ? 4 + Math.floor(state.companionLyraLoyalty / 25) : 0;
+  const thornRegenPerTurn = hasThorn ? 1 + Math.floor(state.companionThornLoyalty / 30) : 0;
+
+  
 
   // Mark that the player has seen the combat tutorial at least once
   useEffect(() => {
@@ -153,13 +179,17 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
   // Check if combat is over
   useEffect(() => {
+    if (combatEndedRef.current) return;
+
     const aliveEnemies = combatEnemies.filter(e => e.currentHp > 0);
     if (aliveEnemies.length === 0) {
+      combatEndedRef.current = true;
       addToCombatLog('Victory! All enemies defeated.');
-      setTimeout(() => onCombatEnd('victory'), 2000);
+      scheduleTimeout(() => onCombatEnd('victory'), 1200);
     } else if (state.hp <= 0) {
+      combatEndedRef.current = true;
       addToCombatLog('Defeat! You have fallen in battle.');
-      setTimeout(() => onCombatEnd('defeat'), 2000);
+      scheduleTimeout(() => onCombatEnd('defeat'), 1200);
     }
   }, [combatEnemies, state.hp, onCombatEnd]);
 
@@ -195,17 +225,17 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
   const executePlayerAction = (action: CombatAction) => {
     if (currentTurn !== 'player') return;
-    
+    if (combatEndedRef.current) return;
+
     const target = combatEnemies.find(e => e.currentHp > 0);
-    if (!target && action.type === 'attack') return;
+    if (!target && (action.type === 'attack' || action.type === 'shard' || action.type === 'special')) return;
 
     let damage = 0;
     let message = '';
 
     switch (action.type) {
       case 'attack': {
-        const accuracyBonus = hasLyra ? 5 : 0;
-        const effectiveAccuracy = Math.min(99, action.accuracy + accuracyBonus);
+        const effectiveAccuracy = Math.min(99, action.accuracy + lyraAccuracyBonus);
         const actorName =
           action.companion === 'kael'
             ? 'Kael'
@@ -218,8 +248,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
         if (Math.random() * 100 <= effectiveAccuracy) {
           const base = action.damage || 0;
           const skillBonus = Math.floor(combatSkill / 5); // +0 to +20
-          const companionBonus = hasKael ? 3 : 0;
-          damage = base + skillBonus + companionBonus + Math.floor(Math.random() * 4);
+          damage = base + skillBonus + kaelDamageBonus + Math.floor(Math.random() * 4);
           setCombatEnemies(prev => prev.map(enemy => 
             enemy.id === target!.id 
               ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
@@ -231,19 +260,19 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
         }
         break;
       }
-        
+
       case 'defend': {
-        const staminaGain = hasThorn ? 30 : 25;
+        const staminaGain = 25 + (hasThorn ? 5 + Math.floor(state.companionThornLoyalty / 25) : 0);
         setPlayerStamina(prev => Math.min(100, prev + staminaGain));
         if (hasThorn) {
-          dispatch({ type: 'ADJUST_HP', value: 5 });
+          dispatch({ type: 'ADJUST_HP', value: 2 + Math.floor(state.companionThornLoyalty / 40) });
           message = 'You center yourself and let Thorn steady your breathing, recovering stamina and a little strength.';
         } else {
           message = 'You raise your guard and recover stamina.';
         }
         break;
       }
-        
+
       case 'shard': {
         const effectiveAccuracy = Math.min(98, action.accuracy + Math.floor(arcanaSkill / 10));
         if (Math.random() * 100 <= effectiveAccuracy) {
@@ -259,7 +288,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
         } else {
           message = 'The shard energy fizzles out harmlessly.';
         }
-        if (action.cost) setPlayerStamina(prev => prev - action.cost);
+        if (action.cost) setPlayerStamina(prev => Math.max(0, prev - action.cost));
         break;
       }
 
@@ -274,8 +303,8 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
             : 'You';
 
         if (action.id === 'thorn-verdant-ward') {
-          const healBase = 15;
-          const loyaltyBonus = Math.floor(state.companionThornLoyalty / 20);
+          const healBase = 12;
+          const loyaltyBonus = Math.floor(state.companionThornLoyalty / 15);
           const healAmount = healBase + loyaltyBonus;
           dispatch({ type: 'ADJUST_HP', value: healAmount });
           setPlayerStamina(prev => Math.min(100, prev + 20));
@@ -283,7 +312,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
           break;
         }
 
-        const effectiveAccuracy = Math.min(99, action.accuracy);
+        const effectiveAccuracy = Math.min(99, action.accuracy + (action.companion === 'lyra' ? 3 : 0));
         if (!target) {
           message = `${actorName} looks for an enemy, but the battle is already over.`;
           break;
@@ -293,9 +322,9 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
           const base = action.damage || 0;
           let loyaltyBonus = 0;
           if (action.companion === 'kael') {
-            loyaltyBonus = Math.floor(state.companionKaelLoyalty / 20);
+            loyaltyBonus = Math.floor(state.companionKaelLoyalty / 18);
           } else if (action.companion === 'lyra') {
-            loyaltyBonus = Math.floor(state.companionLyraLoyalty / 20);
+            loyaltyBonus = Math.floor(state.companionLyraLoyalty / 18);
           }
           const skillBonus = Math.floor(combatSkill / 6);
           damage = base + loyaltyBonus + skillBonus + Math.floor(Math.random() * 5);
@@ -316,7 +345,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
     }
 
     addToCombatLog(message);
-    
+
     // Apply cooldown
     if (action.cooldown) {
       setActionCooldowns(prev => ({ ...prev, [action.id]: action.cooldown! }));
@@ -324,31 +353,38 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
     // Switch to enemy turn
     setCurrentTurn('enemy');
-    setSelectedAction(null);
-    
+
     // Process enemy turn after delay
-    setTimeout(processEnemyTurn, 1500);
+    scheduleTimeout(processEnemyTurn, 900);
   };
 
   const processEnemyTurn = () => {
-    const aliveEnemies = combatEnemies.filter(e => e.currentHp > 0);
+    if (combatEndedRef.current) return;
+
+    const aliveEnemies = combatEnemiesRef.current.filter(e => e.currentHp > 0);
     if (aliveEnemies.length === 0) return;
 
     aliveEnemies.forEach((enemy, index) => {
-      setTimeout(() => {
+      scheduleTimeout(() => {
+        if (combatEndedRef.current) return;
+
         const enemyAction = enemy.actions[Math.floor(Math.random() * enemy.actions.length)];
-        let damage = 0;
         let message = '';
 
         if (enemyAction.type === 'attack') {
-          if (Math.random() * 100 <= enemyAction.accuracy) {
+          const effectiveAccuracy = Math.max(
+            5,
+            Math.min(98, enemyAction.accuracy - lyraEnemyAccuracyDebuff),
+          );
+
+          if (Math.random() * 100 <= effectiveAccuracy) {
             const base = enemyAction.damage || enemy.attack;
             const variance = Math.floor(Math.random() * 3);
             let rawDamage = Math.max(1, Math.floor(base * 0.7) + variance);
 
-            // Mitigate damage based on your combat skill and active companions
+            // Mitigate damage based on your combat skill and active companions.
             const defenseFromSkill = Math.floor(combatSkill / 15); // up to ~6 at high skill
-            const companionMitigation = (hasKael ? 2 : 0) + (hasThorn ? 1 : 0);
+            const companionMitigation = kaelMitigation + (hasThorn ? 1 : 0);
             let finalDamage = rawDamage - defenseFromSkill - companionMitigation;
             finalDamage = Math.max(1, finalDamage);
 
@@ -357,36 +393,50 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
           } else {
             message = `${enemy.name}'s attack misses!`;
           }
+        } else if (enemyAction.type === 'defend') {
+          message = `${enemy.name} braces behind a warded stance.`;
+        } else {
+          message = `${enemy.name} shifts tactics.`;
         }
 
         addToCombatLog(message);
-        
-        // Return to player turn after last enemy
-        if (index === aliveEnemies.length - 1) {
-          setTimeout(() => {
-            setCurrentTurn('player');
-            // Reduce cooldowns
-            setActionCooldowns(prev => {
-              const updated = { ...prev };
-              Object.keys(updated).forEach(key => {
-                updated[key] = Math.max(0, updated[key] - 1);
-              });
-              return updated;
-            });
-          }, 1000);
-        }
       }, index * 800);
     });
+
+    scheduleTimeout(() => {
+      if (combatEndedRef.current) return;
+      setCurrentTurn('player');
+
+      if (thornRegenPerTurn > 0) {
+        dispatch({ type: 'ADJUST_HP', value: thornRegenPerTurn });
+        addToCombatLog(`Thorn steadies you (+${thornRegenPerTurn} HP).`);
+      }
+
+      setPlayerStamina((prev) => Math.min(100, prev + 10 + (hasThorn ? 5 : 0)));
+
+      // Reduce cooldowns
+      setActionCooldowns(prev => {
+        const updated = { ...prev };
+        Object.keys(updated).forEach(key => {
+          updated[key] = Math.max(0, updated[key] - 1);
+        });
+        return updated;
+      });
+    }, aliveEnemies.length * 800 + 900);
   };
 
   const attemptEscape = () => {
+    if (currentTurn !== 'player') return;
+    if (combatEndedRef.current) return;
+
     if (Math.random() < 0.7) {
+      combatEndedRef.current = true;
       addToCombatLog('You successfully escape from combat!');
-      setTimeout(() => onCombatEnd('escape'), 1500);
+      scheduleTimeout(() => onCombatEnd('escape'), 900);
     } else {
       addToCombatLog('Escape failed! The enemies block your path.');
       setCurrentTurn('enemy');
-      setTimeout(processEnemyTurn, 1000);
+      scheduleTimeout(processEnemyTurn, 700);
     }
   };
 
@@ -447,6 +497,32 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
                 <Progress value={playerStamina} className="h-2" />
               </div>
             </div>
+
+            {/* Companion Presence */}
+            {state.activeCompanions.length > 0 && (
+              <div className="pt-3 border-t border-border/20">
+                <div className="flex flex-wrap gap-2">
+                  {hasKael && (
+                    <Badge variant="secondary" className="text-xs">
+                      <Shield className="w-3 h-3 mr-1" />
+                      Kael (block +{kaelMitigation})
+                    </Badge>
+                  )}
+                  {hasLyra && (
+                    <Badge variant="secondary" className="text-xs">
+                      <Eye className="w-3 h-3 mr-1" />
+                      Lyra (aim +{lyraAccuracyBonus})
+                    </Badge>
+                  )}
+                  {hasThorn && (
+                    <Badge variant="secondary" className="text-xs">
+                      <Heart className="w-3 h-3 mr-1" />
+                      Thorn (+{thornRegenPerTurn} HP/turn)
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </Card>
       </div>
@@ -500,7 +576,8 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
                 {getAvailableActions().map(action => {
                   const Icon = action.type === 'attack' ? Sword : 
                              action.type === 'defend' ? Shield :
-                             action.type === 'shard' ? Zap : Eye;
+                             action.type === 'shard' ? Zap :
+                             action.type === 'special' ? Users : Eye;
                   
                   return (
                     <Button
@@ -525,6 +602,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
                   variant="outline"
                   className="h-auto p-4 flex flex-col items-center gap-2 border-muted-foreground/30"
                   onClick={attemptEscape}
+                  disabled={currentTurn !== 'player'}
                 >
                   <Eye className="w-5 h-5" />
                   <span className="font-medium">Escape</span>

@@ -29,6 +29,14 @@ export function isFactionId(value: string): value is FactionId {
   return value === 'emberguard' || value === 'scaledchoir' || value === 'voidwalkers';
 }
 
+export type CompanionId = 'kael' | 'lyra' | 'thorn';
+
+export const MAX_ACTIVE_COMPANIONS = 2;
+
+export function isCompanionId(value: string): value is CompanionId {
+  return value === 'kael' || value === 'lyra' || value === 'thorn';
+}
+
 /**
  * Map faction ids to their canonical GameState property keys.
  *
@@ -57,7 +65,7 @@ export interface ChoiceRequirement {
   skill?: keyof Skills;
   faction?: FactionId;
   flag?: string;
-  companion?: 'kael' | 'lyra' | 'thorn';
+  companion?: CompanionId;
   value: number | string | boolean;
   operator?: '>=' | '<=' | '==' | '!=' | '>';
 }
@@ -127,7 +135,7 @@ export interface GameState {
   companionKaelLoyalty: number; // 0 to 100
   companionLyraLoyalty: number; // 0 to 100
   companionThornLoyalty: number; // 0 to 100
-  activeCompanions: string[]; // IDs of companions currently with player
+  activeCompanions: CompanionId[]; // IDs of companions currently with player
 
   // Story Progress & Branching
   currentScene: string;

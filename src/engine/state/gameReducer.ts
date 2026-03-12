@@ -1,5 +1,10 @@
-import type { GameState, Skills, Equipment, Consequence } from './gameState';
-import { initialState, FACTION_SCORE_KEYS } from './gameState';
+import type { GameState, Skills, Equipment, Consequence, CompanionId } from './gameState';
+import {
+  initialState,
+  FACTION_SCORE_KEYS,
+  MAX_ACTIVE_COMPANIONS,
+  isCompanionId,
+} from './gameState';
 import { applyConsequences } from '@/engine/narrative/consequences';
 import {
   startQuest,
@@ -27,8 +32,8 @@ export type GameAction =
   | { type: 'ADD_EQUIPMENT'; equipment: Equipment }
   | { type: 'EQUIP_ITEM'; item: Equipment }
   | { type: 'SET_MAIN_QUEST_PATH'; path: GameState['mainQuestPath'] }
-  | { type: 'ADD_COMPANION'; companion: string }
-  | { type: 'REMOVE_COMPANION'; companion: string }
+  | { type: 'ADD_COMPANION'; companion: CompanionId }
+  | { type: 'REMOVE_COMPANION'; companion: CompanionId }
   | { type: 'ADJUST_SKILL_POINTS'; value: number }
   | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] }
   | { type: 'RECORD_CHOICE'; choiceId: string }
@@ -55,9 +60,20 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ],
       };
 
-    case 'LOAD_GAME':
-      // Replace the entire game state with a previously saved state
-      return action.state;
+    case 'LOAD_GAME': {
+      // Replace the entire game state with a previously saved state.
+      // Also normalize companion arrays so older/malformed saves can't break the UI.
+      const rawCompanions = Array.isArray((action.state as any).activeCompanions)
+        ? ((action.state as any).activeCompanions as string[])
+        : [];
+      const sanitized = rawCompanions.filter(isCompanionId);
+      const unique = Array.from(new Set(sanitized));
+
+      return {
+        ...action.state,
+        activeCompanions: unique.slice(0, MAX_ACTIVE_COMPANIONS),
+      };
+    }
 
     case 'SET_CHARACTER_BACKGROUND':
       return { ...state, background: action.background };
@@ -214,14 +230,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_MAIN_QUEST_PATH':
       return { ...state, mainQuestPath: action.path };
 
-    case 'ADD_COMPANION':
-      if (!state.activeCompanions.includes(action.companion)) {
+    case 'ADD_COMPANION': {
+      if (!isCompanionId(action.companion)) return state;
+      if (state.activeCompanions.includes(action.companion)) return state;
+
+      if (state.activeCompanions.length < MAX_ACTIVE_COMPANIONS) {
         return {
           ...state,
           activeCompanions: [...state.activeCompanions, action.companion],
         };
       }
-      return state;
+
+      // If the party is full, drop the oldest companion to make room.
+      return {
+        ...state,
+        activeCompanions: [...state.activeCompanions.slice(1), action.companion],
+      };
+    }
 
     case 'REMOVE_COMPANION':
       return {

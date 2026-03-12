@@ -18,6 +18,7 @@ import { createSaveGame } from '@/engine/save/saveManager';
 import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
 import { Button } from '@/components/ui/button';
+import { MAX_ACTIVE_COMPANIONS } from '@/engine/state/gameState';
 
 function GameRenderer() {
   const { state, dispatch } = useGame();
@@ -180,9 +181,19 @@ function GameWithSave() {
       dispatch({ type: 'SET_MAIN_QUEST_PATH', path: derivedPath });
     }
 
-    // Ensure Kael is in the active party if the narrative says he joined
-    if (storyFlags.kaelJoined === true && !activeCompanions.includes('kael')) {
-      dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+    // Ensure companions are in the active party if the narrative says they joined.
+    // Avoid auto-injecting companions if the party is already full; the player can
+    // manage composition via Party Management.
+    if (activeCompanions.length < MAX_ACTIVE_COMPANIONS) {
+      if (storyFlags.kaelJoined === true && !activeCompanions.includes('kael')) {
+        dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+      }
+      if (storyFlags.lyraJoined === true && !activeCompanions.includes('lyra')) {
+        dispatch({ type: 'ADD_COMPANION', companion: 'lyra' });
+      }
+      if (storyFlags.thornJoined === true && !activeCompanions.includes('thorn')) {
+        dispatch({ type: 'ADD_COMPANION', companion: 'thorn' });
+      }
     }
   }, [state, dispatch]);
 

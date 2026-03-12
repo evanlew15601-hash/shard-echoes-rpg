@@ -1,5 +1,10 @@
 import type { GameState, Skills, Equipment, Consequence } from '@/engine/state/gameState';
-import { FACTION_SCORE_KEYS, isFactionId } from '@/engine/state/gameState';
+import {
+  FACTION_SCORE_KEYS,
+  isFactionId,
+  isCompanionId,
+  MAX_ACTIVE_COMPANIONS,
+} from '@/engine/state/gameState';
 import { startQuest, advanceQuestStage, completeQuest } from '@/engine/narrative/quests';
 
 /**
@@ -136,14 +141,25 @@ export function applyConsequences(
         const companionId = consequence.target;
         const action = consequence.value;
 
+        if (!isCompanionId(companionId)) break;
+
         if (action === 'add' || action === 'join' || action === 1) {
           // Add companion to active party
-          if (!newState.activeCompanions.includes(companionId)) {
+          if (newState.activeCompanions.includes(companionId)) break;
+
+          if (newState.activeCompanions.length < MAX_ACTIVE_COMPANIONS) {
             newState = {
               ...newState,
               activeCompanions: [...newState.activeCompanions, companionId],
             };
+            break;
           }
+
+          // If the party is full, drop the oldest companion to make room.
+          newState = {
+            ...newState,
+            activeCompanions: [...newState.activeCompanions.slice(1), companionId],
+          };
         } else if (action === 'remove' || action === 'leave' || action === 0) {
           // Remove companion from active party
           newState = {
@@ -157,8 +173,8 @@ export function applyConsequences(
           const loyaltyKey = `companion${
             companionId.charAt(0).toUpperCase() + companionId.slice(1)
           }Loyalty` as keyof GameState;
-          const delta =
-            consequence.operator === '-' ? -action : action;
+          const delta = consequence.operator === '-' ? -action : action;
+
           newState = {
             ...newState,
             [loyaltyKey]: Math.max(

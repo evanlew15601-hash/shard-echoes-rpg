@@ -101,10 +101,17 @@ function getRequirementLockReason(
     }
 
     case 'companion': {
-      const companion = req.companion ?? 'unknown';
-      const met = state.activeCompanions.includes(companion);
+      if (!req.companion) {
+        return {
+          label: 'Companion must be in party',
+          type: 'companion',
+          met: false,
+        };
+      }
+
+      const met = state.activeCompanions.includes(req.companion);
       return {
-        label: `${capitalize(companion)} must be in party`,
+        label: `${capitalize(req.companion)} must be in party`,
         type: 'companion',
         met,
       };

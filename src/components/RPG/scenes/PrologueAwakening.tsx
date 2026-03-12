@@ -246,15 +246,25 @@ In Embervale, your choices shape who you become. Some options are tied to skills
       </div>
 
       {/* Dialogue System */}
-      {sceneContent.choices.length > 0 && (
-        <DialogueSystem
-          speaker={sceneContent.speaker}
-          text={sceneContent.text}
-          choices={sceneContent.choices}
-          background={sceneContent.background}
-          onChoice={handleChoice}
-        />
-      )}
+      <DialogueSystem
+        speaker={sceneContent.speaker}
+        text={sceneContent.text}
+        choices={sceneContent.choices.length > 0 ? sceneContent.choices : [
+          {
+            id: '__fallback_menu',
+            text: 'Return to the main menu.',
+            type: 'default' as const,
+          },
+        ]}
+        background={sceneContent.background}
+        onChoice={(choiceId) => {
+          if (choiceId === '__fallback_menu') {
+            dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
+            return;
+          }
+          handleChoice(choiceId);
+        }}
+      />
     </div>
   );
 }
