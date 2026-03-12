@@ -162,7 +162,7 @@ export interface GameState {
 
   // Game State
   gameStarted: boolean;
-  gamePhase: 'menu' | 'character-creation' | 'gameplay' | 'worldmap' | 'inventory' | 'skills';
+  gamePhase: 'menu' | 'character-creation' | 'gameplay' | 'worldmap' | 'inventory' | 'skills' | 'gameover';
 }
 
 export const initialState: GameState = {

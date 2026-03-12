@@ -186,8 +186,7 @@ export function TheWoundroot() {
       dispatch({ type: 'SET_STORY_FLAG', flag: 'foughtCorruption', value: true });
       setScenePhase('wound-investigation');
     } else if (result === 'defeat') {
-      dispatch({ type: 'ADJUST_HP', value: -30 });
-      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      // Let the reducer-driven game-over flow take over (hp reaches 0 in CombatSystem).
     } else {
       dispatch({ type: 'ADJUST_MORALITY', value: -5 });
       setScenePhase('approach');

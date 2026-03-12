@@ -3,21 +3,22 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
-import { Heart, Sword, Eye, Users, Map, Settings, Star } from 'lucide-react';
+import { Heart, Sword, Eye, Users, Map, Settings, Star, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PartyManager } from './PartyManager';
-import portrait01 from '@/assets/portrait-01.jpg';
-import portrait02 from '@/assets/portrait-02.jpg';
-import portrait03 from '@/assets/portrait-03.jpg';
-import portrait04 from '@/assets/portrait-04.jpg';
-import portrait05 from '@/assets/portrait-05.jpg';
-import portrait06 from '@/assets/portrait-06.jpg';
-import portrait07 from '@/assets/portrait-07.jpg';
-import portrait08 from '@/assets/portrait-08.jpg';
-import portrait09 from '@/assets/portrait-09.jpg';
-import portrait10 from '@/assets/portrait-10.jpg';
-import portrait11 from '@/assets/portrait-11.jpg';
-import portrait12 from '@/assets/portrait-12.jpg';
+import { CompanionChatDialog } from './CompanionChatDialog';
+import portrait01 from '@/assets/portraits/portrait-01.svg';
+import portrait02 from '@/assets/portraits/portrait-02.svg';
+import portrait03 from '@/assets/portraits/portrait-03.svg';
+import portrait04 from '@/assets/portraits/portrait-04.svg';
+import portrait05 from '@/assets/portraits/portrait-05.svg';
+import portrait06 from '@/assets/portraits/portrait-06.svg';
+import portrait07 from '@/assets/portraits/portrait-07.svg';
+import portrait08 from '@/assets/portraits/portrait-08.svg';
+import portrait09 from '@/assets/portraits/portrait-09.svg';
+import portrait10 from '@/assets/portraits/portrait-10.svg';
+import portrait11 from '@/assets/portraits/portrait-11.svg';
+import portrait12 from '@/assets/portraits/portrait-12.svg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
 import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
 import { DisplaySettingsDialog } from './DisplaySettingsDialog';
@@ -31,6 +32,7 @@ const portraitOptions = [
 export function GameUI() {
   const { state, dispatch } = useGame();
   const [showPartyManager, setShowPartyManager] = React.useState(false);
+  const [showCompanionChat, setShowCompanionChat] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
   const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
 
@@ -62,6 +64,15 @@ export function GameUI() {
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
     state.storyFlags['tutorial-completed'] === true;
+
+  const companionChatAvailable =
+    state.gamePhase === 'gameplay' &&
+    state.currentScene === 'thornwall-village' &&
+    (state.storyFlags.kaelJoined === true ||
+      state.storyFlags.lyraJoined === true ||
+      state.storyFlags.lyraMet === true ||
+      state.storyFlags.thornJoined === true ||
+      state.storyFlags.thornMet === true);
 
   // Quest tracking for tutorial/early-game content
   const woundrootEngineCompleted = state.quests.completed.includes(
@@ -311,6 +322,11 @@ export function GameUI() {
         <PartyManager onClose={() => setShowPartyManager(false)} />
       )}
 
+      <CompanionChatDialog
+        open={showCompanionChat}
+        onOpenChange={setShowCompanionChat}
+      />
+
       <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
 
       <div className={`hud-layer ${hudThemeClass}`}>
@@ -323,7 +339,7 @@ export function GameUI() {
                 {/* Character Portrait */}
                 {state.characterPortrait !== undefined && (
                   <div
-                    className="w-12 h-12 rounded-lg border-2 border-primary/30 bg-cover bg-center pixel-perfect flex-shrink-0"
+                    className="w-12 h-12 rounded-lg border-2 border-primary/30 bg-cover bg-center flex-shrink-0"
                     style={{
                       backgroundImage: `url(${portraitOptions[state.characterPortrait] || portraitOptions[0]})`,
                       backgroundSize: 'cover',
@@ -400,6 +416,15 @@ export function GameUI() {
                 className="shadow-deep"
               >
                 <Users className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="dialogue"
+                size="icon"
+                onClick={() => setShowCompanionChat(true)}
+                className="shadow-deep"
+                disabled={!companionChatAvailable}
+              >
+                <MessageCircle className="w-4 h-4" />
               </Button>
               <Button
                 variant="dialogue"

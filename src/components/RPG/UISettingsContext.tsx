@@ -39,7 +39,7 @@ function getInitialScale(): UiScale {
 
 function getInitialEffectsMode(): EffectsMode {
   if (typeof window === 'undefined') {
-    return 'full';
+    return 'reduced';
   }
 
   try {
@@ -51,10 +51,10 @@ function getInitialEffectsMode(): EffectsMode {
       }
     }
   } catch {
-    // Ignore storage errors and fall back to full effects
+    // Ignore storage errors and fall back to reduced effects
   }
 
-  return 'full';
+  return 'reduced';
 }
 
 export function UISettingsProvider({ children }: { children: React.ReactNode }) {

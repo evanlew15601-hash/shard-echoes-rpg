@@ -4,8 +4,8 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useGame } from './GameProvider';
 import { Sword, Eye, Heart, Zap, Lock, AlertTriangle } from 'lucide-react';
-import kaelPortrait from '@/assets/character-kael.jpg';
-import lyraPortrait from '@/assets/character-lyra.jpg';
+import kaelPortrait from '@/assets/portraits/kael.svg';
+import lyraPortrait from '@/assets/portraits/lyra.svg';
 import { getChoiceLockReasons } from '@/engine/narrative/choiceLocking';
 import type { ChoiceRequirement } from '@/engine/state/gameState';
 
@@ -111,71 +111,49 @@ export function DialogueSystem({
     <div className="dialogue-layer">
       <div className="space-y-4 max-w-6xl mx-auto pointer-events-auto">
       
-      {/* Enhanced Speaker & Dialogue */}
-      <div className="fantasy-border">
-        <Card className="bg-card/98 backdrop-blur-lg border-2 border-primary/30 shadow-deep">
-          <div className="p-4 sm:p-6 lg:p-8">
-            
-            {/* Speaker Section with Portrait */}
-            <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
-              {/* Character Portrait */}
-              <div className="flex-shrink-0 relative">
-                {characterPortrait ? (
-                  <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border-2 sm:border-3 border-primary/40 fantasy-border">
-                    <img
-                      src={characterPortrait}
-                      alt={speaker}
-                      className="w-full h-full object-cover object-center"
-                      style={{ imageRendering: 'pixelated' }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/20" />
-                  </div>
-                ) : (
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-mystical flex items-center justify-center border-2 sm:border-3 border-primary/40 fantasy-border mystical-glow">
-                    <span className="text-primary-foreground font-decorative font-bold text-lg sm:text-xl lg:text-2xl">
-                      {speaker.charAt(0).toUpperCase()}
-                    </span>
-                  </div>
-                )}
-                {/* Character Aura Effect */}
-                <div className="absolute -inset-1 sm:-inset-2 bg-primary/20 rounded-full blur-sm sm:blur-md -z-10 animate-pulse" />
-              </div>
-              
-              {/* Speaker Info */}
-              <div className="flex-1 min-w-0">
-                <h3 className="heading-ui text-foreground glow-text text-base sm:text-lg">
-                  {speaker}
-                </h3>
-                {background && (
-                  <p className="text-xs sm:text-sm font-prose text-accent/80 italic mt-1">
-                    {background}
-                  </p>
-                )}
-                {/* Speaking Indicator */}
-                <div className="flex items-center gap-1 sm:gap-2 mt-1 sm:mt-2">
-                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-primary rounded-full animate-pulse" />
-                  <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-primary/60 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
-                  <div className="w-0.5 h-0.5 sm:w-1 sm:h-1 bg-primary/40 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+      <Card className="bg-card/95 backdrop-blur-lg border border-border/60 shadow-deep">
+        <div className="p-4 sm:p-6 lg:p-8">
+          <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
+            <div className="flex-shrink-0">
+              {characterPortrait ? (
+                <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border border-primary/30">
+                  <img
+                    src={characterPortrait}
+                    alt={speaker}
+                    className="w-full h-full object-cover object-center"
+                  />
                 </div>
-              </div>
+              ) : (
+                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-card flex items-center justify-center border border-border/60">
+                  <span className="text-foreground font-decorative font-bold text-lg sm:text-xl lg:text-2xl">
+                    {speaker.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+              )}
             </div>
 
-            {/* Enhanced Dialogue Text */}
-            <div className="relative">
-              <div className="prose prose-invert max-w-none">
-                <p className="body-dialogue text-foreground">
-                  {text}
+            <div className="flex-1 min-w-0">
+              <h3 className="heading-ui text-foreground text-base sm:text-lg">
+                {speaker}
+              </h3>
+              {background && (
+                <p className="text-xs sm:text-sm font-prose text-muted-foreground italic mt-1">
+                  {background}
                 </p>
-              </div>
-              <div className="absolute -inset-2 sm:-inset-4 bg-gradient-to-r from-primary/5 via-transparent to-accent/5 rounded-lg -z-10" />
+              )}
             </div>
           </div>
-        </Card>
-      </div>
 
-      {/* Enhanced Choices */}
-      <div className="space-y-2 sm:space-y-3 max-h-80 sm:max-h-96 overflow-y-auto pr-1 sm:pr-2 scrollbar-thin scrollbar-track-card scrollbar-thumb-primary/30">
-        {choices.map((choice, index) => {
+          <div className="prose prose-invert max-w-none">
+            <p className="body-dialogue text-foreground">
+              {text}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      <div className="space-y-2 sm:space-y-3 max-h-80 sm:max-h-96 overflow-y-auto pr-1 sm:pr-2">
+        {choices.map((choice) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
           const isLocked = choice.locked || !isAvailable || choice.disabled;
@@ -187,15 +165,14 @@ export function DialogueSystem({
           const unmetReasons = lockReasons.filter((r) => !r.met);
           
           return (
-            <div key={choice.id} className="fantasy-border hover-mystical">
+            <div key={choice.id}>
               <Button
                 variant={isLocked ? "outline" : "choice"}
                 className={`choice-card justify-start text-left p-3 sm:p-4 lg:p-6 relative ${
                   choice.type ? choiceStyles[choice.type] : choiceStyles.default
-                } ${isLocked ? 'choice-card--locked' : ''} border-2 backdrop-blur-sm animate-cinematic-slide-up`}
+                } ${isLocked ? 'choice-card--locked' : ''} backdrop-blur-sm`}
                 onClick={() => !isLocked && onChoice(choice.id)}
                 disabled={isLocked}
-                style={{ animationDelay: `${index * 0.08}s` }}
               >
                 <div className="flex items-start gap-2 sm:gap-3 lg:gap-4 w-full">
                   
@@ -269,11 +246,7 @@ export function DialogueSystem({
                   </div>
                 </div>
                 
-                {/* Choice Hover Effect */}
-                {!isLocked && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
-                )}
-              </Button>
+                </Button>
             </div>
           );
         })}

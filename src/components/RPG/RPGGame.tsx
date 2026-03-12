@@ -4,6 +4,7 @@ import { MainMenu } from './MainMenu';
 import { CharacterCreation } from './CharacterCreation';
 import { GameUI } from './GameUI';
 import { WorldMap } from './WorldMap';
+import { GameOver } from './GameOver';
 import { PrologueAwakening } from './scenes/PrologueAwakening';
 import { TheWoundroot } from './scenes/TheWoundroot';
 import { ThornwallVillage } from './scenes/ThornwallVillage';
@@ -140,6 +141,9 @@ function GameRenderer() {
         </div>
       );
 
+    case 'gameover':
+      return <GameOver />;
+
     case 'gameplay':
       return (
         <div className="fixed inset-0 z-40 bg-background">
@@ -199,8 +203,13 @@ function GameWithSave() {
 
   // Debounced auto-save: wait for state to settle before writing
   React.useEffect(() => {
-    // Don't auto-save while on the menu or during character creation
-    if (state.gamePhase === 'menu' || state.gamePhase === 'character-creation') {
+    // Don't auto-save while on the menu, character creation, or the game-over screen.
+    // This prevents overwriting the auto-save with a "dead" snapshot.
+    if (
+      state.gamePhase === 'menu' ||
+      state.gamePhase === 'character-creation' ||
+      state.gamePhase === 'gameover'
+    ) {
       return;
     }
 

@@ -185,11 +185,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
-    case 'ADJUST_HP':
+    case 'ADJUST_HP': {
+      const nextHp = Math.max(0, Math.min(state.maxHp, state.hp + action.value));
+      const died =
+        nextHp === 0 &&
+        state.hp > 0 &&
+        (state.gamePhase === 'gameplay' || state.gamePhase === 'worldmap');
+
       return {
         ...state,
-        hp: Math.max(0, Math.min(state.maxHp, state.hp + action.value)),
+        hp: nextHp,
+        gamePhase: died ? 'gameover' : state.gamePhase,
       };
+    }
 
     case 'ADJUST_SKILL':
       return {

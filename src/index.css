@@ -170,12 +170,37 @@ All colors MUST be HSL.
     animation: none !important;
   }
 
+  :root[data-effects='reduced'] .animate-pulse,
+  :root[data-effects='reduced'] .animate-ping,
+  :root[data-effects='reduced'] .animate-float-orb,
+  :root[data-effects='reduced'] .animate-ember-flicker,
+  :root[data-effects='reduced'] .animate-glow-pulse,
+  :root[data-effects='reduced'] .animate-cinematic-pulse,
+  :root[data-effects='reduced'] .animate-cinematic-slide-up {
+    animation: none !important;
+  }
+
   :root[data-effects='reduced'] .fantasy-border::before {
     animation: none;
   }
 
   :root[data-effects='reduced'] .hud-layer {
     backdrop-filter: blur(8px);
+  }
+
+  :root[data-effects='reduced'] .mystical-glow,
+  :root[data-effects='reduced'] .ember-glow {
+    box-shadow: none;
+  }
+
+  :root[data-effects='reduced'] .fantasy-border::before {
+    opacity: 0.15;
+  }
+
+  :root[data-effects='reduced'] .hover-mystical:hover,
+  :root[data-effects='reduced'] .hover-ember:hover {
+    transform: none;
+    box-shadow: none;
   }
 
   /* Advanced Fantasy UI Effects */
@@ -317,9 +342,7 @@ All colors MUST be HSL.
 
   /* Pixel Art Enhancements */
   .pixel-perfect {
-    image-rendering: pixelated;
-    image-rendering: -moz-crisp-edges;
-    image-rendering: crisp-edges;
+    image-rendering: auto;
   }
 
   /* Advanced Parallax System (2D-only) */
@@ -424,9 +447,7 @@ All colors MUST be HSL.
 
   /* Pixel Art Scaling */
   .pixel-perfect {
-    image-rendering: pixelated;
-    image-rendering: -moz-crisp-edges;
-    image-rendering: crisp-edges;
+    image-rendering: auto;
   }
 
   /* Parallax Layers */
