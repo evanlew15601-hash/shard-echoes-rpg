@@ -27,6 +27,8 @@ interface DialogueChoice {
   locked?: boolean;
   disabled?: boolean;
   description?: string;
+  /** Engine-level requirements (ChoiceRequirement[]) for lock-reason display */
+  requirements?: ChoiceRequirement[];
 }
 
 interface DialogueProps {
