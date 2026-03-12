@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import sceneVillageQuest from '@/assets/scene-awakening.jpg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
+import { formatCheck, rollSkillCheck } from '@/engine/rules/checks';
+import { toast } from '@/components/ui/sonner';
 
 export function VillageQuest() {
   const { state, dispatch } = useGame();
@@ -19,15 +21,17 @@ export function VillageQuest() {
 
   const runSkillCheck = (skill: keyof typeof state.skills, difficulty: number) => {
     const skillValue = ChoiceEngine.getSkillBonus(skill, state);
-    const roll = Math.random() * 100;
-    const total = roll + skillValue;
-    const success = total >= difficulty;
+    const result = rollSkillCheck(skillValue, difficulty);
+
+    toast(result.success ? 'Check succeeded' : 'Check failed', {
+      description: formatCheck(result),
+    });
 
     return {
-      success,
+      success: result.success,
       skillValue,
-      roll: Math.round(roll),
-      total: Math.round(total)
+      roll: result.roll,
+      total: result.total,
     };
   };
 

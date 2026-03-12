@@ -5,6 +5,7 @@ import type {
 } from '@/engine/state/gameState';
 import { checkRequirement } from '@/engine/narrative/requirements';
 import type { SceneChoice } from '@/engine/narrative/choices';
+import { estimateSuccessChance, skillScoreToModifier } from '@/engine/rules/checks';
 
 // Choice Engine for Dynamic Requirements and Consequences
 export class ChoiceEngine {
@@ -51,24 +52,10 @@ export class ChoiceEngine {
   }
 
   static getChoiceSuccessChance(choiceType: string, state: GameState): number {
-    switch (choiceType) {
-      case 'combat':
-        return Math.min(95, Math.max(5, this.getSkillBonus('combat', state) + 10));
-      case 'charm':
-        return Math.min(95, Math.max(5, this.getSkillBonus('charm', state) + 10));
-      case 'insight':
-        return Math.min(95, Math.max(5, this.getSkillBonus('insight', state) + 10));
-      case 'stealth':
-        return Math.min(95, Math.max(5, this.getSkillBonus('stealth', state) + 10));
-      case 'shard':
-        return Math.min(95, Math.max(5, this.getSkillBonus('arcana', state) + 20));
-      default:
-        return 75; // Default success rate
-    }
-  }
-
-  static getChoiceDescription(choiceType: string, state: GameState): string {
-    const successChance = this.getChoiceSuccessChance(choiceType, state);
+    // Default DC used only for UI hinting when a choice doesn't define an explicit skillCheck.
+    // This keeps the UI informative while actual outcomes remain deterministic unless a
+    // skillCheck is present.
+    const defaultDc = 15;
 
     let skillKey: keyof Skills | null = null;
     switch (choiceType) {
@@ -85,22 +72,41 @@ export class ChoiceEngine {
         skillKey = null;
     }
 
-    const skillValue = skillKey ? this.getSkillBonus(skillKey, state) : 0;
+    if (!skillKey) return 0;
+
+    const skillValue = this.getSkillBonus(skillKey, state);
+    const mod = skillScoreToModifier(skillValue);
+    return Math.round(estimateSuccessChance(mod, defaultDc) * 100);
+  }
+
+  static getChoiceDescription(choiceType: string, state: GameState): string {
+    let skillKey: keyof Skills | null = null;
+    let label = '';
 
     switch (choiceType) {
       case 'combat':
-        return `Combat (${skillValue}) - ${successChance}% chance`;
       case 'charm':
-        return `Charm (${skillValue}) - ${successChance}% chance`;
       case 'insight':
-        return `Insight (${skillValue}) - ${successChance}% chance`;
       case 'stealth':
-        return `Stealth (${skillValue}) - ${successChance}% chance`;
+        skillKey = choiceType as keyof Skills;
+        label = choiceType.charAt(0).toUpperCase() + choiceType.slice(1);
+        break;
       case 'shard':
-        return `Shard Power (${skillValue}) - ${successChance}% chance`;
+        skillKey = 'arcana';
+        label = 'Arcana';
+        break;
       default:
-        return '';
+        skillKey = null;
+        label = '';
     }
+
+    if (!skillKey) return '';
+
+    const skillValue = this.getSkillBonus(skillKey, state);
+    const mod = skillScoreToModifier(skillValue);
+    const modLabel = mod >= 0 ? `+${mod}` : `${mod}`;
+
+    return `${label} ${modLabel}`;
   }
 }
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGame } from './GameProvider';
-import type { GameState, Consequence } from '@/engine/state/gameState';
+import type { Consequence } from '@/engine/state/gameState';
 import type { SceneDefinition } from '@/engine/narrative/scenes';
 import {
   createSceneRuntime,
@@ -10,6 +10,8 @@ import {
 import { AdvancedChoiceBuilder, ChoiceEngine } from './ChoiceEngine';
 import { DialogueSystem } from './DialogueSystem';
 import { SceneFrame } from './SceneFrame';
+import { formatCheck, rollSkillCheck } from '@/engine/rules/checks';
+import { toast } from '@/components/ui/sonner';
 
 // Re-export core scene types for existing imports in scene components.
 export type { SceneDefinition } from '@/engine/narrative/scenes';
@@ -83,11 +85,15 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     if (!hasChosenBefore && baseChoice?.skillCheck) {
       const { skillCheck } = baseChoice;
       const skillValue = ChoiceEngine.getSkillBonus(skillCheck.skill, state);
-      const roll = Math.random() * 100;
-      const success = roll + skillValue >= skillCheck.difficulty;
-      const extraConsequences = success
+      const result = rollSkillCheck(skillValue, skillCheck.difficulty);
+
+      const extraConsequences = result.success
         ? (skillCheck.successConsequences as Consequence[])
         : (skillCheck.failureConsequences as Consequence[]);
+
+      toast(result.success ? 'Check succeeded' : 'Check failed', {
+        description: formatCheck(result),
+      });
 
       if (extraConsequences.length > 0) {
         dispatch({

@@ -30,25 +30,29 @@ const backgrounds = [
   {
     id: 'FallenNoble' as const,
     name: 'Disgraced Charter Scion',
-    description: 'Once sheltered by seals and inheritance, now living on borrowed legitimacy. You still know how Concord language cuts, and the Emberguard remember your name.',
+    description:
+      'Born to a seal and a surname—until the crisis years made both liabilities. You still know how mandates read, how favors are recorded, and which Emberguard captains remember old debts.',
     bonus: 'Faction: Emberguard +10'
   },
   {
     id: 'Outlander' as const,
     name: 'Grey-Road Courier',
-    description: 'You run routes that paperwork can\'t explain. You know who accepts which seals, where the wardlines thin, and which debts travel faster than letters.',
+    description:
+      'You move letters, sealed packets, and “unremarkable” bundles through tense checkpoints. You can spot a counterfeit seal at a glance and you know which roads stay unwarded when the record turns hostile.',
     bonus: 'Faction: Voidwalkers +10'
   },
   {
     id: 'Oracle' as const,
     name: 'Oath-Listener',
-    description: 'You hear the hinge-creak of wards and the echo of broken promises. The Scaled Choir calls it sensitivity; the Concord calls it a liability until proven useful.',
+    description:
+      'Ward-sensitive and burdened with echoes. You hear the pressure behind spoken promises, the stutter in a wardline, the places where testimony doesn’t quite match the world.',
     bonus: 'Faction: Scaled Choir +10'
   },
   {
     id: 'Blacksmith' as const,
     name: 'Ember-Forge Hand',
-    description: 'You learned heat that doesn\'t ask permission. In a post-crisis world of taboos and quarantine rules, your craft is both necessity and suspicion.',
+    description:
+      'You worked heat and metal when most people worked paper. You know which flames are permitted, which are taboo, and how quickly a “minor” forge clause becomes a major crime in someone else’s ledger.',
     bonus: 'Morality: Neutral +5'
   }
 ];
@@ -104,7 +108,7 @@ export function CharacterCreation() {
           <div className="text-center space-y-4">
             <h1 className="heading-scene cinematic-text text-primary">Create Your Character</h1>
             <p className="body-dialogue text-muted-foreground">
-              Choose your background and shape your destiny in Thornwall Valley
+              Choose your background and shape your destiny in the Thornwall corridor
             </p>
             <div className="w-32 h-0.5 bg-gradient-mystical mx-auto opacity-60" />
           </div>
