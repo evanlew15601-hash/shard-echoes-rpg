@@ -158,6 +158,37 @@ function getRequirementLockReason(
       };
     }
 
+    case 'approval': {
+      if (!req.companion) {
+        return {
+          label: 'Approval requirement is missing companion id',
+          type: 'approval',
+          met: false,
+        };
+      }
+
+      const approvalKey = `companion${
+        req.companion.charAt(0).toUpperCase() + req.companion.slice(1)
+      }Approval` as keyof GameState;
+
+      const current = (state[approvalKey] as number) ?? 0;
+      const needed = req.value as number;
+      const op = req.operator ?? '>=';
+      const met =
+        op === '>=' ? current >= needed :
+        op === '<=' ? current <= needed :
+        op === '>' ? current > needed :
+        op === '==' ? current === needed :
+        op === '!=' ? current !== needed :
+        current >= needed;
+
+      return {
+        label: `${capitalize(req.companion)} approval ${needed}+ (yours: ${current})`,
+        type: 'approval',
+        met,
+      };
+    }
+
     default:
       return { label: 'Unknown requirement', type: req.type, met: true };
   }

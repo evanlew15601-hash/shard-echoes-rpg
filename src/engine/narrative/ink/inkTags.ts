@@ -177,6 +177,15 @@ function parseReqBody(body: string): ChoiceRequirement | null {
       return { type: 'companion', companion, value: true };
     }
 
+    case 'approval': {
+      const companion = parts[1] as any;
+      if (!companion) return null;
+      if (!isKnownCompanion(companion)) return null;
+      const { operator, value } = parseOpValue(parts.slice(2));
+      if (typeof value !== 'number') return null;
+      return { type: 'approval', companion, operator, value };
+    }
+
     default:
       return null;
   }
@@ -233,6 +242,13 @@ function parseReqExpression(expr: string): ChoiceRequirement | null {
     const companion = left.slice('companion.'.length) as any;
     if (!isKnownCompanion(companion)) return null;
     return { type: 'companion', companion, value: true };
+  }
+
+  if (left.startsWith('approval.')) {
+    const companion = left.slice('approval.'.length) as any;
+    if (!isKnownCompanion(companion)) return null;
+    if (typeof value !== 'number') return null;
+    return { type: 'approval', companion, operator: normalizeReqOperator(operator), value };
   }
 
   return null;
@@ -344,6 +360,14 @@ function parseDoBody(body: string): Consequence | null {
       }
 
       return null;
+    }
+
+    case 'approval': {
+      const target = parts[1];
+      if (!target || !isKnownCompanion(target)) return null;
+      const { operator, value } = parseConsequenceOpValue(parts.slice(2));
+      if (typeof value !== 'number') return null;
+      return { type: 'approval', target, operator, value };
     }
 
     default:
@@ -467,6 +491,14 @@ function parseDoExpression(expr: string): Consequence | null {
     }
 
     return null;
+  }
+
+  if (left.startsWith('approval.')) {
+    const target = left.slice('approval.'.length);
+    if (!isKnownCompanion(target)) return null;
+    if (typeof value !== 'number') return null;
+    if (operator !== '+' && operator !== '-' && operator !== '=') return null;
+    return { type: 'approval', target, operator: operator as any, value };
   }
 
   return null;

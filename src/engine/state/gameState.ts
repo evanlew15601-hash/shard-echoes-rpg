@@ -61,7 +61,8 @@ export interface ChoiceRequirement {
     | 'background'
     | 'equipment'
     | 'flag'
-    | 'companion';
+    | 'companion'
+    | 'approval';
   skill?: keyof Skills;
   faction?: FactionId;
   flag?: string;
@@ -79,6 +80,7 @@ export interface Consequence {
     | 'equipment'
     | 'flag'
     | 'companion'
+    | 'approval'
     | 'scene'
     | 'hp'
     | 'quest'
@@ -88,6 +90,32 @@ export interface Consequence {
   value: any;
   operator?: '+' | '-' | '=';
 }
+
+export type DialogueLogEntry =
+  | {
+      kind: 'line';
+      id: string;
+      seq: number;
+      sceneId: string;
+      speaker: string;
+      text: string;
+      background?: string;
+    }
+  | {
+      kind: 'choice';
+      id: string;
+      seq: number;
+      sceneId: string;
+      choiceId: string;
+      text: string;
+    }
+  | {
+      kind: 'system';
+      id: string;
+      seq: number;
+      sceneId: string;
+      text: string;
+    };
 
 export interface QuestProgress {
   questId: string;
@@ -135,7 +163,14 @@ export interface GameState {
   companionKaelLoyalty: number; // 0 to 100
   companionLyraLoyalty: number; // 0 to 100
   companionThornLoyalty: number; // 0 to 100
+  companionKaelApproval: number; // -100 to 100
+  companionLyraApproval: number; // -100 to 100
+  companionThornApproval: number; // -100 to 100
   activeCompanions: CompanionId[]; // IDs of companions currently with player
+
+  // Journal / Dialogue history (saved)
+  dialogueLog: DialogueLogEntry[];
+  dialogueLogSeq: number;
 
   // Story Progress & Branching
   currentScene: string;
@@ -201,7 +236,14 @@ export const initialState: GameState = {
   companionKaelLoyalty: 50,
   companionLyraLoyalty: 50,
   companionThornLoyalty: 50,
+  companionKaelApproval: 0,
+  companionLyraApproval: 0,
+  companionThornApproval: 0,
   activeCompanions: [],
+
+  // Journal / Dialogue history
+  dialogueLog: [],
+  dialogueLogSeq: 0,
 
   // Story Progress
   currentScene: 'prologue-awakening',

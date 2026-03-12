@@ -27,6 +27,7 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     sceneDefinition.initialPhase,
   );
   const processedPhaseIdsRef = React.useRef<Set<string>>(new Set());
+  const loggedPhaseIdsRef = React.useRef<Set<string>>(new Set());
 
   React.useEffect(() => {
     // Apply scene enter consequences
@@ -73,6 +74,28 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
       state,
     ).find((choice) => choice.id === choiceId);
     if (selectedChoice?.disabled) return;
+
+    dispatch({
+      type: 'APPEND_DIALOGUE_LOG',
+      entries: [
+        {
+          kind: 'choice',
+          sceneId: sceneDefinition.config.id,
+          choiceId,
+          text:
+            selectedChoice?.text ??
+            (choiceId === '__fallback_menu'
+              ? 'Return to the main menu.'
+              : choiceId === '__fallback_worldmap'
+                ? 'Open the world map.'
+                : choiceId === '__fallback_thornwall'
+                  ? 'Return to Thornwall Charter Station.'
+                  : choiceId === '__fallback_back'
+                    ? 'Go back.'
+                    : choiceId),
+        },
+      ],
+    });
 
     // Use a stable, globally-unique key so choices can be tracked across revisits.
     const choiceKey = `${sceneDefinition.config.id}:${currentPhase}:${choiceId}`;
@@ -173,6 +196,33 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   const text = typeof currentPhaseData.text === 'function' 
     ? currentPhaseData.text(state)
     : currentPhaseData.text;
+
+  // Save dialogue lines to the journal (once per scene+phase).
+  React.useEffect(() => {
+    const key = `${sceneDefinition.config.id}:${currentPhase}`;
+    if (loggedPhaseIdsRef.current.has(key)) return;
+    loggedPhaseIdsRef.current.add(key);
+
+    const phaseText =
+      typeof currentPhaseData.text === 'function'
+        ? currentPhaseData.text(state)
+        : currentPhaseData.text;
+
+    if (!phaseText) return;
+
+    dispatch({
+      type: 'APPEND_DIALOGUE_LOG',
+      entries: [
+        {
+          kind: 'line',
+          sceneId: sceneDefinition.config.id,
+          speaker: currentPhaseData.speaker,
+          text: phaseText,
+          background: currentPhaseData.background,
+        },
+      ],
+    });
+  }, [currentPhase, currentPhaseData, dispatch, sceneDefinition.config.id, state]);
   
   // Filter and build choices
   const availableChoices = AdvancedChoiceBuilder.filterVisibleChoices(

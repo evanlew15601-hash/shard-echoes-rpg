@@ -186,6 +186,34 @@ export function applyConsequences(
         break;
       }
 
+      case 'approval': {
+        const companionId = consequence.target;
+        if (!isCompanionId(companionId)) break;
+
+        const approvalKey = `companion${
+          companionId.charAt(0).toUpperCase() + companionId.slice(1)
+        }Approval` as keyof GameState;
+
+        const current = (newState[approvalKey] as number) ?? 0;
+
+        if (consequence.operator === '+' || consequence.operator === '-') {
+          const rawDelta = (consequence.value as number) ?? 0;
+          const delta = consequence.operator === '-' ? -rawDelta : rawDelta;
+          newState = {
+            ...newState,
+            [approvalKey]: Math.max(-100, Math.min(100, current + delta)),
+          };
+          break;
+        }
+
+        const nextValue = (consequence.value as number) ?? 0;
+        newState = {
+          ...newState,
+          [approvalKey]: Math.max(-100, Math.min(100, nextValue)),
+        };
+        break;
+      }
+
       case 'quest': {
         const payload = consequence.value as
           | {

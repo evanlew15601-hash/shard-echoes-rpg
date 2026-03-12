@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
-import { Heart, Sword, Eye, Users, Map, Settings, Star, MessageCircle } from 'lucide-react';
+import { Heart, Sword, Eye, Users, Map, Settings, Star, MessageCircle, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PartyManager } from './PartyManager';
 import { CompanionChatDialog } from './CompanionChatDialog';
@@ -23,6 +23,7 @@ import { questIds } from '@/game-content/embervale/quests/questIds';
 import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
 import { DisplaySettingsDialog } from './DisplaySettingsDialog';
 import { useUISettings } from './UISettingsContext';
+import { JournalDialog } from './JournalDialog';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -34,6 +35,7 @@ export function GameUI() {
   const [showPartyManager, setShowPartyManager] = React.useState(false);
   const [showCompanionChat, setShowCompanionChat] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
+  const [showJournal, setShowJournal] = React.useState(false);
   const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
 
   // Subtle path / faction theming for the HUD
@@ -328,6 +330,7 @@ export function GameUI() {
       />
 
       <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
+      <JournalDialog open={showJournal} onOpenChange={setShowJournal} />
 
       <div className={`hud-layer ${hudThemeClass}`}>
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
@@ -416,6 +419,14 @@ export function GameUI() {
                 className="shadow-deep"
               >
                 <Users className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="dialogue"
+                size="icon"
+                onClick={() => setShowJournal(true)}
+                className="shadow-deep"
+              >
+                <BookOpen className="w-4 h-4" />
               </Button>
               <Button
                 variant="dialogue"

@@ -1,8 +1,8 @@
 import type { GameState } from '@/engine/state/gameState';
 
-export type SaveVersion = 1 | 2 | 3;
+export type SaveVersion = 1 | 2 | 3 | 4;
 
-export const SAVE_VERSION: SaveVersion = 3;
+export const SAVE_VERSION: SaveVersion = 4;
 
 export type GamePhase = GameState['gamePhase'];
 

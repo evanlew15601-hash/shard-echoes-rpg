@@ -47,10 +47,30 @@ export function migrateSave(save: SaveGame): SaveGame {
           : {},
     };
 
-    return {
+    return migrateSave({
       meta: {
         ...save.meta,
         version: 3,
+      },
+      state: migratedState,
+    });
+  }
+
+  // v3 -> v4: companion approval + saved journal (dialogue log)
+  if (save.meta.version === 3) {
+    const migratedState = {
+      ...save.state,
+      companionKaelApproval: typeof stateAny.companionKaelApproval === 'number' ? stateAny.companionKaelApproval : 0,
+      companionLyraApproval: typeof stateAny.companionLyraApproval === 'number' ? stateAny.companionLyraApproval : 0,
+      companionThornApproval: typeof stateAny.companionThornApproval === 'number' ? stateAny.companionThornApproval : 0,
+      dialogueLog: Array.isArray(stateAny.dialogueLog) ? stateAny.dialogueLog : [],
+      dialogueLogSeq: typeof stateAny.dialogueLogSeq === 'number' ? stateAny.dialogueLogSeq : 0,
+    };
+
+    return {
+      meta: {
+        ...save.meta,
+        version: 4,
       },
       state: migratedState,
     };

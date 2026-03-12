@@ -22,6 +22,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
     role: string;
     description: string;
     loyalty: number;
+    approval: number;
     known: boolean;
   }> = [
     {
@@ -31,6 +32,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
       description:
         'A wounded knight of a fallen order who has seen the Sundering Echo up close.',
       loyalty: state.companionKaelLoyalty,
+      approval: state.companionKaelApproval,
       known: state.storyFlags.kaelJoined === true
     },
     {
@@ -40,6 +42,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
       description:
         'A watchful archer who knows every path and shadow in the valley.',
       loyalty: state.companionLyraLoyalty,
+      approval: state.companionLyraApproval,
       known: state.storyFlags.lyraJoined === true || state.storyFlags.lyraMet === true
     },
     {
@@ -49,6 +52,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
       description:
         'A quiet guardian of ancient groves, more at home with spirits than people.',
       loyalty: state.companionThornLoyalty,
+      approval: state.companionThornApproval,
       known: state.storyFlags.thornJoined === true || state.storyFlags.thornMet === true
     }
   ];
@@ -172,6 +176,9 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                                       className="h-1.5"
                                     />
                                   </div>
+                                  <div className="text-[10px] text-muted-foreground">
+                                    Approval: <span className="text-foreground">{companion.approval}</span>
+                                  </div>
                                 </div>
                                 <Button
                                   variant="outline"
@@ -232,6 +239,9 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                                       value={companion.loyalty}
                                       className="h-1.5"
                                     />
+                                  </div>
+                                  <div className="text-[10px] text-muted-foreground">
+                                    Approval: <span className="text-foreground">{companion.approval}</span>
                                   </div>
                                 </div>
                                 <Button

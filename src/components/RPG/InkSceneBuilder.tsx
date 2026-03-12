@@ -35,6 +35,8 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   const [text, setText] = React.useState('');
   const [choices, setChoices] = React.useState<any[]>([]);
 
+  const lastLoggedLineRef = React.useRef<string | null>(null);
+
   const persistStoryState = React.useCallback(() => {
     if (!binding) return;
     const story = storyRef.current;
@@ -177,6 +179,28 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     hydrateStoryVariables(story);
   }, [binding?.storyId, binding, state.background, state.skills.arcana, state.skills.combat, state.skills.charm, state.skills.insight]);
 
+  React.useEffect(() => {
+    if (!binding) return;
+    if (!text) return;
+
+    const key = `${sceneDefinition.config.id}:${speaker}:${text}`;
+    if (lastLoggedLineRef.current === key) return;
+    lastLoggedLineRef.current = key;
+
+    dispatch({
+      type: 'APPEND_DIALOGUE_LOG',
+      entries: [
+        {
+          kind: 'line',
+          sceneId: sceneDefinition.config.id,
+          speaker,
+          text,
+          background,
+        },
+      ],
+    });
+  }, [background, binding, dispatch, sceneDefinition.config.id, speaker, text]);
+
   const handleChoice = (choiceId: string) => {
     if (choiceId === '__fallback_menu') {
       dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
@@ -209,6 +233,28 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
     const selectedChoice = choices.find((choice) => choice.id === choiceId);
     if (selectedChoice?.disabled) return;
+
+    dispatch({
+      type: 'APPEND_DIALOGUE_LOG',
+      entries: [
+        {
+          kind: 'choice',
+          sceneId: sceneDefinition.config.id,
+          choiceId,
+          text:
+            selectedChoice?.text ??
+            (choiceId === '__fallback_menu'
+              ? 'Return to the main menu.'
+              : choiceId === '__fallback_worldmap'
+                ? 'Open the world map.'
+                : choiceId === '__fallback_thornwall'
+                  ? 'Return to Thornwall Charter Station.'
+                  : choiceId === '__fallback_back'
+                    ? 'Go back.'
+                    : choiceId),
+        },
+      ],
+    });
 
     const meta = choiceMetaRef.current[choiceId];
     if (!meta) return;

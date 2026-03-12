@@ -33,7 +33,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           '“Paper that stands up in a fire,” Kael says. “Name. Route. Receipts. And enough honesty that the ledger doesn’t become a weapon.”',
         consequences: [
-          { type: 'companion', target: 'kael', operator: '+', value: 2 },
+          { type: 'approval', target: 'kael', operator: '+', value: 2 },
           { type: 'skill', target: 'insight', operator: '+', value: 1 },
         ],
       },
@@ -43,7 +43,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           'Kael’s jaw tightens. “People arguing like the world is still stable enough for ideology. And the things that slip between wards when nobody is looking.”',
         consequences: [
-          { type: 'companion', target: 'kael', operator: '+', value: 1 },
+          { type: 'approval', target: 'kael', operator: '+', value: 1 },
         ],
       },
       {
@@ -52,7 +52,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           'He nods once—small, but real. “Then we’ll both stay alive a little longer.”',
         consequences: [
-          { type: 'companion', target: 'kael', operator: '+', value: 3 },
+          { type: 'approval', target: 'kael', operator: '+', value: 3 },
           { type: 'flag', target: 'promisedKaelInHub', operator: '=', value: true },
         ],
       },
@@ -70,7 +70,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           '“They’re… mis-tuning,” Lyra says. “Not broken. Just convinced they’re singing a different song. That’s when things slip through.”',
         consequences: [
-          { type: 'companion', target: 'lyra', operator: '+', value: 2 },
+          { type: 'approval', target: 'lyra', operator: '+', value: 2 },
           { type: 'skill', target: 'arcana', operator: '+', value: 1 },
         ],
       },
@@ -80,7 +80,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           'Lyra’s mouth quirks. “The ones people stopped believing in. Faith draws attention. Neglect is a cloak.”',
         consequences: [
-          { type: 'companion', target: 'lyra', operator: '+', value: 1 },
+          { type: 'approval', target: 'lyra', operator: '+', value: 1 },
           { type: 'skill', target: 'stealth', operator: '+', value: 1 },
         ],
       },
@@ -90,7 +90,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           'She studies you for a beat. “Most people say that right before they do. But… asking is still something.”',
         consequences: [
-          { type: 'companion', target: 'lyra', operator: '+', value: 3 },
+          { type: 'approval', target: 'lyra', operator: '+', value: 3 },
           { type: 'flag', target: 'offeredLyraHelpInHub', operator: '=', value: true },
         ],
       },
@@ -108,7 +108,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           '“Continuity,” Thorn says. “Not peace. Not comfort. The thread that keeps a place from unraveling when fear takes the loom.”',
         consequences: [
-          { type: 'companion', target: 'thorn', operator: '+', value: 2 },
+          { type: 'approval', target: 'thorn', operator: '+', value: 2 },
           { type: 'morality', target: 'morality', operator: '+', value: 1 },
         ],
       },
@@ -118,7 +118,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           '“If people stop mistaking control for care,” he replies. “And if the wards are mended before they become a habit of failure.”',
         consequences: [
-          { type: 'companion', target: 'thorn', operator: '+', value: 1 },
+          { type: 'approval', target: 'thorn', operator: '+', value: 1 },
         ],
       },
       {
@@ -127,7 +127,7 @@ const CHAT_DEFINITIONS: Record<CompanionId, CompanionChatDefinition> = {
         response:
           'Silence, for once, feels shared—not empty. When you stand to leave, Thorn inclines his head as if a pact was made without words.',
         consequences: [
-          { type: 'companion', target: 'thorn', operator: '+', value: 1 },
+          { type: 'approval', target: 'thorn', operator: '+', value: 1 },
         ],
       },
     ],

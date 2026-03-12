@@ -128,6 +128,33 @@ export function checkRequirement(
       return state.activeCompanions.includes(requirement.companion);
     }
 
+    case 'approval': {
+      if (!requirement.companion) return false;
+
+      const approvalKey = `companion${
+        requirement.companion.charAt(0).toUpperCase() +
+        requirement.companion.slice(1)
+      }Approval` as keyof GameState;
+
+      const current = (state[approvalKey] as number) ?? 0;
+      const needed = requirement.value as number;
+
+      switch (requirement.operator || '>=') {
+        case '>=':
+          return current >= needed;
+        case '<=':
+          return current <= needed;
+        case '>':
+          return current > needed;
+        case '==':
+          return current === needed;
+        case '!=':
+          return current !== needed;
+        default:
+          return current >= needed;
+      }
+    }
+
     default:
       return true;
   }
