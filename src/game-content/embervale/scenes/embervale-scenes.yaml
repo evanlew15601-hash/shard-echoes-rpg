@@ -7,7 +7,7 @@ scenes:
       description: >
         You awaken in a field of ash and broken stone, beneath a sky still scarred by the Sundering Echo.
       lore: >
-        The Sundering Echo tore through Embervale, shattering old certainties and leaving shards of power scattered across the realm.
+        The Echo is accepted as fact. Its cause and its true effects are contested—argued over in Concord Hall, enforced at charter stations, and exploited wherever the wards have started to fail.
       statusIndicators:
         - label: Realm
           color: bg-destructive
@@ -140,13 +140,13 @@ scenes:
 
   - id: thornwall-village
     config:
-      title: Thornwall Village
+      title: Thornwall Charter Station
       backgroundImage: thornwall-village
       atmosphereType: peaceful
       description: >
-        A frontier settlement holding the line against shard-touched dangers from the valley beyond.
+        A frontier checkpoint where Concord receipts, quarantine writs, and exhausted wardens decide who gets to keep moving.
       lore: >
-        Thornwall was once a quiet trading stop; now it is the first and last line of defense for travelers bound for the Woundroot Fortress.
+        After the crisis years and the Echo, Thornwall’s charter became less a promise and more a weapon: "recognized by whom?" The answer changes with the seal in the room.
       statusIndicators:
         - label: Threat Level
           color: bg-destructive
@@ -157,6 +157,9 @@ scenes:
         - label: Your Standing
           color: bg-accent
           animation: ''
+    ink:
+      storyId: thornwall_hub
+      start: start
     initialPhase: arrival
     phases:
       - id: arrival

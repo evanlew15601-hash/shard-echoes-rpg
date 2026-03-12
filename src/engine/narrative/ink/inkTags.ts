@@ -343,6 +343,13 @@ function parseDoExpression(expr: string): Consequence | null {
     return { type: 'skillPoints', target: 'skillPoints', operator: operator as any, value };
   }
 
+  if (left.startsWith('codex.')) {
+    const target = left.slice('codex.'.length);
+    if (!target) return null;
+    if (typeof value !== 'boolean') return null;
+    return { type: 'codex', target, operator: '=', value };
+  }
+
   if (left.startsWith('scene.')) {
     const target = left.slice('scene.'.length);
     if (!target) return null;

@@ -7,11 +7,12 @@ export const embervaleCodexEntries: CodexEntry[] = [
     title: 'Concord',
     category: 'Foundations',
     summary:
-      'A pact-city and council that binds warded settlements together after the Sundering.',
+      'A legitimacy machine: charters, oaths, and archives that make “order” enforceable between warded towns.',
     body: [
-      'The Concord is both a place and a promise: a ring of warded settlements that agree to share food, oath‑law, and watchfires when the Grey-Road turns dangerous.',
-      'Its charters are written in ink, ash, and ward-silver. In theory, no town stands alone; in practice, debts and favors decide who gets help first.',
-      'Most folk speak of the Concord as if it were a single city, but it is a web of halls, envoys, and sealed roads — stitched together by fear of what lies beyond the wards.',
+      'The Concord is both a place and a promise: a web of warded settlements that agree to share food, oath‑law, and watchfires when the Grey-Road turns dangerous.',
+      'Its charters are written in ink, ash, and ward-silver. In theory, no town stands alone; in practice, debts and favors decide who gets help first — and whose suffering becomes “unrecorded.”',
+      'After the crisis years — when emergency mandates were abused and then defended as “necessary” — the Concord’s greatest problem became simple: recognized by whom? A seal is only power if someone agrees it still counts.',
+      'Most folk speak of the Concord as if it were a single city, but it is a lattice of halls, envoys, and sealed roads — stitched together by fear of what lies beyond the wards, and by fear of what happens when the record fails.',
     ],
     relatedEntryIds: [codexEntryIds.CONCORD_HALL, codexEntryIds.WARDS],
   },
@@ -128,6 +129,7 @@ export const embervaleCodexEntries: CodexEntry[] = [
     body: [
       'All Concord chronicles mark the Sundering as fact: a night when wards screamed, roads folded, and the sky carried a sound like a bell struck underwater. Afterward, fragments of old boundaries lay scattered like bone.',
       'The accepted part: something broke across the realm at once. Towns that had never met began sharing the same nightmares. Places moved. Some people returned home older, and some returned home wrong.',
+      'The crisis years before the Echo primed the realm for panic: emergency mandates had already stretched legitimacy to breaking, and a high-profile ward catastrophe elsewhere drove quarantine politics into every hall and gatehouse.',
       'The contested part: cause and intent. The Iron Pact blames forbidden tampering. The Verdant Court insists it was a natural correction, triggered by exploitation. The Ember Throne claims it was a warning — or an invitation — and that the Concord survived only because someone burned something precious to keep the wards standing.',
       'Even the effects are disputed. Some say the Echo is still happening, soft and constant, shaping fate the way wind shapes ash.',
     ],

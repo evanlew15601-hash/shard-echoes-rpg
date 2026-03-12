@@ -217,6 +217,22 @@ export function applyConsequences(
         newState.skillPoints = Math.max(0, next);
         break;
       }
+
+      case 'codex': {
+        const entryId = consequence.target;
+        const shouldUnlock =
+          consequence.value === undefined ? true : Boolean(consequence.value);
+
+        if (!shouldUnlock) break;
+
+        if (!newState.unlockedCodexEntryIds.includes(entryId)) {
+          newState = {
+            ...newState,
+            unlockedCodexEntryIds: [...newState.unlockedCodexEntryIds, entryId],
+          };
+        }
+        break;
+      }
     }
   }
 

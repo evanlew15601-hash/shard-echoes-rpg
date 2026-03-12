@@ -30,25 +30,25 @@ const backgrounds = [
   {
     id: 'FallenNoble' as const,
     name: 'Disgraced Charter Scion',
-    description: 'Born to a chartered house of the Concord, your seal was struck from the rolls. You still know the court\'s debts and doors—enough to call in an Emberguard favor.',
+    description: 'Once trained in charter language and court etiquette, now living on borrowed names. You still have threads into Emberguard circles.',
     bonus: 'Faction: Emberguard +10'
   },
   {
     id: 'Outlander' as const,
     name: 'Grey-Road Courier',
-    description: 'You ran the Grey-Road between warded towns, hauling messages, medicine, and quieter parcels. You\'ve learned to move unseen and trade favors with the roadbound and the Voidwalkers.',
+    description: 'You move sealed packets, quiet favors, and “unremarkable” bundles through tense checkpoints. You know which wax is real and which is theatre.',
     bonus: 'Faction: Voidwalkers +10'
   },
   {
     id: 'Oracle' as const,
-    name: 'Oath-Listener (Ward-Sensitive)',
-    description: 'You hear the strain in spoken oaths and feel wards stitched into stone. The Scaled Choir keeps the ward-sensitive close—whether as witnesses, instruments, or warnings.',
+    name: 'Oath-Listener',
+    description: 'You can hear stress in vows and feel when a ward is about to crack. Some call it talent. The Scaled Choir calls it liability.',
     bonus: 'Faction: Scaled Choir +10'
   },
   {
     id: 'Blacksmith' as const,
-    name: 'Ember-Forge Hand (Taboo Fire)',
-    description: 'You tended the Ember-Forge, working taboo fire that should not burn. You can read heat like scripture, and you know what it costs to make something that lasts.',
+    name: 'Ember-Forge Hand',
+    description: 'You learned the craft around heat, ash, and taboo. When the wards fail, people still need steel that remembers how to hold.',
     bonus: 'Morality: Neutral +5'
   }
 ];

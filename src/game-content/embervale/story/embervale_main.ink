@@ -238,7 +238,7 @@ He nods at your satchel.
 * [Ask Kael what Thornwall’s charter actually *requires* of you.] #choiceId:ev_ep1_kael_ask_charter
   -> charter_terms
 
-* [Ask what the factions are saying about the Sundering Echo.] #choiceId:ev_ep1_kael_ask_factions
+* [Ask what the factions are saying about the Sundering Echo.] #choiceId:ev_ep1_kael_ask_factions #do:flag.heardOfIronPact=true #do:flag.heardOfVerdantCourt=true #do:flag.heardOfEmberThrone=true #do:codex.iron-pact=true #do:codex.verdant-court=true #do:codex.ember-throne=true
   -> factions_debate
 
 * [Agree to go to Thornwall with him.] #choiceId:ev_ep1_kael_go_with #do:flag.promisedKael=true #do:faction.emberguard+2
@@ -513,5 +513,5 @@ The clerk’s eyes flick to you, then to the satchel, and then—very carefully�
 
 You open your mouth.
 
-* [Give your name and submit to the ledger-scan.] #choiceId:ev_ep1_arrival_register #do:flag.metEmberguard=true #do:flag.visitedThornwall=true #nextScene:thornwall-village
+* [Give your name and submit to the ledger-scan.] #choiceId:ev_ep1_arrival_register #do:flag.metEmberguard=true #do:codex.emberguard=true #do:flag.visitedThornwall=true #nextScene:thornwall-village
   -> END

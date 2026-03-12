@@ -74,7 +74,8 @@ export interface Consequence {
     | 'scene'
     | 'hp'
     | 'quest'
-    | 'skillPoints';
+    | 'skillPoints'
+    | 'codex';
   target: string;
   value: any;
   operator?: '+' | '-' | '=';
