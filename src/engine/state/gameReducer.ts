@@ -58,11 +58,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, characterPortrait: action.portrait };
 
     case 'SET_SCENE':
-      // Only allow moving to a scene if it's unlocked and not already completed
-      if (
-        state.unlockedScenes.includes(action.scene) &&
-        !state.completedScenes.includes(action.scene)
-      ) {
+      // Allow moving to any unlocked scene (completed scenes can be revisited
+      // so hub areas like Thornwall don't become dead-ends).
+      if (state.unlockedScenes.includes(action.scene)) {
         return {
           ...state,
           currentScene: action.scene,

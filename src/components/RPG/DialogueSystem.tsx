@@ -3,9 +3,11 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useGame } from './GameProvider';
-import { Sword, Eye, Heart, Zap, Lock } from 'lucide-react';
+import { Sword, Eye, Heart, Zap, Lock, AlertTriangle } from 'lucide-react';
 import kaelPortrait from '@/assets/character-kael.jpg';
 import lyraPortrait from '@/assets/character-lyra.jpg';
+import { getChoiceLockReasons } from '@/engine/narrative/choiceLocking';
+import type { ChoiceRequirement } from '@/engine/state/gameState';
 
 interface DialogueChoice {
   id: string;
@@ -25,6 +27,8 @@ interface DialogueChoice {
   locked?: boolean;
   disabled?: boolean;
   description?: string;
+  /** Engine-level requirements (ChoiceRequirement[]) for lock-reason display */
+  requirements?: ChoiceRequirement[];
 }
 
 interface DialogueProps {
@@ -175,6 +179,12 @@ export function DialogueSystem({
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
           const isLocked = choice.locked || !isAvailable || choice.disabled;
+
+          // Compute human-readable lock reasons from engine-level requirements
+          const lockReasons = choice.requirements
+            ? getChoiceLockReasons(choice.requirements, state)
+            : [];
+          const unmetReasons = lockReasons.filter((r) => !r.met);
           
           return (
             <div key={choice.id} className="fantasy-border hover-mystical">
@@ -219,10 +229,22 @@ export function DialogueSystem({
                         {choice.description}
                       </p>
                     )}
+
+                    {/* Lock reasons: show exactly why a choice is gated */}
+                    {isLocked && unmetReasons.length > 0 && (
+                      <div className="mt-2 space-y-1">
+                        {unmetReasons.map((reason, i) => (
+                          <div key={i} className="flex items-center gap-1.5 text-[10px] sm:text-xs text-destructive/80">
+                            <AlertTriangle className="w-3 h-3 flex-shrink-0" />
+                            <span>{reason.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     
                     {/* Enhanced Choice Metadata */}
                     {((choice.type && choice.type !== 'default') || choice.requirement) && (
-                      <div className="flex items-center gap-3 mt-3">
+                      <div className="flex items-center flex-wrap gap-2 mt-3">
                         {choice.type && choice.type !== 'default' && (
                           <Badge 
                             variant="secondary" 
@@ -236,7 +258,7 @@ export function DialogueSystem({
                             {choice.type.charAt(0).toUpperCase() + choice.type.slice(1)}
                           </Badge>
                         )}
-                        {choice.requirement && !isAvailable && (
+                        {choice.requirement && !isAvailable && unmetReasons.length === 0 && (
                           <Badge variant="outline" className="text-xs font-fantasy border-destructive/30">
                             <Lock className="w-3 h-3 mr-1" />
                             Requires: {choice.requirement.type}
