@@ -103,7 +103,7 @@ export function checkRequirement(
 
         return normalizedFlag === requirement.value;
       } else if (typeof requirement.value === 'number') {
-        const numericFlag = flagValue as number;
+        const numericFlag = typeof flagValue === 'number' ? flagValue : 0;
         switch (requirement.operator || '>=') {
           case '>=':
             return numericFlag >= requirement.value;

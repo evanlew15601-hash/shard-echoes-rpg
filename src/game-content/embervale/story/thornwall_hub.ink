@@ -22,7 +22,7 @@ At the charter desk, a clerk scratches at a ledger with the focus of someone try
 
 A chalk line runs across the floor in front of the desk. People step over it like it might bite.
 
-* [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true #do:flag.metEmberguard=true #do:codex.concord=true #do:codex.emberguard=true
+* [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true #do:flag.metEmberguard=true #do:flag.kaelJoined=true #do:companion.kael=join #do:codex.concord=true #do:codex.emberguard=true
   -> hub_after_registry
 
 === hub_after_registry ===
@@ -58,7 +58,7 @@ Thornwall offers you choices the way it offers everyone: with rules attached.
 * [Circle the well and listen to the rumor-litanies.] #choiceId:tw_hub_rumors #do:flag.heardThornwallRumors=true #do:flag.heardWoundrootRumors=true
   -> rumors
 
-* [Offer help investigating the recent ward-touched attacks along the northern road.] #choiceId:tw_hub_offer_help #req:flag.villageQuestComplete=false #nextScene:village-quest
+* [Offer help investigating the recent ward-touched attacks along the northern road.] #choiceId:tw_hub_offer_help #req:flag.villageQuestComplete!=true #nextScene:village-quest
   -> END
 
 * [Head to the training yard. If the road is changing, your body must keep up.] #choiceId:tw_hub_training #nextScene:skill-training

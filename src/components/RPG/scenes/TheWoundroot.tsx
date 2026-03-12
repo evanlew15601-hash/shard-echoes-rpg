@@ -13,7 +13,7 @@ export function TheWoundroot() {
   const handleChoice = (choiceId: string) => {
     // Prevent choice repetition by updating scene phase immediately
     const currentPhase = scenePhase;
-    
+
     switch (currentPhase) {
       case 'approach':
         if (choiceId === 'examine-barrier') {
@@ -146,7 +146,7 @@ export function TheWoundroot() {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootUntouched', value: true });
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
         }
-        
+
         // Mark this major encounter as a completed quest path
         dispatch({
           type: 'SET_STORY_FLAG',
@@ -162,7 +162,7 @@ export function TheWoundroot() {
           type: 'COMPLETE_QUEST',
           questId: questIds.WOUNDROOT_FORTRESS,
         });
-        
+
         // Unlock next areas based on choices
         dispatch({ type: 'UNLOCK_SCENE', scene: 'emberforge-ruins' });
         if (state.storyFlags.kaelJoined === true) {
@@ -171,7 +171,7 @@ export function TheWoundroot() {
         if (state.factionScaledChoir > 20) {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'hermit-cave' });
         }
-        
+
         // Complete the scene and move to village quest
         dispatch({ type: 'COMPLETE_SCENE', scene: 'the-woundroot' });
         dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
@@ -208,11 +208,11 @@ export function TheWoundroot() {
     const knownWoundrootLocation =
       state.storyFlags.knownWoundrootLocation === true;
     const guardHelpOffered = state.storyFlags.guardHelpOffered === true;
-    
+
     switch (scenePhase) {
       case 'approach': {
         const baseText =
-          'Before you rises the Woundroot Fortress—a massive stone barricade built around something the villagers refuse to name. Ancient walls topped with iron spikes surround a grove of twisted trees, while crystalline formations pulse with crimson light beyond the barrier. Runes carved deep into the stone shimmer with protective magic, yet something about this place calls to you... and the magical ward seems to part at your approach.';
+          'Before you rises the Woundroot Containment—an old Concord-era barricade built around something the valley refuses to name directly. Ancient walls topped with iron spines surround a grove of twisted trees, while shardglass formations pulse with a dull, bruised light beyond the wardline. Runes carved deep into the stone hum with civic wardcraft: not temple magic, but infrastructure. And the boundary does something unsettling as you approach: it does not weaken. It *judges*.';
         const hasVillageKnowledge = heardWoundrootRumors || knownWoundrootLocation;
         let extraText = '';
 
@@ -220,7 +220,7 @@ export function TheWoundroot() {
           extraText += ' The villagers\' warnings about this place suddenly feel painfully literal now that you stand before it.';
         }
         if (guardHelpOffered) {
-          extraText += ' You remember promising Captain Aldara you\'d help defend Thornwall; every shard-lit crack in the stone here feels like the root of that promise.';
+          extraText += ' You remember the gate watch\'s warning: if you go in, bring back something they can write down. Not a story. Proof.';
         }
 
         return {
@@ -229,17 +229,17 @@ export function TheWoundroot() {
           choices: [
             {
               id: 'examine-barrier',
-              text: 'Study the fortress walls and magical runes protecting this place.',
+              text: 'Study the wardline and the rune clauses cut into the stone.',
               type: 'insight' as const
             },
             {
               id: 'call-out',
-              text: 'Call out to any guards who might be watching.',
+              text: 'Call out—signal to Kael and any watchers in the gatehouse.',
               type: 'charm' as const
             },
             {
               id: 'force-entry',
-              text: 'Test the magical barrier with your bare hands.',
+              text: 'Test the wardline with your bare hand. See what it does to your story.',
               type: 'shard' as const
             }
           ]
@@ -249,23 +249,23 @@ export function TheWoundroot() {
       case 'barrier-discovery':
         return {
           speaker: 'Narrator',
-          text: understoodRunes 
-            ? 'The fortress runes speak of ancient containment—this was built not to keep people out, but to keep something terrible within. The shard-script warns of "the wound that bleeds reality" and "echoes that devour hope." Yet the barrier recognizes something in you, allowing passage where others would be turned away.'
-            : 'The fortress walls tower above you, covered in protective runes that pulse with subtle magic. Some inscriptions appear freshly carved by master runecrafters, others seem older than the valley itself. The magical barrier shimmers like heat waves, yet somehow you sense it will allow you passage.',
+          text: understoodRunes
+            ? 'The runes are Concord ward-law rendered into stone: containment clauses, entry exceptions, and a warning written like a contract. This was built not to keep people out, but to keep something *inside*—and to keep the record clean if it ever escaped. The ward does not open for the worthy. It opens for the consistent.'
+            : 'The barricade towers above you, covered in ward-runes that pulse with a restrained, administrative steadiness. Some marks look recent—patchwork repairs after the Echo. Others are older than Thornwall’s charter. The wardline shimmers like heat, but the feeling isn’t invitation. It’s evaluation.',
           choices: [
             {
               id: 'touch-barrier',
-              text: 'Place your hand on the magical ward and let it test you.',
+              text: 'Lay your palm on the wardline and let it test you.',
               type: 'shard' as const
             },
             {
               id: 'study-runes',
-              text: 'Study the protective runes covering the fortress walls.',
+              text: 'Read the rune clauses and look for an exception you can invoke.',
               type: 'insight' as const
             },
             {
               id: 'find-way-around',
-              text: 'Search for a hidden entrance around the fortress.',
+              text: 'Search for a service gap—some place the ward forgets it’s meant to be seen.',
               type: 'stealth' as const
             }
           ]
@@ -274,26 +274,26 @@ export function TheWoundroot() {
       case 'kael-encounter':
         return {
           speaker: 'Kael',
-          background: 'Wounded Knight of the Fallen Order',
+          background: 'Emberguard Scout',
           text: hasKael
-            ? '"You return to this fortress of sorrows, friend. The barrier recognizes you as it does me—we are both marked by the same strange fate. The wound within grows restless. Are you prepared to face what the ancients sealed away?"'
+            ? '"Here we are," Kael says quietly. "Woundroot. Old containment. The ward doesn\'t just block—it judges for consistency. If you can\'t keep your own story straight, it turns you away." He glances at the runes. "After the crisis years, people started treating judgement as mercy."'
             : metKaelBefore
-            ? '"You again," the bloodied knight says, a flicker of recognition cutting through the pain. "The wards remember you as they do me. Whatever spared us at the crash site clearly was not finished with either of us. If you\'re here, the valley wants us both at this wound. Will you stand with me this time?"'
-            : '"Wait!" A bloodied knight emerges from the fortress gatehouse, his armor bearing the sigil of a fallen order. "The barrier... it\'s letting you through. In all my days guarding this place, I\'ve never seen the wards part for anyone but..." He studies you intently. "What are you?"',
+            ? '"You again," Kael says, recognition cutting through the fatigue. "If you\'re here, you\'re either chasing answers—or you\'re carrying them. Either way, don\'t treat the ward like a door. Treat it like a clerk."'
+            : '"Hold," a tired voice calls from the gatehouse. An Emberguard scout steps into view, watching your hands and your shadow. "The ward\'s reacting to you. That\'s… rare. Tell me what you are, before the boundary decides for us."',
           choices: [
             {
               id: 'help-kael',
-              text: 'Offer to help him with whatever he\'s investigating.',
+              text: 'Tell him you’ll follow procedure and help keep the record clean.',
               type: 'charm' as const
             },
             {
               id: 'question-kael',
-              text: 'Ask about his order and why he\'s here.',
+              text: 'Ask what Thornwall has logged about this site since the Echo.',
               type: 'insight' as const
             },
             {
               id: 'demand-answers',
-              text: 'Demand he explain what\'s really happening here.',
+              text: 'Demand he say what’s inside—without the charter varnish.',
               type: 'combat' as const
             }
           ]
@@ -302,29 +302,29 @@ export function TheWoundroot() {
       case 'wound-investigation':
         return {
           speaker: hasKael ? 'Kael' : 'Narrator',
-          text: hasKael 
-            ? '"Look upon the wound itself—where reality tears open and bleeds crystalline sorrow. My order called it a "Sundering Echo"—a place where the great catastrophe still resonates. Touch it, and you touch the memory of the world\'s breaking. Study it, and perhaps we can understand what went wrong."'
-            : 'At the grove\'s heart lies the wound itself: a crystalline chasm where reality appears torn. Shard formations grow like frozen tears, each one humming with barely contained power. The trees around it have grown in impossible spirals, as if trying to heal the earth but failing. This is a place where the Sundering\'s echo still rings.',
+          text: hasKael
+            ? '"That\'s the tear," Kael says. "Not a monster. Not a curse. A fault in the lattice that never finished closing." The air tastes of metal and old ink. "Touch it and you\'ll feel the Echo\'s logic. Study it and we might learn what kind of mandate someone tried to write into the world."'
+            : 'At the grove\'s heart lies the tear: a shardglass chasm where the ward lattice seems to have split and then forgotten how to heal. Crystal formations cling like frozen punctuation, each one humming with barely contained boundary-logic. The trees around it have grown in spirals, as if trying to stitch the earth closed and failing.',
           choices: [
             {
               id: 'touch-wound',
-              text: 'Touch the wound directly and experience its memory.',
+              text: 'Touch the tear directly and take its logic into your body.',
               type: 'shard' as const
             },
             {
               id: 'study-crystals',
-              text: 'Study the crystal formations without touching.',
+              text: 'Study the shardglass formations without touching.',
               type: 'insight' as const
             },
             {
               id: 'commune-with-spirits',
-              text: 'Attempt to commune with the grove\'s wounded spirits.',
+              text: 'Listen for oath-residue in the lattice—voices that don’t know they’re dead.',
               type: 'shard' as const,
               disabled: state.background !== 'Oracle',
               description:
                 state.background === 'Oracle'
                   ? undefined
-                  : 'Requires: Oath-Listener (Oracle) background',
+                  : 'Requires: Oath-Listener background',
               requirement: {
                 type: 'background' as const,
                 value: 'Oracle'
@@ -336,16 +336,16 @@ export function TheWoundroot() {
       case 'corruption':
         return {
           speaker: 'Narrator',
-          text: 'Your reckless probing of the magical barrier has triggered ancient defenses. The fortress walls blaze with protective fire as the ward turns hostile, recognizing you as a threat. Crystalline guardians begin emerging from the fortress walls themselves—constructs of living stone and magic, built to destroy anything that would breach the containment.',
+          text: 'Your probing trips a clause you didn\'t know existed. The wardline flares—hot, precise, and offended. The barricade doesn\'t rage. It enforces. Shardglass guardians pull themselves from the stone like a signature forming in ink, built to destroy anything that would breach containment without admissible cause.',
           choices: [
             {
               id: 'fight-corruption',
-              text: 'Stand your ground and fight the fortress guardians.',
+              text: 'Stand your ground and fight the guardians.',
               type: 'combat' as const
             },
             {
               id: 'flee-woundroot',
-              text: 'Retreat before the defenses fully activate.',
+              text: 'Retreat before the ward decides you are a problem to correct.',
               type: 'stealth' as const
             }
           ]
@@ -354,27 +354,27 @@ export function TheWoundroot() {
       case 'resolution':
         return {
           speaker: hasKael ? 'Kael' : 'Narrator',
-          text: touchedWound 
-            ? (hasKael 
-              ? '"The memory you\'ve witnessed... I see it in your eyes. The Sundering was not natural—someone broke the world deliberately. But knowing this, what do we do? The wound remains, bleeding reality itself. We could try to seal it, harness its power, or leave it be."'
-              : 'The wound\'s memory burns in your mind—visions of deliberate catastrophe, of someone willingly shattering the world\'s foundation. The knowledge fills you with terrible purpose, but also choice. What should be done with such a place?')
-            : (hasKael 
-              ? '"You\'ve seen enough to understand the gravity of this place. The wound must be dealt with, but how? My order would have tried to seal it, but they are gone. The choice falls to us."'
-              : 'You stand before the wound, having witnessed its nature but not its deepest secrets. Still, the choice remains of what to do with such a place of power and pain.'),
+          text: touchedWound
+            ? (hasKael
+              ? '"You felt it," Kael says. "The Echo wasn\'t just noise. It was a decision—someone forcing an argument into the world so hard the wards screamed." He looks away, jaw tight. "But the tear is still here. We can try to seal it. We can try to use it. Or we can leave it and pretend that\'s neutrality."'
+              : 'The tear\'s memory burns behind your eyes—visions of someone forcing a decision into the ward lattice until it fractured. The knowledge tastes like ash and precedent. And now you have to choose what to do with the fault that remains.')
+            : (hasKael
+              ? '"You\'ve seen enough," Kael says. "This isn\'t a shrine. It\'s a structural failure. The question is whether we repair it, exploit it, or leave it to keep judging whoever comes next."'
+              : 'You stand before the fault in the lattice, close enough to feel the ward logic tugging at your story. The choice remains of what to do with such a place of power and liability.'),
           choices: [
             {
               id: 'seal-wound',
-              text: 'Attempt to seal the wound and end its bleeding.',
+              text: 'Attempt to seal the tear and reduce the aftershocks.',
               type: 'shard' as const
             },
             {
               id: 'harness-power',
-              text: 'Try to harness the wound\'s power for yourself.',
+              text: 'Try to harness the tear’s logic for yourself.',
               type: 'shard' as const
             },
             {
               id: 'leave-untouched',
-              text: 'Leave the wound undisturbed and depart.',
+              text: 'Leave it. Don’t become part of the record.',
               type: 'default' as const
             }
           ]
@@ -383,7 +383,7 @@ export function TheWoundroot() {
       default:
         return {
           speaker: 'Narrator',
-          text: 'The Woundroot\'s secrets have been revealed...',
+          text: 'The Woundroot’s record has been updated…',
           choices: []
         };
     }
@@ -396,7 +396,7 @@ export function TheWoundroot() {
     const crystalGuardians = [
       {
         id: 'crystal-guardian-1',
-        name: 'Fortress Guardian',
+        name: 'Wardline Guardian',
         maxHp: 60,
         currentHp: 60,
         attack: 12,
@@ -405,18 +405,18 @@ export function TheWoundroot() {
         actions: [
           {
             id: 'crystal-lance',
-            name: 'Crystal Lance',
+            name: 'Shardglass Lance',
             type: 'attack' as const,
             damage: 15,
             accuracy: 80,
-            description: 'A piercing magical attack.'
+            description: 'A piercing ward-formed attack.'
           },
           {
             id: 'fortress-ward',
-            name: 'Fortress Ward',
+            name: 'Ward Reinforcement',
             type: 'defend' as const,
             accuracy: 100,
-            description: 'Raises magical defenses.'
+            description: 'Raises defensive clauses.'
           }
         ],
         weaknesses: ['combat'],
@@ -435,7 +435,7 @@ export function TheWoundroot() {
 
   return (
     <div className="game-screen atmospheric-background">
-      
+
       {/* Enhanced Mystical Background with Distortion Effects */}
       <div className="game-background">
         <div 
@@ -449,16 +449,16 @@ export function TheWoundroot() {
             filter: 'blur(2px) hue-rotate(45deg) saturate(1.3) contrast(1.2)'
           }}
         />
-        
+
         {/* Reality Distortion Effects */}
         <div className="absolute inset-0 bg-gradient-to-br from-destructive/10 via-transparent to-primary/15 animate-glow-pulse" />
         <div className="absolute inset-0 bg-gradient-radial from-transparent via-destructive/5 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-destructive/20 via-background/10 to-background/90" />
       </div>
-      
+
       {/* Atmospheric Overlays */}
       <div className="mystical-mist opacity-70" />
-      
+
       {/* Floating Particles and Distortion Orbs */}
       <div className="floating-particles opacity-60" />
       <div className="absolute top-1/4 left-1/3 w-8 h-8 bg-destructive/30 rounded-full blur-md animate-float-orb" />
@@ -468,7 +468,7 @@ export function TheWoundroot() {
       {/* Cinematic framing */}
       <div className="game-vignette" />
       <div className="game-letterbox" />
-      
+
       {/* Enhanced Scene Description */}
       <div className="game-content pt-24 pb-32">
         <div className="fantasy-border hover-mystical">
@@ -480,37 +480,37 @@ export function TheWoundroot() {
                 </h1>
                 <div className="w-56 h-1 bg-gradient-to-r from-destructive via-primary to-destructive mx-auto rounded-full" />
                 <p className="text-sm font-fantasy text-destructive/80 italic">
-                  "Ancient walls that guard forbidden sorrows"
+                  "Containment clauses carved into stone"
                 </p>
               </div>
-              
+
               <div className="prose prose-invert max-w-none space-y-4">
                 <p className="body-dialogue text-muted-foreground">
-                  This <span className="text-destructive font-semibold">fortress of sorrows</span> was built by ancient masons to contain something that should never be released. 
-                  The <span className="text-primary-glow font-semibold">magical barriers</span> have stood for centuries, 
-                  yet they recognize you as worthy of passage. The villagers speak of it only in whispers.
+                  This <span className="text-destructive font-semibold">containment</span> was built in the Concord’s older days to hold a problem the record refused to name.
+                  The <span className="text-primary-glow font-semibold">wardline</span> has stood for centuries—patched, argued over, and quietly exploited—
+                  and now it reacts to you with the unsettling attention of a clerk deciding whether you count.
                 </p>
                 <p className="body-dialogue text-accent/80 italic">
-                  Whatever lies within these walls, it has been waiting for someone like you...
+                  Whatever lies within these walls, it has been waiting for someone whose story can pass inspection...
                 </p>
               </div>
-              
+
               {/* Enhanced Status Indicators */}
               <div className="flex justify-center space-x-8 pt-4 border-t border-destructive/20">
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
                   <div className="w-3 h-3 bg-destructive rounded-full animate-pulse" />
-                  <span className="text-destructive/80">Containment: Sealed</span>
+                  <span className="text-destructive/80">Containment: Active</span>
                 </div>
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
                   <div className="w-3 h-3 bg-primary rounded-full animate-pulse" />
-                  <span className="text-primary/80">Ward Status: Permeable</span>
+                  <span className="text-primary/80">Ward Status: Evaluating</span>
                 </div>
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
                   <div className="w-3 h-3 bg-secondary rounded-full animate-pulse" />
-                  <span className="text-secondary/80">Fortress: Ancient</span>
+                  <span className="text-secondary/80">Site: Concord-era</span>
                 </div>
               </div>
-              
+
               {/* Companion Status */}
               {state.activeCompanions.includes('kael') && (
                 <div className="pt-4 border-t border-border/30">

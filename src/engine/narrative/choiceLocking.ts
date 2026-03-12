@@ -113,6 +113,25 @@ function getRequirementLockReason(
         };
       }
 
+      if (typeof req.value === 'number') {
+        const current = typeof flagValue === 'number' ? flagValue : 0;
+        const needed = req.value;
+        const op = req.operator ?? '>=';
+        const met =
+          op === '>=' ? current >= needed :
+          op === '<=' ? current <= needed :
+          op === '>' ? current > needed :
+          op === '==' ? current === needed :
+          op === '!=' ? current !== needed :
+          current >= needed;
+
+        return {
+          label: `${capitalize(friendlyName)} ${op} ${needed} (yours: ${current})`,
+          type: 'flag',
+          met,
+        };
+      }
+
       const met = flagValue === req.value;
 
       return {

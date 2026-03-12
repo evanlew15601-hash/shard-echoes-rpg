@@ -411,6 +411,31 @@ function parseDoExpression(expr: string): Consequence | null {
     return { type: 'scene', target, operator: '=', value: true };
   }
 
+  if (left.startsWith('quest.')) {
+    const target = left.slice('quest.'.length);
+    if (!target) return null;
+
+    if (operator !== '=') return null;
+    if (typeof value !== 'string') return null;
+
+    const raw = value.trim();
+    if (!raw) return null;
+
+    const [actionRaw, stageRaw] = raw.split(':');
+    const action = actionRaw?.trim().toLowerCase();
+
+    if (action === 'start' || action === 'advance' || action === 'complete') {
+      return {
+        type: 'quest',
+        target,
+        operator: '=',
+        value: { action, stage: stageRaw?.trim() || null },
+      };
+    }
+
+    return null;
+  }
+
   if (left.startsWith('companion.')) {
     const target = left.slice('companion.'.length);
     if (!isKnownCompanion(target)) return null;

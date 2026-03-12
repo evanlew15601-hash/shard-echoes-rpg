@@ -30,25 +30,25 @@ const backgrounds = [
   {
     id: 'FallenNoble' as const,
     name: 'Disgraced Charter Scion',
-    description: 'Raised on seals, precedent, and quiet debts—until a mandate scandal stripped your name of recognition. You still have contacts among Emberguard wardens who remember the old stamp.',
+    description: 'Once sheltered by seals and inheritance, now living on borrowed legitimacy. You still know how Concord language cuts, and the Emberguard remember your name.',
     bonus: 'Faction: Emberguard +10'
   },
   {
     id: 'Outlander' as const,
     name: 'Grey-Road Courier',
-    description: 'You carry sealed packets and questionable papers through tense checkpoints. You know which signatures still count—and which ones can be made to count.',
+    description: 'You run routes that paperwork can\'t explain. You know who accepts which seals, where the wardlines thin, and which debts travel faster than letters.',
     bonus: 'Faction: Voidwalkers +10'
   },
   {
     id: 'Oracle' as const,
     name: 'Oath-Listener',
-    description: 'Ward-sensitive in the way the Scaled Choir likes to name carefully. You hear stress in vows and see seams where boundaries lie about being whole.',
+    description: 'You hear the hinge-creak of wards and the echo of broken promises. The Scaled Choir calls it sensitivity; the Concord calls it a liability until proven useful.',
     bonus: 'Faction: Scaled Choir +10'
   },
   {
     id: 'Blacksmith' as const,
     name: 'Ember-Forge Hand',
-    description: 'You learned controlled fire, taboo alloys, and the brutal honesty of metal. When wards anchor to iron, you understand the bargain they\'re making.',
+    description: 'You learned heat that doesn\'t ask permission. In a post-crisis world of taboos and quarantine rules, your craft is both necessity and suspicion.',
     bonus: 'Morality: Neutral +5'
   }
 ];

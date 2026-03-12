@@ -22,7 +22,7 @@ When he notices you, he lifts his chin—acknowledgment first, gratitude second.
 
 "You didn’t have to check," he says. "But you did. That matters."
 
-* [Ask how he’s holding up after Woundroot.] #choiceId:ck_ask_after_woundroot #do:companion.kael+5
+* [Ask how he’s holding up after the crash and the road.] #choiceId:ck_ask_after_woundroot #do:companion.kael+5
   -> kael_after
 
 * [Ask what the charter station will write down about what happened.] #choiceId:ck_ask_receipt #do:skill.insight+1
@@ -41,6 +41,10 @@ When he notices you, he lifts his chin—acknowledgment first, gratitude second.
 Kael looks down at his palms as if checking they still belong to him.
 
 "The ward at Woundroot judges," he says. "Not for *sin*. For consistency. If you can’t keep your own story straight, it pushes you out."
+
+He taps the table once.
+
+"That’s why people are afraid of it," Kael adds. "A judge that doesn’t care who you know."
 
 He breathes out slowly.
 
