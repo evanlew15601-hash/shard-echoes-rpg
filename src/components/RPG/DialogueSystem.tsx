@@ -3,9 +3,11 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useGame } from './GameProvider';
-import { Sword, Eye, Heart, Zap, Lock } from 'lucide-react';
+import { Sword, Eye, Heart, Zap, Lock, AlertTriangle } from 'lucide-react';
 import kaelPortrait from '@/assets/character-kael.jpg';
 import lyraPortrait from '@/assets/character-lyra.jpg';
+import { getChoiceLockReasons } from '@/engine/narrative/choiceLocking';
+import type { ChoiceRequirement } from '@/engine/state/gameState';
 
 interface DialogueChoice {
   id: string;
