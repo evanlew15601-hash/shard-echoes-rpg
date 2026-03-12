@@ -168,8 +168,10 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     state,
   );
 
+  const hasEnabledChoice = availableChoices.some((choice) => !choice.disabled);
+
   const fallbackChoices = React.useMemo(() => {
-    if (availableChoices.length > 0) return [];
+    if (availableChoices.length > 0 && hasEnabledChoice) return [];
 
     const fallback: any[] = [];
 
@@ -207,7 +209,7 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     });
 
     return fallback;
-  }, [availableChoices.length, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
+  }, [availableChoices.length, hasEnabledChoice, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
 
   const displayChoices =
     availableChoices.length === 0

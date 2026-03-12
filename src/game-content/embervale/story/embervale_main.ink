@@ -513,5 +513,5 @@ The clerk’s eyes flick to you, then to the satchel, and then—very carefully�
 
 You open your mouth.
 
-* [Give your name and submit to the ledger-scan.] #choiceId:ev_ep1_arrival_register #do:flag.metEmberguard=true #do:codex.emberguard=true #do:flag.visitedThornwall=true #nextScene:thornwall-village
+* [Step up to the charter desk.] #choiceId:ev_ep1_arrival_step_to_desk #do:flag.visitedThornwall=true #nextScene:thornwall-village
   -> END

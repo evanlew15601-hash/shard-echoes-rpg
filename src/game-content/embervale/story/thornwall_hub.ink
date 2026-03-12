@@ -22,7 +22,7 @@ At the charter desk, a clerk scratches at a ledger with the focus of someone try
 
 A chalk line runs across the floor in front of the desk. People step over it like it might bite.
 
-* [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true
+* [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true #do:flag.metEmberguard=true #do:codex.concord=true #do:codex.emberguard=true
   -> hub_after_registry
 
 === hub_after_registry ===
@@ -55,7 +55,7 @@ Thornwall offers you choices the way it offers everyone: with rules attached.
 * [Speak with the gate watch. They look like they haven’t slept since the Echo.] #choiceId:tw_hub_gatewatch
   -> gatewatch
 
-* [Circle the well and listen to the rumor-litanies.] #choiceId:tw_hub_rumors #do:flag.heardThornwallRumors=true
+* [Circle the well and listen to the rumor-litanies.] #choiceId:tw_hub_rumors #do:flag.heardThornwallRumors=true #do:flag.heardWoundrootRumors=true
   -> rumors
 
 * [Offer help investigating the recent ward-touched attacks along the northern road.] #choiceId:tw_hub_offer_help #req:flag.villageQuestComplete=false #nextScene:village-quest
@@ -162,7 +162,26 @@ The gate watch’s eyes track everyone the way a scribe tracks ink—searching f
 * [Ask what “Echo sickness” looks like when it turns violent.] #choiceId:tw_gatewatch_echo_sickness #do:skill.insight+1
   -> gatewatch_more
 
+* [Ask about the Woundroot Fortress: where it lies, and why the ward lets some people through.] #choiceId:tw_gatewatch_ask_woundroot #do:flag.metEmberguard=true #do:flag.knownWoundrootLocation=true #do:flag.guardHelpOffered=true
+  -> gatewatch_woundroot
+
 * [Return to the main hall.] #choiceId:tw_gatewatch_back
+  -> hub_after_registry
+
+=== gatewatch_woundroot ===
+#speaker:Emberguard Watch
+
+The watch’s jaw tightens.
+
+“North-west,” they say. “Old containment. Older than Thornwall’s palisade. The ward there doesn’t just block — it *judges.*”
+
+They tap the spear haft twice.
+
+“Most folk feel sick near it and turn back,” they add. “A few don’t. Kael says you might be one of the few.”
+
+“If you go,” the watch says, quieter, “bring back something we can write down. Not a story. Proof.”
+
+* [Return to the main hall.] #choiceId:tw_gatewatch_back_from_woundroot
   -> hub_after_registry
 
 === gatewatch_more ===
@@ -194,5 +213,24 @@ You catch fragments:
 
 A child recites the list like a prayer, as if saying it out loud keeps it from becoming true.
 
+A woman with cracked lips notices your registry receipt and tilts her head.
+
+“Looking for the Woundroot?” she asks. “Everyone is, once the stories get in them.”
+
+* [Ask her to point it out—on a map, on the road, however Thornwall remembers places now.] #choiceId:tw_rumors_ask_woundroot #do:flag.knownWoundrootLocation=true
+  -> rumors_woundroot
+
 * [Return to the main hall.] #choiceId:tw_rumors_back
+  -> hub_after_registry
+
+=== rumors_woundroot ===
+#speaker:Narrator
+
+She draws it in the dust with a stick: a crooked line for the road, a triangle for the ridge, a mark like a broken crown where the trees thicken.
+
+“Don’t go alone,” she says, and then laughs like she knows you will. “And if the ward there makes you forget yourself, come back *fast.* The longer you wander, the more the road decides you were never real.”
+
+You commit the shapes to memory. Whether memory will hold is another argument.
+
+* [Return to the main hall.] #choiceId:tw_rumors_back_from_woundroot
   -> hub_after_registry

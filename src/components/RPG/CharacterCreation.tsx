@@ -30,25 +30,25 @@ const backgrounds = [
   {
     id: 'FallenNoble' as const,
     name: 'Disgraced Charter Scion',
-    description: 'Once trained in charter language and court etiquette, now living on borrowed names. You still have threads into Emberguard circles.',
+    description: 'Born into chartered privilege and taught Concord clauses as bedtime stories. Now exiled, you still know which seals open doors—and which ones start wars. Starts with contacts among the Emberguard.',
     bonus: 'Faction: Emberguard +10'
   },
   {
     id: 'Outlander' as const,
     name: 'Grey-Road Courier',
-    description: 'You move sealed packets, quiet favors, and “unremarkable” bundles through tense checkpoints. You know which wax is real and which is theatre.',
+    description: 'You carried receipts, sealed packets, and unremarkable bundles through tense checkpoints. You know how to spot a stressed seal and how to keep moving when routes change. Starts with Voidwalker contacts.',
     bonus: 'Faction: Voidwalkers +10'
   },
   {
     id: 'Oracle' as const,
     name: 'Oath-Listener',
-    description: 'You can hear stress in vows and feel when a ward is about to crack. Some call it talent. The Scaled Choir calls it liability.',
+    description: 'Ward-sensitive and trained to hear strain in promises. The Scaled Choir taught you to read boundaries, not just words—and to fear what happens when the record fails.',
     bonus: 'Faction: Scaled Choir +10'
   },
   {
     id: 'Blacksmith' as const,
     name: 'Ember-Forge Hand',
-    description: 'You learned the craft around heat, ash, and taboo. When the wards fail, people still need steel that remembers how to hold.',
+    description: 'You learned the honest labor of heat and iron—repairs, tools, and the taboos that cling to firecraft. In a post-crisis world, a steady hand at the forge is its own kind of mercy.',
     bonus: 'Morality: Neutral +5'
   }
 ];

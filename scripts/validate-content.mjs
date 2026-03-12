@@ -15,6 +15,22 @@ const EMBERVALE_SCENES_YAML = path.join(
   'scenes',
   'embervale-scenes.yaml',
 );
+const EMBERVALE_SCENE_IDS_TS = path.join(
+  PROJECT_ROOT,
+  'src',
+  'game-content',
+  'embervale',
+  'ids',
+  'sceneIds.ts',
+);
+const EMBERVALE_SCENE_REGISTRY_TS = path.join(
+  PROJECT_ROOT,
+  'src',
+  'game-content',
+  'embervale',
+  'scenes',
+  'registry.ts',
+);
 const EMBERVALE_STORY_DIR = path.join(
   PROJECT_ROOT,
   'src',
@@ -57,6 +73,28 @@ function validateNextPhase(nextPhase, allowedPhaseIds, errors, location) {
   }
 }
 
+function extractSceneIdMapFromTs(source) {
+  // Extracts from: SOME_KEY: 'some-id'
+  const out = new Map();
+  const re = /([A-Z0-9_]+):\s*'([^']+)'/g;
+  let match;
+  while ((match = re.exec(source))) {
+    out.set(match[1], match[2]);
+  }
+  return out;
+}
+
+function extractImplementedSceneKeysFromRegistry(source) {
+  // Extract keys referenced in embervaleSceneComponents, e.g. [sceneIds.PROLOGUE_AWAKENING]
+  const out = new Set();
+  const re = /\[sceneIds\.([A-Z0-9_]+)\]/g;
+  let match;
+  while ((match = re.exec(source))) {
+    out.add(match[1]);
+  }
+  return out;
+}
+
 async function validateEmbervale() {
   const errors = [];
 
@@ -64,10 +102,25 @@ async function validateEmbervale() {
   const yamlData = parse(yamlText);
 
   const scenes = Array.isArray(yamlData?.scenes) ? yamlData.scenes : [];
-  const sceneIds = new Set(scenes.map((s) => s?.id).filter(Boolean));
+  const yamlSceneIds = new Set(scenes.map((s) => s?.id).filter(Boolean));
+
+  const sceneIdsTsText = await fs.readFile(EMBERVALE_SCENE_IDS_TS, 'utf-8');
+  const sceneIdMap = extractSceneIdMapFromTs(sceneIdsTsText);
+
+  const registryText = await fs.readFile(EMBERVALE_SCENE_REGISTRY_TS, 'utf-8');
+  const implementedKeys = extractImplementedSceneKeysFromRegistry(registryText);
+  const implementedSceneIds = new Set(
+    Array.from(implementedKeys)
+      .map((key) => sceneIdMap.get(key))
+      .filter(Boolean),
+  );
 
   // Special engine targets.
-  const allowedNextScenes = new Set([...sceneIds, 'worldmap']);
+  const allowedNextScenes = new Set([
+    ...yamlSceneIds,
+    ...implementedSceneIds,
+    'worldmap',
+  ]);
 
   for (const scene of scenes) {
     const sceneId = scene?.id;

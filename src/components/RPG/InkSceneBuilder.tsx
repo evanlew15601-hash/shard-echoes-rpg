@@ -241,8 +241,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     return null;
   }
 
+  const hasEnabledChoice = choices.some((choice) => !choice.disabled);
+
   const fallbackChoices = React.useMemo(() => {
-    if (choices.length > 0) return [];
+    if (choices.length > 0 && hasEnabledChoice) return [];
 
     const fallback: any[] = [];
 
