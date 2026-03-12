@@ -23,6 +23,13 @@ const EMBERVALE_SCENE_IDS_TS = path.join(
   'ids',
   'sceneIds.ts',
 );
+const EMBERVALE_STORY_DIR = path.join(
+  PROJECT_ROOT,
+  'src',
+  'game-content',
+  'embervale',
+  'story',
+);
 const EMBERVALE_SCENE_REGISTRY_TS = path.join(
   PROJECT_ROOT,
   'src',
@@ -30,13 +37,6 @@ const EMBERVALE_SCENE_REGISTRY_TS = path.join(
   'embervale',
   'scenes',
   'registry.ts',
-);
-const EMBERVALE_STORY_DIR = path.join(
-  PROJECT_ROOT,
-  'src',
-  'game-content',
-  'embervale',
-  'story',
 );
 
 async function* walk(dir) {

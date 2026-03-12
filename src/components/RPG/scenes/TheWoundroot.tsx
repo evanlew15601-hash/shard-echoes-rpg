@@ -200,7 +200,9 @@ export function TheWoundroot() {
     const touchedWound = state.storyFlags.touchedTheWound;
     const metKaelBefore =
       state.storyFlags.helpedStranger === true ||
-      state.storyFlags.kaelJoined === true;
+      state.storyFlags.kaelJoined === true ||
+      state.storyFlags.promisedKael === true ||
+      state.storyFlags.liedToKael === true;
     const heardWoundrootRumors =
       state.storyFlags.heardWoundrootRumors === true;
     const knownWoundrootLocation =
@@ -318,6 +320,11 @@ export function TheWoundroot() {
               id: 'commune-with-spirits',
               text: 'Attempt to commune with the grove\'s wounded spirits.',
               type: 'shard' as const,
+              disabled: state.background !== 'Oracle',
+              description:
+                state.background === 'Oracle'
+                  ? undefined
+                  : 'Requires: Oath-Listener (Oracle) background',
               requirement: {
                 type: 'background' as const,
                 value: 'Oracle'
@@ -523,15 +530,35 @@ export function TheWoundroot() {
       </div>
 
       {/* Dialogue System */}
-      {sceneContent.choices.length > 0 && (
-        <DialogueSystem
-          speaker={sceneContent.speaker}
-          text={sceneContent.text}
-          choices={sceneContent.choices}
-          background={sceneContent.background}
-          onChoice={handleChoice}
-        />
-      )}
+      <DialogueSystem
+        speaker={sceneContent.speaker}
+        text={sceneContent.text}
+        choices={sceneContent.choices.length > 0 ? sceneContent.choices : [
+          {
+            id: '__fallback_thornwall',
+            text: 'Return to Thornwall Charter Station.',
+            type: 'default' as const,
+          },
+          {
+            id: '__fallback_menu',
+            text: 'Return to the main menu.',
+            type: 'default' as const,
+          },
+        ]}
+        background={sceneContent.background}
+        onChoice={(choiceId) => {
+          if (choiceId === '__fallback_menu') {
+            dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
+            return;
+          }
+          if (choiceId === '__fallback_thornwall') {
+            dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+            dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+            return;
+          }
+          handleChoice(choiceId);
+        }}
+      />
     </div>
   );
 }

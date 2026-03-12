@@ -17,9 +17,10 @@ import { UISettingsProvider } from './UISettingsContext';
 import { createSaveGame } from '@/engine/save/saveManager';
 import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
+import { Button } from '@/components/ui/button';
 
 function GameRenderer() {
-  const { state } = useGame();
+  const { state, dispatch } = useGame();
 
   // Render current scene
   const renderScene = () => {
@@ -49,7 +50,16 @@ function GameRenderer() {
         return <HermitCave />;
       case 'north-gate':
         return <NorthGate />;
-      default:
+      default: {
+        const worldMapUnlocked =
+          state.storyFlags.worldMapUnlocked === true ||
+          state.storyFlags['tutorial-completed'] === true;
+
+        const prevScene =
+          state.sceneHistory.length > 1
+            ? state.sceneHistory[state.sceneHistory.length - 2]
+            : null;
+
         return (
           <div className="game-screen atmospheric-background floating-particles flex items-center justify-center">
             <div className="game-content">
@@ -58,10 +68,50 @@ function GameRenderer() {
                 <p className="body-dialogue text-muted-foreground">
                   The scene "{state.currentScene}" is not yet implemented.
                 </p>
+
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                  {worldMapUnlocked && (
+                    <Button
+                      variant="outline"
+                      onClick={() => dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' })}
+                    >
+                      Open World Map
+                    </Button>
+                  )}
+
+                  {prevScene && state.unlockedScenes.includes(prevScene) && (
+                    <Button
+                      variant="outline"
+                      onClick={() => dispatch({ type: 'SET_SCENE', scene: prevScene })}
+                    >
+                      Go Back
+                    </Button>
+                  )}
+
+                  {state.unlockedScenes.includes('thornwall-village') && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+                        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+                      }}
+                    >
+                      Return to Thornwall
+                    </Button>
+                  )}
+
+                  <Button
+                    variant="outline"
+                    onClick={() => dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' })}
+                  >
+                    Main Menu
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
         );
+      }
     }
   };
 

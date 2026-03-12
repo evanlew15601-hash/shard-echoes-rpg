@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Sword, Eye, Heart, Zap, Users } from 'lucide-react';
@@ -355,15 +355,48 @@ export function SkillTraining() {
       </div>
 
       {/* Dialogue System */}
-      {sceneContent.choices.length > 0 && (
-        <DialogueSystem
-          speaker={sceneContent.speaker}
-          text={sceneContent.text}
-          choices={sceneContent.choices}
-          background={sceneContent.background}
-          onChoice={handleChoice}
-        />
-      )}
+      <DialogueSystem
+        speaker={sceneContent.speaker}
+        text={sceneContent.text}
+        choices={sceneContent.choices.length > 0 ? sceneContent.choices : [
+          {
+            id: '__fallback_worldmap',
+            text: 'Open the world map.',
+            type: 'default' as const,
+            disabled:
+              !(state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true),
+          },
+          {
+            id: '__fallback_thornwall',
+            text: 'Return to Thornwall Charter Station.',
+            type: 'default' as const,
+          },
+          {
+            id: '__fallback_menu',
+            text: 'Return to the main menu.',
+            type: 'default' as const,
+          },
+        ]}
+        background={sceneContent.background}
+        onChoice={(choiceId) => {
+          if (choiceId === '__fallback_menu') {
+            dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
+            return;
+          }
+          if (choiceId === '__fallback_worldmap') {
+            if (state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true) {
+              dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+            }
+            return;
+          }
+          if (choiceId === '__fallback_thornwall') {
+            dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+            dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+            return;
+          }
+          handleChoice(choiceId);
+        }}
+      />
     </div>
   );
 }
