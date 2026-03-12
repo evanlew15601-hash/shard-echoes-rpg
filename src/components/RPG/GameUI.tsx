@@ -332,14 +332,14 @@ export function GameUI() {
       <div className={`hud-layer ${hudThemeClass}`}>
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
           {/* Character Info Panel */}
-          <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
+          <Card className="bg-card/92 border border-border/60 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
             <div className="p-2 md:p-4 space-y-2 md:space-y-3">
               {/* Character Name & Portrait */}
               <div className="flex items-center gap-2 md:gap-3">
                 {/* Character Portrait */}
                 {state.characterPortrait !== undefined && (
                   <div
-                    className="w-12 h-12 rounded-lg border-2 border-primary/30 bg-cover bg-center flex-shrink-0"
+                    className="w-12 h-12 rounded-lg border border-border/60 bg-cover bg-center flex-shrink-0"
                     style={{
                       backgroundImage: `url(${portraitOptions[state.characterPortrait] || portraitOptions[0]})`,
                       backgroundSize: 'cover',
@@ -437,7 +437,7 @@ export function GameUI() {
             </div>
 
             {/* Faction Standing, Quests & Party (Compact) */}
-            <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[220px]">
+            <Card className="bg-card/92 border border-border/60 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[220px]">
               <div className="p-2 md:p-4 space-y-2">
                 {/* Factions */}
                 <div className="flex items-center gap-1 md:gap-2 mb-2">

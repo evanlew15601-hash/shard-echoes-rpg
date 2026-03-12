@@ -49,12 +49,13 @@ const choiceIcons = {
 };
 
 const choiceStyles = {
-  combat: 'border-destructive/30 hover:border-destructive/50 hover:bg-destructive/5',
-  insight: 'border-primary/30 hover:border-primary/50 hover:bg-primary/5',
-  stealth: 'border-muted-foreground/30 hover:border-muted-foreground/50 hover:bg-muted/20',
-  charm: 'border-accent/30 hover:border-accent/50 hover:bg-accent/5',
-  shard: 'border-primary-glow/40 hover:border-primary-glow/60 hover:bg-primary/10 mystical-glow',
-  default: 'border-border/30 hover:border-border/50'
+  // Modern CRPG: use a subtle left accent rather than glow borders
+  combat: 'border-l-destructive/60',
+  insight: 'border-l-primary/60',
+  stealth: 'border-l-muted-foreground/60',
+  charm: 'border-l-accent/60',
+  shard: 'border-l-primary/60',
+  default: 'border-l-border'
 };
 
 export function DialogueSystem({ 
@@ -111,12 +112,12 @@ export function DialogueSystem({
     <div className="dialogue-layer">
       <div className="space-y-4 max-w-6xl mx-auto pointer-events-auto">
       
-      <Card className="bg-card/95 backdrop-blur-lg border border-border/60 shadow-deep">
+      <Card className="bg-card/92 border border-border/60 shadow-deep">
         <div className="p-4 sm:p-6 lg:p-8">
           <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
             <div className="flex-shrink-0">
               {characterPortrait ? (
-                <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border border-primary/30">
+                <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-md overflow-hidden border border-border/60 bg-muted/10">
                   <img
                     src={characterPortrait}
                     alt={speaker}
@@ -124,8 +125,8 @@ export function DialogueSystem({
                   />
                 </div>
               ) : (
-                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-card flex items-center justify-center border border-border/60">
-                  <span className="text-foreground font-decorative font-bold text-lg sm:text-xl lg:text-2xl">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-md bg-muted/10 flex items-center justify-center border border-border/60">
+                  <span className="text-foreground font-semibold text-lg sm:text-xl lg:text-2xl">
                     {speaker.charAt(0).toUpperCase()}
                   </span>
                 </div>
@@ -133,11 +134,13 @@ export function DialogueSystem({
             </div>
 
             <div className="flex-1 min-w-0">
-              <h3 className="heading-ui text-foreground text-base sm:text-lg">
-                {speaker}
-              </h3>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="text-sm sm:text-base font-semibold tracking-wide">
+                  {speaker}
+                </h3>
+              </div>
               {background && (
-                <p className="text-xs sm:text-sm font-prose text-muted-foreground italic mt-1">
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                   {background}
                 </p>
               )}
@@ -145,7 +148,7 @@ export function DialogueSystem({
           </div>
 
           <div className="prose prose-invert max-w-none">
-            <p className="body-dialogue text-foreground">
+            <p className="body-dialogue text-foreground/90">
               {text}
             </p>
           </div>
@@ -168,28 +171,23 @@ export function DialogueSystem({
             <div key={choice.id}>
               <Button
                 variant={isLocked ? "outline" : "choice"}
-                className={`choice-card justify-start text-left p-3 sm:p-4 lg:p-6 relative ${
+                className={`choice-card justify-start text-left p-3 sm:p-4 lg:p-5 relative border-l-4 ${
                   choice.type ? choiceStyles[choice.type] : choiceStyles.default
-                } ${isLocked ? 'choice-card--locked' : ''} backdrop-blur-sm`}
+                } ${isLocked ? 'choice-card--locked' : ''}`}
                 onClick={() => !isLocked && onChoice(choice.id)}
                 disabled={isLocked}
               >
                 <div className="flex items-start gap-2 sm:gap-3 lg:gap-4 w-full">
                   
-                  {/* Enhanced Choice Icon */}
+                  {/* Choice icon (subtle, non-animated) */}
                   <div className="flex-shrink-0 mt-0.5 sm:mt-1">
                     {Icon ? (
-                      <div className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 flex items-center justify-center rounded-full 
-                        ${choice.type === 'shard' ? 'bg-primary/20 text-primary-glow animate-pulse' : 
-                          choice.type === 'combat' ? 'bg-destructive/20 text-destructive' :
-                          choice.type === 'insight' ? 'bg-primary/20 text-primary' :
-                          choice.type === 'charm' ? 'bg-accent/20 text-accent' :
-                          'bg-muted/20 text-muted-foreground'}`}>
-                        <Icon className="w-2.5 h-2.5 sm:w-3 sm:h-3 lg:w-4 lg:h-4" />
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-md bg-muted/15 text-foreground/70">
+                        <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </div>
                     ) : (
-                      <div className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 rounded-full border-2 border-current opacity-60 flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-current opacity-60" />
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md border border-border/60 opacity-70 flex items-center justify-center">
+                        <div className="w-1.5 h-1.5 rounded-full bg-foreground/60" />
                       </div>
                     )}
                   </div>
@@ -223,20 +221,18 @@ export function DialogueSystem({
                     {((choice.type && choice.type !== 'default') || choice.requirement) && (
                       <div className="flex items-center flex-wrap gap-2 mt-3">
                         {choice.type && choice.type !== 'default' && (
-                          <Badge 
-                            variant="secondary" 
-                            className={`text-xs font-fantasy
-                              ${choice.type === 'shard' ? 'bg-primary/20 text-primary-glow border-primary/30' :
-                                choice.type === 'combat' ? 'bg-destructive/20 text-destructive border-destructive/30' :
-                                choice.type === 'insight' ? 'bg-primary/20 text-primary border-primary/30' :
-                                choice.type === 'charm' ? 'bg-accent/20 text-accent border-accent/30' :
-                                ''}`}
+                          <Badge
+                            variant="secondary"
+                            className="text-[11px] uppercase tracking-wide bg-muted/20 text-foreground/80 border border-border/60"
                           >
-                            {choice.type.charAt(0).toUpperCase() + choice.type.slice(1)}
+                            {choice.type}
                           </Badge>
                         )}
                         {choice.requirement && !isAvailable && unmetReasons.length === 0 && (
-                          <Badge variant="outline" className="text-xs font-fantasy border-destructive/30">
+                          <Badge
+                            variant="outline"
+                            className="text-[11px] uppercase tracking-wide border-destructive/40 text-destructive/90"
+                          >
                             <Lock className="w-3 h-3 mr-1" />
                             Requires: {choice.requirement.type}
                           </Badge>
