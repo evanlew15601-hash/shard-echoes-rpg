@@ -13,12 +13,31 @@ export function migrateSave(save: SaveGame): SaveGame {
     throw new Error('Invalid save: missing or malformed metadata');
   }
 
+  // v2: current
   if (save.meta.version === SAVE_VERSION) {
     return save;
   }
 
-  // Future: add migration steps like:
-  // if (save.meta.version === 1) { /* upgrade to 2 */ }
+  // v1 -> v2 migration: hydrate new state fields used by the runtime.
+  if (save.meta.version === 1) {
+    const stateAny = save.state as any;
+
+    const migratedState = {
+      ...save.state,
+      // Added in v2 to prevent re-applying one-shot consequences on scene revisits.
+      selectedChoiceIds: Array.isArray(stateAny.selectedChoiceIds)
+        ? stateAny.selectedChoiceIds
+        : [],
+    };
+
+    return {
+      meta: {
+        ...save.meta,
+        version: 2,
+      },
+      state: migratedState,
+    };
+  }
 
   // If we reach here, we encountered a save from a newer or unsupported
   // version. For now, fail explicitly rather than silently corrupting state.

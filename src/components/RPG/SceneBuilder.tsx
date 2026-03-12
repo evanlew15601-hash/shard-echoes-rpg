@@ -40,11 +40,15 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
     if (!phase) return;
 
+    // Use a stable, globally-unique key so choices can be tracked across revisits.
+    const choiceKey = `${sceneDefinition.config.id}:${currentPhase}:${choiceId}`;
+    const hasChosenBefore = state.selectedChoiceIds.includes(choiceKey);
+
     // Find the underlying AdvancedChoice definition for potential skill checks
     const baseChoice = phase.choices.find((c) => c.id === choiceId);
 
-    // Resolve skill checks, if any
-    if (baseChoice?.skillCheck) {
+    // Resolve skill checks and apply one-shot consequences only on the first selection.
+    if (!hasChosenBefore && baseChoice?.skillCheck) {
       const { skillCheck } = baseChoice;
       const skillValue = ChoiceEngine.getSkillBonus(skillCheck.skill, state);
       const roll = Math.random() * 100;
@@ -68,11 +72,16 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
 
     const result = engineHandleChoice(runtime, choiceId, state);
 
-    if (result.consequences.length > 0) {
+    if (!hasChosenBefore && result.consequences.length > 0) {
       dispatch({
         type: 'APPLY_CONSEQUENCES',
         consequences: result.consequences,
       });
+    }
+
+    // Record choice after applying any one-shot consequences.
+    if (!hasChosenBefore) {
+      dispatch({ type: 'RECORD_CHOICE', choiceId: choiceKey });
     }
 
     if (result.runtime.currentPhaseId !== currentPhase) {

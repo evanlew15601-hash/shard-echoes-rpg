@@ -196,6 +196,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'APPLY_CONSEQUENCES':
       return applyConsequences(state, action.consequences);
 
+    case 'RECORD_CHOICE':
+      if (state.selectedChoiceIds.includes(action.choiceId)) {
+        return state;
+      }
+      return {
+        ...state,
+        selectedChoiceIds: [...state.selectedChoiceIds, action.choiceId],
+      };
+
     case 'START_QUEST':
       return startQuest(state, action.questId, action.initialStageId ?? null);
 

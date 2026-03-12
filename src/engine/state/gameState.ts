@@ -164,6 +164,7 @@ export const initialState: GameState = {
   unlockedScenes: ['prologue-awakening'],
   completedScenes: [],
   sceneHistory: [],
+  selectedChoiceIds: [],
   shardPowerUnlocked: false,
 
   // Dynamic Story Flags
@@ -212,6 +213,18 @@ export const GameHelpers = {
     if (score > 50) return 'Righteous';
     if (score > 20) return 'Noble';
     if (score > -20) return 'Neutral';
+    if (score > -50) return 'Pragmatic';
+    return 'Ruthless';
+  },
+
+  getFactionStanding: (score: number) => {
+    if (score > 80) return 'Champion';
+    if (score > 60) return 'Ally';
+    if (score > 40) return 'Friend';
+    if (score > 20) return 'Neutral';
+    return 'Unknown';
+  },
+};ore > -20) return 'Neutral';
     if (score > -50) return 'Pragmatic';
     return 'Ruthless';
   },
