@@ -5,18 +5,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useGame, GameHelpers } from './GameProvider';
-import portrait01 from '@/assets/portrait-01.jpg';
-import portrait02 from '@/assets/portrait-02.jpg';
-import portrait03 from '@/assets/portrait-03.jpg';
-import portrait04 from '@/assets/portrait-04.jpg';
-import portrait05 from '@/assets/portrait-05.jpg';
-import portrait06 from '@/assets/portrait-06.jpg';
-import portrait07 from '@/assets/portrait-07.jpg';
-import portrait08 from '@/assets/portrait-08.jpg';
-import portrait09 from '@/assets/portrait-09.jpg';
-import portrait10 from '@/assets/portrait-10.jpg';
-import portrait11 from '@/assets/portrait-11.jpg';
-import portrait12 from '@/assets/portrait-12.jpg';
+import portrait01 from '@/assets/portraits/portrait-01.svg';
+import portrait02 from '@/assets/portraits/portrait-02.svg';
+import portrait03 from '@/assets/portraits/portrait-03.svg';
+import portrait04 from '@/assets/portraits/portrait-04.svg';
+import portrait05 from '@/assets/portraits/portrait-05.svg';
+import portrait06 from '@/assets/portraits/portrait-06.svg';
+import portrait07 from '@/assets/portraits/portrait-07.svg';
+import portrait08 from '@/assets/portraits/portrait-08.svg';
+import portrait09 from '@/assets/portraits/portrait-09.svg';
+import portrait10 from '@/assets/portraits/portrait-10.svg';
+import portrait11 from '@/assets/portraits/portrait-11.svg';
+import portrait12 from '@/assets/portraits/portrait-12.svg';
 
 // Individual high-quality portrait options
 const portraitOptions = [
@@ -29,26 +29,30 @@ const portraitOptions = [
 const backgrounds = [
   {
     id: 'FallenNoble' as const,
-    name: 'Fallen Noble',
-    description: 'Once held lands and title, now cast into exile. Starts with connections to the Emberguard faction.',
+    name: 'Disgraced Charter Scion',
+    description:
+      'Born to a seal and a surname—until the crisis years made both liabilities. You still know how mandates read, how favors are recorded, and which Emberguard captains remember old debts.',
     bonus: 'Faction: Emberguard +10'
   },
   {
     id: 'Outlander' as const,
-    name: 'Outlander',
-    description: 'From beyond civilization\'s reach. Knows the wild paths and forgotten ways.',
+    name: 'Grey-Road Courier',
+    description:
+      'You move letters, sealed packets, and “unremarkable” bundles through tense checkpoints. You can spot a counterfeit seal at a glance and you know which roads stay unwarded when the record turns hostile.',
     bonus: 'Faction: Voidwalkers +10'
   },
   {
     id: 'Oracle' as const,
-    name: 'Oracle',
-    description: 'Touched by visions of past and future. The shards whisper their secrets to you.',
+    name: 'Oath-Listener',
+    description:
+      'Ward-sensitive and burdened with echoes. You hear the pressure behind spoken promises, the stutter in a wardline, the places where testimony doesn’t quite match the world.',
     bonus: 'Faction: Scaled Choir +10'
   },
   {
     id: 'Blacksmith' as const,
-    name: 'Blacksmith',
-    description: 'Master of forge and flame. Your creations are renowned across the realm.',
+    name: 'Ember-Forge Hand',
+    description:
+      'You worked heat and metal when most people worked paper. You know which flames are permitted, which are taboo, and how quickly a “minor” forge clause becomes a major crime in someone else’s ledger.',
     bonus: 'Morality: Neutral +5'
   }
 ];
@@ -104,7 +108,7 @@ export function CharacterCreation() {
           <div className="text-center space-y-4">
             <h1 className="heading-scene cinematic-text text-primary">Create Your Character</h1>
             <p className="body-dialogue text-muted-foreground">
-              Choose your background and shape your destiny in Thornwall Valley
+              Choose your background and shape your destiny in the Thornwall corridor
             </p>
             <div className="w-32 h-0.5 bg-gradient-mystical mx-auto opacity-60" />
           </div>
@@ -117,7 +121,7 @@ export function CharacterCreation() {
               <Card className="card-scene bg-card/90 backdrop-blur-sm border-primary/20 overflow-hidden">
                 <div className="aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] relative">
                     <div 
-                      className="w-full h-full bg-cover bg-center pixel-perfect rounded-lg"
+                      className="w-full h-full bg-cover bg-center rounded-lg"
                       style={{ 
                         backgroundImage: `url(${portraitOptions[selectedPortrait].image})`,
                         backgroundSize: 'cover',
@@ -167,7 +171,7 @@ export function CharacterCreation() {
                       }`}
                     >
                       <div 
-                        className="w-full h-full bg-cover bg-center pixel-perfect"
+                        className="w-full h-full bg-cover bg-center"
                         style={{ 
                           backgroundImage: `url(${portrait.image})`,
                           backgroundSize: 'cover',

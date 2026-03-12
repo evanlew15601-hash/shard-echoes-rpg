@@ -1,0 +1,54 @@
+// Tutorial Ending / World Map Unlock (Ink)
+//
+// Conventions:
+//  - Every player choice includes a stable #choiceId:<id> tag.
+//  - Consequences use #do:... tags.
+
+VAR bg = "Outlander"
+VAR skill_insight = 10
+VAR skill_charm = 10
+VAR skill_steel = 10
+
+=== start ===
+#speaker:Narrator
+#background:Thornwall Gate
+
+Morning in Thornwall arrives like a clerk: late, unimpressed, and carrying a list.
+
+You stand at the palisade gate with your pack heavier than it was yesterday—not with loot, but with *context*. The kind of weight people kill for after the Echo.
+
+Elder Meren approaches with a weathered map case and a sealed pouch of provisions.
+
+"The road is wider than this valley," Meren says. "And the Concord is louder than Thornwall. If you keep walking, your choices will stop being local."
+
+Meren opens the case and sets a map on the barrel-top between you.
+
+Ink lines. Old routes. Notes in the margins—some in a hand you don’t recognize.
+
+"This isn’t permission," Meren says. "It’s a warning dressed as a gift." 
+
+* [Accept the map and step beyond the gate.] #choiceId:te_accept_map #do:flag.tutorial-completed=true #do:flag.tutorialCompleted=true #do:flag.worldMapUnlocked=true #nextScene:worldmap
+  -> END
+
+* [Ask what rumors Meren is afraid to write down.] #choiceId:te_ask_rumors #do:skill.insight+1
+  -> te_rumors
+
+* [Return inside. You’re not ready to leave Thornwall yet.] #choiceId:te_return #nextScene:thornwall-village
+  -> END
+
+=== te_rumors ===
+#speaker:Elder Meren
+#background:Thornwall Gate
+
+Meren’s smile is thin.
+
+"Rumors are how the world learns to be cruel without admitting it chose to," Meren says.
+
+"They say the last justiciar never reached us. They say the quarantine writs are going to tighten until the valley can’t breathe. They say the Echo wasn’t an accident." 
+
+Meren taps the map case.
+
+"If you want to survive," Meren adds, "decide what you will let become record. Decide what you will refuse." 
+
+* [Accept the map and leave.] #choiceId:te_accept_after_rumors #do:flag.tutorial-completed=true #do:flag.tutorialCompleted=true #do:flag.worldMapUnlocked=true #nextScene:worldmap
+  -> END

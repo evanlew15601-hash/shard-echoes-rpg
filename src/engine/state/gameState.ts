@@ -17,19 +17,56 @@ export interface Equipment {
 
 export interface Skills {
   combat: number; // 0-100
-  charm: number;  // 0-100
+  charm: number; // 0-100
   insight: number; // 0-100
   stealth: number; // 0-100
-  arcana: number;  // 0-100 (shard powers)
+  arcana: number; // 0-100 (shard powers)
 }
+
+export type FactionId = 'emberguard' | 'scaledchoir' | 'voidwalkers';
+
+export function isFactionId(value: string): value is FactionId {
+  return value === 'emberguard' || value === 'scaledchoir' || value === 'voidwalkers';
+}
+
+export type CompanionId = 'kael' | 'lyra' | 'thorn';
+
+export const MAX_ACTIVE_COMPANIONS = 2;
+
+export function isCompanionId(value: string): value is CompanionId {
+  return value === 'kael' || value === 'lyra' || value === 'thorn';
+}
+
+/**
+ * Map faction ids to their canonical GameState property keys.
+ *
+ * Note: we cannot use simple capitalization because we have mixed-case keys
+ * like `factionScaledChoir`.
+ */
+export const FACTION_SCORE_KEYS: Record<
+  FactionId,
+  'factionEmberguard' | 'factionScaledChoir' | 'factionVoidwalkers'
+> = {
+  emberguard: 'factionEmberguard',
+  scaledchoir: 'factionScaledChoir',
+  voidwalkers: 'factionVoidwalkers',
+};
 
 // Choice Requirement System
 export interface ChoiceRequirement {
-  type: 'skill' | 'faction' | 'morality' | 'background' | 'equipment' | 'flag' | 'companion';
+  type:
+    | 'skill'
+    | 'faction'
+    | 'morality'
+    | 'background'
+    | 'equipment'
+    | 'flag'
+    | 'companion'
+    | 'approval';
   skill?: keyof Skills;
-  faction?: 'emberguard' | 'scaledchoir' | 'voidwalkers';
+  faction?: FactionId;
   flag?: string;
-  companion?: 'kael' | 'lyra' | 'thorn';
+  companion?: CompanionId;
   value: number | string | boolean;
   operator?: '>=' | '<=' | '==' | '!=' | '>';
 }
@@ -43,14 +80,42 @@ export interface Consequence {
     | 'equipment'
     | 'flag'
     | 'companion'
+    | 'approval'
     | 'scene'
     | 'hp'
     | 'quest'
-    | 'skillPoints';
+    | 'skillPoints'
+    | 'codex';
   target: string;
   value: any;
   operator?: '+' | '-' | '=';
 }
+
+export type DialogueLogEntry =
+  | {
+      kind: 'line';
+      id: string;
+      seq: number;
+      sceneId: string;
+      speaker: string;
+      text: string;
+      background?: string;
+    }
+  | {
+      kind: 'choice';
+      id: string;
+      seq: number;
+      sceneId: string;
+      choiceId: string;
+      text: string;
+    }
+  | {
+      kind: 'system';
+      id: string;
+      seq: number;
+      sceneId: string;
+      text: string;
+    };
 
 export interface QuestProgress {
   questId: string;
@@ -98,17 +163,31 @@ export interface GameState {
   companionKaelLoyalty: number; // 0 to 100
   companionLyraLoyalty: number; // 0 to 100
   companionThornLoyalty: number; // 0 to 100
-  activeCompanions: string[]; // IDs of companions currently with player
+  companionKaelApproval: number; // -100 to 100
+  companionLyraApproval: number; // -100 to 100
+  companionThornApproval: number; // -100 to 100
+  activeCompanions: CompanionId[]; // IDs of companions currently with player
+
+  // Journal / Dialogue history (saved)
+  dialogueLog: DialogueLogEntry[];
+  dialogueLogSeq: number;
 
   // Story Progress & Branching
   currentScene: string;
   unlockedScenes: string[];
   completedScenes: string[];
   sceneHistory: string[]; // Track player's path through the story
+  selectedChoiceIds: string[]; // Track choices selected across revisits
   shardPowerUnlocked: boolean;
 
   // Dynamic Story Flags (expandable)
   storyFlags: Record<string, boolean | number | string>;
+
+  // Ink story runtime state (serialized per story id)
+  inkStoryState: Record<string, string>;
+
+  // Codex / Archives
+  unlockedCodexEntryIds: string[];
 
   // Major Story Branches
   mainQuestPath: 'emberguard' | 'scaledchoir' | 'independent' | 'voidwalker' | null;
@@ -118,7 +197,7 @@ export interface GameState {
 
   // Game State
   gameStarted: boolean;
-  gamePhase: 'menu' | 'character-creation' | 'gameplay' | 'worldmap' | 'inventory' | 'skills';
+  gamePhase: 'menu' | 'character-creation' | 'gameplay' | 'worldmap' | 'inventory' | 'skills' | 'gameover';
 }
 
 export const initialState: GameState = {
@@ -157,13 +236,21 @@ export const initialState: GameState = {
   companionKaelLoyalty: 50,
   companionLyraLoyalty: 50,
   companionThornLoyalty: 50,
+  companionKaelApproval: 0,
+  companionLyraApproval: 0,
+  companionThornApproval: 0,
   activeCompanions: [],
+
+  // Journal / Dialogue history
+  dialogueLog: [],
+  dialogueLogSeq: 0,
 
   // Story Progress
   currentScene: 'prologue-awakening',
   unlockedScenes: ['prologue-awakening'],
   completedScenes: [],
   sceneHistory: [],
+  selectedChoiceIds: [],
   shardPowerUnlocked: false,
 
   // Dynamic Story Flags
@@ -176,6 +263,12 @@ export const initialState: GameState = {
     alliedWithEmberguard: false,
     discoveredConspiracy: false,
   },
+
+  // Ink story runtime state (serialized per story id)
+  inkStoryState: {},
+
+  // Codex / Archives
+  unlockedCodexEntryIds: [],
 
   // Major Story Path
   mainQuestPath: null,
@@ -205,6 +298,21 @@ export const GameHelpers = {
         return { morality: 5 };
       default:
         return {};
+    }
+  },
+
+  getBackgroundLabel: (background: GameState['background']) => {
+    switch (background) {
+      case 'FallenNoble':
+        return 'Disgraced Charter Scion';
+      case 'Outlander':
+        return 'Grey-Road Courier';
+      case 'Oracle':
+        return 'Oath-Listener';
+      case 'Blacksmith':
+        return 'Ember-Forge Hand';
+      default:
+        return 'Unknown';
     }
   },
 

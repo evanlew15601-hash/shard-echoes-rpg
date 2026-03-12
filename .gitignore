@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Generated Ink story JSON
+src/game-content/**/compiled/*.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

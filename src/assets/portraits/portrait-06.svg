@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2322" />
+      <stop offset="1" stop-color="#070b0d" />
+    </linearGradient>
+    <radialGradient id="skin" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#e0c1ad" />
+      <stop offset="1" stop-color="#996b52" />
+    </radialGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24322f" />
+      <stop offset="1" stop-color="#121a18" />
+    </linearGradient>
+  </defs>
+
+  <rect width="256" height="256" fill="url(#bg)" />
+  <circle cx="128" cy="118" r="55" fill="url(#skin)" />
+
+  <!-- hair (shaved sides) -->
+  <path d="M80 128c2-42 34-72 70-72 32 0 56 16 56 46 0 16-6 30-16 44-8-18-26-26-52-26-29 0-48 10-58 8z" fill="#151517" opacity="0.95" />
+  <path d="M94 92c12-14 28-20 48-20 18 0 32 4 44 14-10-20-28-30-58-30-20 0-34 10-34 36z" fill="#0a0a0b" opacity="0.55" />
+
+  <!-- face -->
+  <path d="M114 136c5 5 22 5 28 0" fill="none" stroke="#2b1a14" stroke-width="4" stroke-linecap="round" opacity="0.25" />
+  <circle cx="110" cy="122" r="3" fill="#2b1a14" opacity="0.45" />
+  <circle cx="146" cy="122" r="3" fill="#2b1a14" opacity="0.45" />
+
+  <!-- coat -->
+  <path d="M40 256c9-56 50-86 88-86s79 30 88 86" fill="url(#coat)" />
+  <path d="M78 204c18-10 82-10 100 0" fill="none" stroke="#aa7f67" stroke-width="3" opacity="0.24" />
+</svg>

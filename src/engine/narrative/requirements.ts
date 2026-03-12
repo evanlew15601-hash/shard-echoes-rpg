@@ -1,4 +1,5 @@
 import type { GameState, ChoiceRequirement } from '@/engine/state/gameState';
+import { FACTION_SCORE_KEYS } from '@/engine/state/gameState';
 
 /**
  * Centralised requirement checking logic used by the choice / scene systems.
@@ -33,10 +34,7 @@ export function checkRequirement(
 
     case 'faction': {
       if (!requirement.faction) return false;
-      const factionKey = `faction${
-        requirement.faction.charAt(0).toUpperCase() +
-        requirement.faction.slice(1)
-      }` as keyof GameState;
+      const factionKey = FACTION_SCORE_KEYS[requirement.faction];
       const factionValue = state[factionKey] as number;
       const requiredFactionValue = requirement.value as number;
 
@@ -94,12 +92,18 @@ export function checkRequirement(
 
       if (typeof requirement.value === 'boolean') {
         // Treat missing flags as false so authors can reliably check for
-        // \"flag is false\" in YAML and data-driven content.
+        // "flag is false" in YAML and data-driven content.
         const normalizedFlag =
           typeof flagValue === 'boolean' ? flagValue : false;
+        const op = requirement.operator || '==';
+
+        if (op === '!=') {
+          return normalizedFlag !== requirement.value;
+        }
+
         return normalizedFlag === requirement.value;
       } else if (typeof requirement.value === 'number') {
-        const numericFlag = flagValue as number;
+        const numericFlag = typeof flagValue === 'number' ? flagValue : 0;
         switch (requirement.operator || '>=') {
           case '>=':
             return numericFlag >= requirement.value;
@@ -122,6 +126,33 @@ export function checkRequirement(
     case 'companion': {
       if (!requirement.companion) return false;
       return state.activeCompanions.includes(requirement.companion);
+    }
+
+    case 'approval': {
+      if (!requirement.companion) return false;
+
+      const approvalKey = `companion${
+        requirement.companion.charAt(0).toUpperCase() +
+        requirement.companion.slice(1)
+      }Approval` as keyof GameState;
+
+      const current = (state[approvalKey] as number) ?? 0;
+      const needed = requirement.value as number;
+
+      switch (requirement.operator || '>=') {
+        case '>=':
+          return current >= needed;
+        case '<=':
+          return current <= needed;
+        case '>':
+          return current > needed;
+        case '==':
+          return current === needed;
+        case '!=':
+          return current !== needed;
+        default:
+          return current >= needed;
+      }
     }
 
     default:

@@ -617,15 +617,47 @@ export function ThornwallVillage() {
       </div>
 
       {/* Dialogue System */}
-      {sceneContent.choices.length > 0 && (
-        <DialogueSystem
-          speaker={sceneContent.speaker}
-          text={sceneContent.text}
-          choices={sceneContent.choices}
-          background={sceneContent.background}
-          onChoice={handleChoice}
-        />
-      )}
+      <DialogueSystem
+        speaker={sceneContent.speaker}
+        text={sceneContent.text}
+        choices={sceneContent.choices.length > 0 ? sceneContent.choices : [
+          {
+            id: '__fallback_square',
+            text: 'Return to the village square.',
+            type: 'default' as const,
+          },
+          {
+            id: '__fallback_worldmap',
+            text: 'Open the world map.',
+            type: 'default' as const,
+            disabled: !worldMapUnlocked,
+          },
+          {
+            id: '__fallback_menu',
+            text: 'Return to the main menu.',
+            type: 'default' as const,
+          },
+        ]}
+        background={sceneContent.background}
+        onChoice={(choiceId) => {
+          if (choiceId === '__fallback_menu') {
+            dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
+            return;
+          }
+          if (choiceId === '__fallback_worldmap') {
+            if (worldMapUnlocked) {
+              dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+            }
+            return;
+          }
+          if (choiceId === '__fallback_square') {
+            setScenePhase('exploration');
+            return;
+          }
+
+          handleChoice(choiceId);
+        }}
+      />
     </div>
   );
 }

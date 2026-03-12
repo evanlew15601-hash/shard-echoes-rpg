@@ -1,7 +1,7 @@
 import React from 'react';
 import { useGame } from './GameProvider';
-import type { GameState, Consequence } from '@/engine/state/gameState';
-import type { SceneDefinition, SceneConfig } from '@/engine/narrative/scenes';
+import type { Consequence } from '@/engine/state/gameState';
+import type { SceneDefinition } from '@/engine/narrative/scenes';
 import {
   createSceneRuntime,
   getPhaseEnterConsequences,
@@ -9,7 +9,9 @@ import {
 } from '@/engine/narrative/sceneEngine';
 import { AdvancedChoiceBuilder, ChoiceEngine } from './ChoiceEngine';
 import { DialogueSystem } from './DialogueSystem';
-import { Card } from '@/components/ui/card';
+import { SceneFrame } from './SceneFrame';
+import { formatCheck, rollSkillCheck } from '@/engine/rules/checks';
+import { toast } from '@/components/ui/sonner';
 
 // Re-export core scene types for existing imports in scene components.
 export type { SceneDefinition } from '@/engine/narrative/scenes';
@@ -25,6 +27,7 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     sceneDefinition.initialPhase,
   );
   const processedPhaseIdsRef = React.useRef<Set<string>>(new Set());
+  const loggedPhaseIdsRef = React.useRef<Set<string>>(new Set());
 
   React.useEffect(() => {
     // Apply scene enter consequences
@@ -37,21 +40,97 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   }, []);
   
   const handleChoice = (choiceId: string) => {
+    if (choiceId === '__fallback_menu') {
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
+      return;
+    }
+
+    if (choiceId === '__fallback_worldmap') {
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+      return;
+    }
+
+    if (choiceId === '__fallback_thornwall') {
+      dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      return;
+    }
+
+    if (choiceId === '__fallback_back') {
+      const prevScene = state.sceneHistory.length > 1
+        ? state.sceneHistory[state.sceneHistory.length - 2]
+        : null;
+      if (prevScene && state.unlockedScenes.includes(prevScene)) {
+        dispatch({ type: 'SET_SCENE', scene: prevScene });
+      }
+      return;
+    }
+
     const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
     if (!phase) return;
+
+    const selectedChoice = AdvancedChoiceBuilder.filterVisibleChoices(
+      phase.choices,
+      state,
+    ).find((choice) => choice.id === choiceId);
+    if (selectedChoice?.disabled) return;
+
+    dispatch({
+      type: 'APPEND_DIALOGUE_LOG',
+      entries: [
+        {
+          kind: 'choice',
+          sceneId: sceneDefinition.config.id,
+          choiceId,
+          text:
+            selectedChoice?.text ??
+            (choiceId === '__fallback_menu'
+              ? 'Return to the main menu.'
+              : choiceId === '__fallback_worldmap'
+                ? 'Open the world map.'
+                : choiceId === '__fallback_thornwall'
+                  ? 'Return to Thornwall Charter Station.'
+                  : choiceId === '__fallback_back'
+                    ? 'Go back.'
+                    : choiceId),
+        },
+      ],
+    });
+
+    // Use a stable, globally-unique key so choices can be tracked across revisits.
+    const choiceKey = `${sceneDefinition.config.id}:${currentPhase}:${choiceId}`;
+    const hasChosenBefore = state.selectedChoiceIds.includes(choiceKey);
 
     // Find the underlying AdvancedChoice definition for potential skill checks
     const baseChoice = phase.choices.find((c) => c.id === choiceId);
 
-    // Resolve skill checks, if any
-    if (baseChoice?.skillCheck) {
+    // Resolve skill checks and apply one-shot consequences only on the first selection.
+    if (!hasChosenBefore && baseChoice?.skillCheck) {
       const { skillCheck } = baseChoice;
       const skillValue = ChoiceEngine.getSkillBonus(skillCheck.skill, state);
-      const roll = Math.random() * 100;
-      const success = roll + skillValue >= skillCheck.difficulty;
-      const extraConsequences = success
+      const skillLabel = capitalize(skillCheck.skill);
+      const result = rollSkillCheck(skillValue, skillCheck.difficulty);
+
+      const extraConsequences = result.success
         ? (skillCheck.successConsequences as Consequence[])
         : (skillCheck.failureConsequences as Consequence[]);
+
+      toast(result.success ? 'Check succeeded' : 'Check failed', {
+        description: formatCheck(result),
+      });
+
+      dispatch({
+        type: 'APPEND_DIALOGUE_LOG',
+        entries: [
+          {
+            kind: 'system',
+            sceneId: sceneDefinition.config.id,
+            text: `${skillLabel} check: ${formatCheck(result)} — ${
+              result.success ? 'Success' : 'Failure'
+            }`,
+          },
+        ],
+      });
 
       if (extraConsequences.length > 0) {
         dispatch({
@@ -68,11 +147,16 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
 
     const result = engineHandleChoice(runtime, choiceId, state);
 
-    if (result.consequences.length > 0) {
+    if (!hasChosenBefore && result.consequences.length > 0) {
       dispatch({
         type: 'APPLY_CONSEQUENCES',
         consequences: result.consequences,
       });
+    }
+
+    // Record choice after applying any one-shot consequences.
+    if (!hasChosenBefore) {
+      dispatch({ type: 'RECORD_CHOICE', choiceId: choiceKey });
     }
 
     if (result.runtime.currentPhaseId !== currentPhase) {
@@ -126,6 +210,33 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   const text = typeof currentPhaseData.text === 'function' 
     ? currentPhaseData.text(state)
     : currentPhaseData.text;
+
+  // Save dialogue lines to the journal (once per scene+phase).
+  React.useEffect(() => {
+    const key = `${sceneDefinition.config.id}:${currentPhase}`;
+    if (loggedPhaseIdsRef.current.has(key)) return;
+    loggedPhaseIdsRef.current.add(key);
+
+    const phaseText =
+      typeof currentPhaseData.text === 'function'
+        ? currentPhaseData.text(state)
+        : currentPhaseData.text;
+
+    if (!phaseText) return;
+
+    dispatch({
+      type: 'APPEND_DIALOGUE_LOG',
+      entries: [
+        {
+          kind: 'line',
+          sceneId: sceneDefinition.config.id,
+          speaker: currentPhaseData.speaker,
+          text: phaseText,
+          background: currentPhaseData.background,
+        },
+      ],
+    });
+  }, [currentPhase, currentPhaseData, dispatch, sceneDefinition.config.id, state]);
   
   // Filter and build choices
   const availableChoices = AdvancedChoiceBuilder.filterVisibleChoices(
@@ -133,128 +244,74 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     state,
   );
 
-  // Get atmosphere classes
-  const atmosphereClasses = getAtmosphereClasses(sceneDefinition.config.atmosphereType);
-  
+  const hasEnabledChoice = availableChoices.some((choice) => !choice.disabled);
+
+  const fallbackChoices = React.useMemo(() => {
+    if (availableChoices.length > 0 && hasEnabledChoice) return [];
+
+    const fallback: any[] = [];
+
+    if (state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true) {
+      fallback.push({
+        id: '__fallback_worldmap',
+        text: 'Open the world map.',
+        type: 'default',
+      });
+    }
+
+    const prevScene = state.sceneHistory.length > 1
+      ? state.sceneHistory[state.sceneHistory.length - 2]
+      : null;
+    if (prevScene && state.unlockedScenes.includes(prevScene) && prevScene !== state.currentScene) {
+      fallback.push({
+        id: '__fallback_back',
+        text: 'Go back.',
+        type: 'default',
+      });
+    }
+
+    if (state.unlockedScenes.includes('thornwall-village') && state.currentScene !== 'thornwall-village') {
+      fallback.push({
+        id: '__fallback_thornwall',
+        text: 'Return to Thornwall Charter Station.',
+        type: 'default',
+      });
+    }
+
+    fallback.push({
+      id: '__fallback_menu',
+      text: 'Return to the main menu.',
+      type: 'default',
+    });
+
+    return fallback;
+  }, [availableChoices.length, hasEnabledChoice, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
+
+  const displayChoices =
+    availableChoices.length === 0
+      ? fallbackChoices
+      : hasEnabledChoice
+        ? availableChoices
+        : [...availableChoices, ...fallbackChoices];
+
   return (
-    <div className={`game-screen ${atmosphereClasses.background}`}>
-      
-      {/* Dynamic Scene Background */}
-      <div className="game-background">
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
-          style={{ backgroundImage: `url(${sceneDefinition.config.backgroundImage})` }}
-        />
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
-          style={{ 
-            backgroundImage: `url(${sceneDefinition.config.backgroundImage})`,
-            filter: 'blur(2px) contrast(1.3) saturate(1.2)'
-          }}
-        />
-        {/* Atmospheric Overlays */}
-        <div className={`absolute inset-0 ${atmosphereClasses.overlay}`} />
-        {atmosphereClasses.effects && (
-          <div className={atmosphereClasses.effects} />
-        )}
-      </div>
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
-      
-      {/* Scene Description */}
-      <div className="game-content pt-24 pb-32">
-        <div className="fantasy-border hover-mystical">
-          <Card className="card-scene max-w-3xl mx-auto">
-            <div className="p-8 space-y-6">
-              <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text">
-                  {sceneDefinition.config.title}
-                </h1>
-                <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
-              </div>
-              
-              <div className="prose prose-invert max-w-none space-y-4">
-                <p className="body-dialogue text-muted-foreground">
-                  {sceneDefinition.config.description}
-                </p>
-                <p className="body-dialogue text-accent/80 italic">
-                  {sceneDefinition.config.lore}
-                </p>
-              </div>
-              
-              {/* Dynamic Status Indicators */}
-              <div className="flex justify-center space-x-8 pt-4 border-t border-border/30">
-                {sceneDefinition.config.statusIndicators.map((indicator, index) => (
-                  <div key={index} className="flex items-center space-x-2 text-sm font-fantasy">
-                    <div className={`w-3 h-3 rounded-full ${indicator.color} ${indicator.animation}`} />
-                    <span className={`${indicator.color.replace('bg-', 'text-')}/80`}>{indicator.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Card>
-        </div>
-      </div>
-
-      {/* Dialogue System */}
-      {availableChoices.length > 0 && (
-        <DialogueSystem
-          speaker={currentPhaseData.speaker}
-          text={text}
-          choices={availableChoices}
-          background={currentPhaseData.background}
-          onChoice={handleChoice}
-        />
-      )}
-    </div>
+    <SceneFrame config={sceneDefinition.config}>
+      <DialogueSystem
+        speaker={currentPhaseData.speaker}
+        text={text || '...'}
+        choices={displayChoices}
+        background={currentPhaseData.background}
+        onChoice={handleChoice}
+      />
+    </SceneFrame>
   );
 }
 
-// Atmosphere Configuration
-function getAtmosphereClasses(type: SceneConfig['atmosphereType']) {
-  switch (type) {
-    case 'mystical':
-      return {
-        background: 'atmospheric-background floating-particles mystical-orbs',
-        overlay: 'bg-gradient-to-b from-primary/15 via-background/20 to-background/90',
-        effects: 'mystical-mist'
-      };
-    case 'dark':
-      return {
-        background: 'atmospheric-background floating-particles',
-        overlay: 'bg-gradient-to-b from-destructive/20 via-background/30 to-background/90',
-        effects: 'ember-sparks'
-      };
-    case 'ancient':
-      return {
-        background: 'atmospheric-background floating-particles mystical-orbs',
-        overlay: 'bg-gradient-to-b from-accent/15 via-background/25 to-background/90',
-        effects: 'mystical-mist'
-      };
-    case 'corrupted':
-      return {
-        background: 'atmospheric-background floating-particles',
-        overlay: 'bg-gradient-to-b from-destructive/25 via-muted/20 to-background/85',
-        effects: 'ember-sparks'
-      };
-    case 'peaceful':
-      return {
-        background: 'atmospheric-background floating-particles mystical-orbs',
-        overlay: 'bg-gradient-to-b from-primary/10 via-background/15 to-background/85',
-        effects: 'mystical-mist'
-      };
-    default:
-      return {
-        background: 'atmospheric-background floating-particles',
-        overlay: 'bg-gradient-to-b from-background/20 via-background/40 to-background/90',
-        effects: ''
-      };
-  }
+// Scene Definition Builder Utilities
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-// Scene Definition Builder Utilities
 export const SceneUtils = {
   createChoiceRequirement: (type: string, value: any, operator?: string): any => ({
     type,

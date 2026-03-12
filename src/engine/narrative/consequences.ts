@@ -1,4 +1,10 @@
 import type { GameState, Skills, Equipment, Consequence } from '@/engine/state/gameState';
+import {
+  FACTION_SCORE_KEYS,
+  isFactionId,
+  isCompanionId,
+  MAX_ACTIVE_COMPANIONS,
+} from '@/engine/state/gameState';
 import { startQuest, advanceQuestStage, completeQuest } from '@/engine/narrative/quests';
 
 /**
@@ -29,24 +35,24 @@ export function applyConsequences(
       }
 
       case 'faction': {
-        const factionProp = `faction${
-          consequence.target.charAt(0).toUpperCase() +
-          consequence.target.slice(1)
-        }` as keyof GameState;
+        if (!isFactionId(consequence.target)) {
+          // Ignore unknown faction ids so data errors don't corrupt state.
+          break;
+        }
+
+        const factionProp = FACTION_SCORE_KEYS[consequence.target];
         const delta =
           consequence.operator === '+'
             ? (consequence.value as number)
             : consequence.operator === '-'
-            ? -(consequence.value as number)
-            : (consequence.value as number);
+              ? -(consequence.value as number)
+              : (consequence.value as number);
+
         newState = {
           ...newState,
           [factionProp]: Math.max(
             0,
-            Math.min(
-              100,
-              (newState[factionProp] as number) + delta,
-            ),
+            Math.min(100, (newState[factionProp] as number) + delta),
           ),
         };
         break;
@@ -135,14 +141,25 @@ export function applyConsequences(
         const companionId = consequence.target;
         const action = consequence.value;
 
+        if (!isCompanionId(companionId)) break;
+
         if (action === 'add' || action === 'join' || action === 1) {
           // Add companion to active party
-          if (!newState.activeCompanions.includes(companionId)) {
+          if (newState.activeCompanions.includes(companionId)) break;
+
+          if (newState.activeCompanions.length < MAX_ACTIVE_COMPANIONS) {
             newState = {
               ...newState,
               activeCompanions: [...newState.activeCompanions, companionId],
             };
+            break;
           }
+
+          // If the party is full, drop the oldest companion to make room.
+          newState = {
+            ...newState,
+            activeCompanions: [...newState.activeCompanions.slice(1), companionId],
+          };
         } else if (action === 'remove' || action === 'leave' || action === 0) {
           // Remove companion from active party
           newState = {
@@ -156,8 +173,8 @@ export function applyConsequences(
           const loyaltyKey = `companion${
             companionId.charAt(0).toUpperCase() + companionId.slice(1)
           }Loyalty` as keyof GameState;
-          const delta =
-            consequence.operator === '-' ? -action : action;
+          const delta = consequence.operator === '-' ? -action : action;
+
           newState = {
             ...newState,
             [loyaltyKey]: Math.max(
@@ -166,6 +183,34 @@ export function applyConsequences(
             ),
           };
         }
+        break;
+      }
+
+      case 'approval': {
+        const companionId = consequence.target;
+        if (!isCompanionId(companionId)) break;
+
+        const approvalKey = `companion${
+          companionId.charAt(0).toUpperCase() + companionId.slice(1)
+        }Approval` as keyof GameState;
+
+        const current = (newState[approvalKey] as number) ?? 0;
+
+        if (consequence.operator === '+' || consequence.operator === '-') {
+          const rawDelta = (consequence.value as number) ?? 0;
+          const delta = consequence.operator === '-' ? -rawDelta : rawDelta;
+          newState = {
+            ...newState,
+            [approvalKey]: Math.max(-100, Math.min(100, current + delta)),
+          };
+          break;
+        }
+
+        const nextValue = (consequence.value as number) ?? 0;
+        newState = {
+          ...newState,
+          [approvalKey]: Math.max(-100, Math.min(100, nextValue)),
+        };
         break;
       }
 
@@ -214,6 +259,22 @@ export function applyConsequences(
         }
 
         newState.skillPoints = Math.max(0, next);
+        break;
+      }
+
+      case 'codex': {
+        const entryId = consequence.target;
+        const shouldUnlock =
+          consequence.value === undefined ? true : Boolean(consequence.value);
+
+        if (!shouldUnlock) break;
+
+        if (!newState.unlockedCodexEntryIds.includes(entryId)) {
+          newState = {
+            ...newState,
+            unlockedCodexEntryIds: [...newState.unlockedCodexEntryIds, entryId],
+          };
+        }
         break;
       }
     }

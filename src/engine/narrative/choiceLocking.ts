@@ -1,4 +1,5 @@
 import type { GameState, Skills, ChoiceRequirement } from '@/engine/state/gameState';
+import { FACTION_SCORE_KEYS } from '@/engine/state/gameState';
 
 /**
  * A human-readable reason why a choice is locked, suitable for display in the UI.
@@ -31,10 +32,12 @@ function getRequirementLockReason(
 
     case 'faction': {
       const factionName = req.faction ?? 'unknown';
-      const factionKey = `faction${capitalize(factionName)}` as keyof GameState;
-      const current = (state[factionKey] as number) ?? 0;
+
+      const factionKey = req.faction ? FACTION_SCORE_KEYS[req.faction] : null;
+      const current = factionKey ? ((state[factionKey] as number) ?? 0) : 0;
       const needed = req.value as number;
       const met = current >= needed;
+
       return {
         label: `${capitalize(factionName)} standing ${needed}+ (yours: ${current})`,
         type: 'faction',
@@ -82,14 +85,55 @@ function getRequirementLockReason(
     case 'flag': {
       const flag = req.flag ?? 'unknown';
       const flagValue = state.storyFlags[flag];
-      const met = typeof req.value === 'boolean'
-        ? (typeof flagValue === 'boolean' ? flagValue : false) === req.value
-        : flagValue === req.value;
+
       // Use a friendlier label when possible
       const friendlyName = flag
         .replace(/([A-Z])/g, ' $1')
         .replace(/[-_]/g, ' ')
         .trim();
+
+      if (typeof req.value === 'boolean') {
+        const normalizedFlag = typeof flagValue === 'boolean' ? flagValue : false;
+        const op = req.operator ?? '==';
+        const met = op === '!=' ? normalizedFlag !== req.value : normalizedFlag === req.value;
+
+        const expectedLabel =
+          op === '!=' && req.value === true
+            ? `Must not have: ${capitalize(friendlyName)}`
+            : op === '!=' && req.value === false
+              ? `Must not have: ${capitalize(friendlyName)} = false`
+              : req.value === true
+                ? `Requires: ${capitalize(friendlyName)}`
+                : `Requires: ${capitalize(friendlyName)} = false`;
+
+        return {
+          label: met ? `${capitalize(friendlyName)}` : expectedLabel,
+          type: 'flag',
+          met,
+        };
+      }
+
+      if (typeof req.value === 'number') {
+        const current = typeof flagValue === 'number' ? flagValue : 0;
+        const needed = req.value;
+        const op = req.operator ?? '>=';
+        const met =
+          op === '>=' ? current >= needed :
+          op === '<=' ? current <= needed :
+          op === '>' ? current > needed :
+          op === '==' ? current === needed :
+          op === '!=' ? current !== needed :
+          current >= needed;
+
+        return {
+          label: `${capitalize(friendlyName)} ${op} ${needed} (yours: ${current})`,
+          type: 'flag',
+          met,
+        };
+      }
+
+      const met = flagValue === req.value;
+
       return {
         label: met ? `${capitalize(friendlyName)}` : `Requires: ${capitalize(friendlyName)}`,
         type: 'flag',
@@ -98,11 +142,49 @@ function getRequirementLockReason(
     }
 
     case 'companion': {
-      const companion = req.companion ?? 'unknown';
-      const met = state.activeCompanions.includes(companion);
+      if (!req.companion) {
+        return {
+          label: 'Companion must be in party',
+          type: 'companion',
+          met: false,
+        };
+      }
+
+      const met = state.activeCompanions.includes(req.companion);
       return {
-        label: `${capitalize(companion)} must be in party`,
+        label: `${capitalize(req.companion)} must be in party`,
         type: 'companion',
+        met,
+      };
+    }
+
+    case 'approval': {
+      if (!req.companion) {
+        return {
+          label: 'Approval requirement is missing companion id',
+          type: 'approval',
+          met: false,
+        };
+      }
+
+      const approvalKey = `companion${
+        req.companion.charAt(0).toUpperCase() + req.companion.slice(1)
+      }Approval` as keyof GameState;
+
+      const current = (state[approvalKey] as number) ?? 0;
+      const needed = req.value as number;
+      const op = req.operator ?? '>=';
+      const met =
+        op === '>=' ? current >= needed :
+        op === '<=' ? current <= needed :
+        op === '>' ? current > needed :
+        op === '==' ? current === needed :
+        op === '!=' ? current !== needed :
+        current >= needed;
+
+      return {
+        label: `${capitalize(req.companion)} approval ${needed}+ (yours: ${current})`,
+        type: 'approval',
         met,
       };
     }

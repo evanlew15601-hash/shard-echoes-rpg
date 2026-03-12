@@ -1,11 +1,37 @@
-import type { GameState, Skills, Equipment, Consequence } from './gameState';
-import { initialState } from './gameState';
+import type { GameState, Skills, Equipment, Consequence, CompanionId, DialogueLogEntry } from './gameState';
+import {
+  initialState,
+  FACTION_SCORE_KEYS,
+  MAX_ACTIVE_COMPANIONS,
+  isCompanionId,
+} from './gameState';
 import { applyConsequences } from '@/engine/narrative/consequences';
 import {
   startQuest,
   advanceQuestStage,
   completeQuest,
 } from '@/engine/narrative/quests';
+import { codexEntryIds } from '@/game-content/embervale/codex/codexIds';
+
+type DialogueLogEntryInput =
+  | {
+      kind: 'line';
+      sceneId: string;
+      speaker: string;
+      text: string;
+      background?: string;
+    }
+  | {
+      kind: 'choice';
+      sceneId: string;
+      choiceId: string;
+      text: string;
+    }
+  | {
+      kind: 'system';
+      sceneId: string;
+      text: string;
+    };
 
 export type GameAction =
   | { type: 'START_GAME' }
@@ -18,6 +44,7 @@ export type GameAction =
   | { type: 'ADJUST_MORALITY'; value: number }
   | { type: 'ADJUST_FACTION'; faction: 'emberguard' | 'scaledchoir' | 'voidwalkers'; value: number }
   | { type: 'ADJUST_COMPANION_LOYALTY'; companion: 'kael' | 'lyra' | 'thorn'; value: number }
+  | { type: 'ADJUST_COMPANION_APPROVAL'; companion: 'kael' | 'lyra' | 'thorn'; value: number }
   | { type: 'UNLOCK_SCENE'; scene: string }
   | { type: 'COMPLETE_SCENE'; scene: string }
   | { type: 'SET_STORY_FLAG'; flag: string; value: boolean | number | string }
@@ -26,13 +53,56 @@ export type GameAction =
   | { type: 'ADD_EQUIPMENT'; equipment: Equipment }
   | { type: 'EQUIP_ITEM'; item: Equipment }
   | { type: 'SET_MAIN_QUEST_PATH'; path: GameState['mainQuestPath'] }
-  | { type: 'ADD_COMPANION'; companion: string }
-  | { type: 'REMOVE_COMPANION'; companion: string }
+  | { type: 'ADD_COMPANION'; companion: CompanionId }
+  | { type: 'REMOVE_COMPANION'; companion: CompanionId }
   | { type: 'ADJUST_SKILL_POINTS'; value: number }
   | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] }
+  | { type: 'RECORD_CHOICE'; choiceId: string }
+  | { type: 'SET_INK_STORY_STATE'; storyId: string; stateJson: string }
+  | { type: 'UNLOCK_CODEX_ENTRY'; entryId: string }
+  | { type: 'UNLOCK_CODEX_ENTRIES'; entryIds: string[] }
+  | { type: 'APPEND_DIALOGUE_LOG'; entries: DialogueLogEntryInput[] }
+  | { type: 'CLEAR_DIALOGUE_LOG' }
   | { type: 'START_QUEST'; questId: string; initialStageId?: string | null }
   | { type: 'ADVANCE_QUEST_STAGE'; questId: string; stageId: string }
   | { type: 'COMPLETE_QUEST'; questId: string };
+
+function appendDialogueLog(state: GameState, entries: DialogueLogEntryInput[]): GameState {
+  if (entries.length === 0) return state;
+
+  let nextSeq = state.dialogueLogSeq ?? 0;
+  const appended: DialogueLogEntry[] = entries.map((entry) => {
+    nextSeq += 1;
+    return {
+      ...(entry as any),
+      id: `dlg_${nextSeq}`,
+      seq: nextSeq,
+    } as DialogueLogEntry;
+  });
+
+  const maxEntries = 600;
+  const nextLog = [...(state.dialogueLog ?? []), ...appended];
+  const trimmed = nextLog.length > maxEntries ? nextLog.slice(nextLog.length - maxEntries) : nextLog;
+
+  return {
+    ...state,
+    dialogueLog: trimmed,
+    dialogueLogSeq: nextSeq,
+  };
+}
+
+function getCompanionName(companion: string): string {
+  switch (companion) {
+    case 'kael':
+      return 'Kael';
+    case 'lyra':
+      return 'Lyra';
+    case 'thorn':
+      return 'Thorn';
+    default:
+      return companion;
+  }
+}
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -42,11 +112,40 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...initialState,
         gameStarted: true,
         gamePhase: 'character-creation',
+        unlockedCodexEntryIds: [
+          codexEntryIds.CONCORD,
+          codexEntryIds.WARDS,
+          codexEntryIds.THE_TRIAD,
+          codexEntryIds.SUNDERING_ECHO,
+        ],
       };
 
-    case 'LOAD_GAME':
-      // Replace the entire game state with a previously saved state
-      return action.state;
+    case 'LOAD_GAME': {
+      // Replace the entire game state with a previously saved state.
+      // Also normalize companion arrays and derived numeric fields so older/malformed saves can't break the UI.
+      const rawCompanions = Array.isArray((action.state as any).activeCompanions)
+        ? ((action.state as any).activeCompanions as string[])
+        : [];
+      const sanitized = rawCompanions.filter(isCompanionId);
+      const unique = Array.from(new Set(sanitized));
+
+      const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+        if (typeof value !== 'number' || Number.isNaN(value)) return fallback;
+        return Math.max(min, Math.min(max, value));
+      };
+
+      const stateAny = action.state as any;
+
+      return {
+        ...action.state,
+        activeCompanions: unique.slice(0, MAX_ACTIVE_COMPANIONS),
+        companionKaelApproval: clamp(stateAny.companionKaelApproval, -100, 100, 0),
+        companionLyraApproval: clamp(stateAny.companionLyraApproval, -100, 100, 0),
+        companionThornApproval: clamp(stateAny.companionThornApproval, -100, 100, 0),
+        dialogueLog: Array.isArray(stateAny.dialogueLog) ? stateAny.dialogueLog : [],
+        dialogueLogSeq: clamp(stateAny.dialogueLogSeq, 0, Number.MAX_SAFE_INTEGER, 0),
+      };
+    }
 
     case 'SET_CHARACTER_BACKGROUND':
       return { ...state, background: action.background };
@@ -82,9 +181,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'ADJUST_FACTION': {
-      const factionKey = `faction${
-        action.faction.charAt(0).toUpperCase() + action.faction.slice(1)
-      }` as keyof GameState;
+      const factionKey = FACTION_SCORE_KEYS[action.faction];
       return {
         ...state,
         [factionKey]: Math.max(
@@ -105,6 +202,34 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           Math.min(100, (state[companionKey] as number) + action.value),
         ),
       };
+    }
+
+    case 'ADJUST_COMPANION_APPROVAL': {
+      const companionKey = `companion${
+        action.companion.charAt(0).toUpperCase() + action.companion.slice(1)
+      }Approval` as keyof GameState;
+
+      const next = Math.max(
+        -100,
+        Math.min(100, (state[companionKey] as number) + action.value),
+      );
+
+      return appendDialogueLog(
+        {
+          ...state,
+          [companionKey]: next,
+        } as GameState,
+        [
+          {
+            kind: 'system',
+            sceneId: state.currentScene,
+            text:
+              action.value >= 0
+                ? `${getCompanionName(action.companion)} approves (+${action.value})`
+                : `${getCompanionName(action.companion)} disapproves (${action.value})`,
+          },
+        ],
+      );
     }
 
     case 'UNLOCK_SCENE':
@@ -131,11 +256,48 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         storyFlags: { ...state.storyFlags, [action.flag]: action.value },
       };
 
-    case 'ADJUST_HP':
+    case 'UNLOCK_CODEX_ENTRY':
+      if (state.unlockedCodexEntryIds.includes(action.entryId)) {
+        return state;
+      }
       return {
         ...state,
-        hp: Math.max(0, Math.min(state.maxHp, state.hp + action.value)),
+        unlockedCodexEntryIds: [...state.unlockedCodexEntryIds, action.entryId],
       };
+
+    case 'UNLOCK_CODEX_ENTRIES': {
+      if (action.entryIds.length === 0) return state;
+
+      const next = [...state.unlockedCodexEntryIds];
+      let changed = false;
+
+      for (const entryId of action.entryIds) {
+        if (!next.includes(entryId)) {
+          next.push(entryId);
+          changed = true;
+        }
+      }
+
+      if (!changed) return state;
+      return {
+        ...state,
+        unlockedCodexEntryIds: next,
+      };
+    }
+
+    case 'ADJUST_HP': {
+      const nextHp = Math.max(0, Math.min(state.maxHp, state.hp + action.value));
+      const died =
+        nextHp === 0 &&
+        state.hp > 0 &&
+        (state.gamePhase === 'gameplay' || state.gamePhase === 'worldmap');
+
+      return {
+        ...state,
+        hp: nextHp,
+        gamePhase: died ? 'gameover' : state.gamePhase,
+      };
+    }
 
     case 'ADJUST_SKILL':
       return {
@@ -176,14 +338,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_MAIN_QUEST_PATH':
       return { ...state, mainQuestPath: action.path };
 
-    case 'ADD_COMPANION':
-      if (!state.activeCompanions.includes(action.companion)) {
+    case 'ADD_COMPANION': {
+      if (!isCompanionId(action.companion)) return state;
+      if (state.activeCompanions.includes(action.companion)) return state;
+
+      if (state.activeCompanions.length < MAX_ACTIVE_COMPANIONS) {
         return {
           ...state,
           activeCompanions: [...state.activeCompanions, action.companion],
         };
       }
-      return state;
+
+      // If the party is full, drop the oldest companion to make room.
+      return {
+        ...state,
+        activeCompanions: [...state.activeCompanions.slice(1), action.companion],
+      };
+    }
 
     case 'REMOVE_COMPANION':
       return {
@@ -193,8 +364,73 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ),
       };
 
-    case 'APPLY_CONSEQUENCES':
-      return applyConsequences(state, action.consequences);
+    case 'APPLY_CONSEQUENCES': {
+      const nextState = applyConsequences(state, action.consequences);
+
+      const approvalEntries: DialogueLogEntryInput[] = [];
+
+      for (const consequence of action.consequences) {
+        if (consequence.type !== 'approval') continue;
+        if (!isCompanionId(consequence.target)) continue;
+
+        const delta =
+          consequence.operator === '+'
+            ? (consequence.value as number)
+            : consequence.operator === '-'
+              ? -(consequence.value as number)
+              : null;
+
+        if (typeof delta === 'number' && delta !== 0) {
+          approvalEntries.push({
+            kind: 'system',
+            sceneId: state.currentScene,
+            text:
+              delta > 0
+                ? `${getCompanionName(consequence.target)} approves (+${delta})`
+                : `${getCompanionName(consequence.target)} disapproves (${delta})`,
+          });
+        } else if (typeof consequence.value === 'number') {
+          approvalEntries.push({
+            kind: 'system',
+            sceneId: state.currentScene,
+            text: `${getCompanionName(consequence.target)} approval set to ${consequence.value}`,
+          });
+        }
+      }
+
+      return appendDialogueLog(nextState, approvalEntries);
+    }
+
+    case 'APPEND_DIALOGUE_LOG':
+      return appendDialogueLog(state, action.entries);
+
+    case 'CLEAR_DIALOGUE_LOG':
+      return {
+        ...state,
+        dialogueLog: [],
+        dialogueLogSeq: 0,
+      };
+
+    case 'RECORD_CHOICE':
+      if (state.selectedChoiceIds.includes(action.choiceId)) {
+        return state;
+      }
+      return {
+        ...state,
+        selectedChoiceIds: [...state.selectedChoiceIds, action.choiceId],
+      };
+
+    case 'SET_INK_STORY_STATE': {
+      const next = {
+        ...(state.inkStoryState ?? {}),
+        [action.storyId]: action.stateJson,
+      };
+
+      return {
+        ...state,
+        inkStoryState: next,
+      };
+    }
 
     case 'START_QUEST':
       return startQuest(state, action.questId, action.initialStageId ?? null);

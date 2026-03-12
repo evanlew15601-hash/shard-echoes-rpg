@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { useGame } from './GameProvider';
 import { ChoiceEngine } from './ChoiceEngine';
-import { Sword, Shield, Zap, Heart, Eye, Skull } from 'lucide-react';
+import { formatCheck, rollSkillCheck, skillScoreToModifier } from '@/engine/rules/checks';
+import { Sword, Shield, Zap, Eye, Skull, Users } from 'lucide-react';
 
 interface CombatAction {
   id: string;
@@ -13,7 +14,6 @@ interface CombatAction {
   type: 'attack' | 'defend' | 'shard' | 'special';
   damage?: number;
   accuracy: number;
-  cost?: number; // Stamina/Mana cost
   cooldown?: number;
   description: string;
   requirements?: {
@@ -43,67 +43,139 @@ interface CombatSystemProps {
   environment?: 'forest' | 'ruins' | 'cave' | 'citadel';
 }
 
-const playerActions: CombatAction[] = [
+type CombatantSide = 'party' | 'enemy';
+
+type StatusEffect = {
+  guardedRounds: number;
+  staggeredRounds: number;
+};
+
+type Combatant = {
+  id: string;
+  side: CombatantSide;
+  name: string;
+  maxHp: number;
+  hp: number;
+  armorClass: number;
+  speed: number;
+  actions: CombatAction[];
+  status: StatusEffect;
+  kind: 'player' | 'companion' | 'enemy';
+  companionId?: 'kael' | 'lyra' | 'thorn';
+};
+
+const basePlayerActions: CombatAction[] = [
   {
     id: 'basic-attack',
     name: 'Strike',
     type: 'attack',
     damage: 18,
-    accuracy: 90,
-    description: 'A basic weapon attack.'
+    accuracy: 80,
+    description: 'A basic weapon attack.',
   },
   {
     id: 'defend',
     name: 'Guard',
     type: 'defend',
     accuracy: 100,
-    description: 'Reduce incoming damage and gain stamina.'
+    description: 'Brace for impact, gaining AC until your next turn.',
   },
   {
     id: 'shard-blast',
     name: 'Shard Blast',
     type: 'shard',
-    damage: 25,
-    accuracy: 70,
-    cost: 20,
+    damage: 24,
+    accuracy: 75,
     cooldown: 2,
-    description: 'Channel shard energy into a devastating attack.',
+    description: 'Channel shard energy into a volatile strike.',
     requirements: {
       type: 'shard',
-      value: 'hasShardFragment'
-    }
+      value: 'hasShardFragment',
+    },
   },
   {
     id: 'precise-strike',
     name: 'Precise Strike',
     type: 'attack',
     damage: 20,
-    accuracy: 95,
-    description: 'A careful, aimed attack with high accuracy. Favored by outlanders who have learned to survive on the blade\'s edge.',
+    accuracy: 85,
+    description: 'A careful attack with improved accuracy.',
     requirements: {
       type: 'background',
-      value: 'Outlander'
-    }
+      value: 'Outlander',
+    },
+  },
+];
+
+const kaelActions: CombatAction[] = [
+  {
+    id: 'kael-strike',
+    name: 'Kael: Strike',
+    type: 'attack',
+    damage: 16,
+    accuracy: 80,
+    description: 'A disciplined Emberguard strike.',
+    companion: 'kael',
   },
   {
     id: 'kael-shield-bash',
     name: 'Kael: Shield Bash',
     type: 'special',
-    damage: 22,
-    accuracy: 85,
+    damage: 18,
+    accuracy: 75,
     cooldown: 2,
-    description: 'Kael surges forward with a brutal shield bash that staggers the foe.',
-    companion: 'kael'
+    description: 'A brutal bash that staggers the target (-AC for 1 round).',
+    companion: 'kael',
+  },
+  {
+    id: 'kael-guard',
+    name: 'Kael: Guard',
+    type: 'defend',
+    accuracy: 100,
+    description: 'Kael covers the line, raising his guard.',
+    companion: 'kael',
+  },
+];
+
+const lyraActions: CombatAction[] = [
+  {
+    id: 'lyra-shot',
+    name: 'Lyra: Shot',
+    type: 'attack',
+    damage: 14,
+    accuracy: 90,
+    description: 'A precise shot.',
+    companion: 'lyra',
   },
   {
     id: 'lyra-pin-down',
     name: 'Lyra: Pinning Shot',
     type: 'special',
-    damage: 18,
-    accuracy: 95,
+    damage: 12,
+    accuracy: 90,
     cooldown: 1,
-    description: 'Lyra looses a precise arrow that pins the enemy in place.',
-    companion: 'lyra'
+    description: 'A pinning shot that staggers the target (-AC for 1 round).',
+    companion: 'lyra',
+  },
+  {
+    id: 'lyra-guard',
+    name: 'Lyra: Take Cover',
+    type: 'defend',
+    accuracy: 100,
+    description: 'Lyra takes cover, gaining AC until her next turn.',
+    companion: 'lyra',
+  },
+];
+
+const thornActions: CombatAction[] = [
+  {
+    id: 'thorn-strike',
+    name: 'Thorn: Staff',
+    type: 'attack',
+    damage: 12,
+    accuracy: 80,
+    description: 'A blunt staff strike.',
+    companion: 'thorn',
   },
   {
     id: 'thorn-verdant-ward',
@@ -111,444 +183,786 @@ const playerActions: CombatAction[] = [
     type: 'special',
     accuracy: 100,
     cooldown: 3,
-    description:
-      'Thorn calls up a verdant ward of living growth to mend your wounds and restore stamina.',
-    companion: 'thorn'
-  }
+    description: 'A ward that restores health to the party.',
+    companion: 'thorn',
+  },
+  {
+    id: 'thorn-guard',
+    name: 'Thorn: Rooted Stance',
+    type: 'defend',
+    accuracy: 100,
+    description: 'Thorn roots in place, gaining AC until next turn.',
+    companion: 'thorn',
+  },
 ];
+
+function getEnvironmentClass(environment: CombatSystemProps['environment']) {
+  switch (environment) {
+    case 'forest':
+      return 'from-green-900/18 to-green-950/35';
+    case 'ruins':
+      return 'from-stone-800/18 to-stone-900/35';
+    case 'cave':
+      return 'from-slate-800/18 to-slate-900/35';
+    case 'citadel':
+      return 'from-blue-900/18 to-blue-950/35';
+    default:
+      return 'from-background/10 to-background/35';
+  }
+}
+
+function withDefaultStatus(partial?: Partial<StatusEffect>): StatusEffect {
+  return {
+    guardedRounds: partial?.guardedRounds ?? 0,
+    staggeredRounds: partial?.staggeredRounds ?? 0,
+  };
+}
+
+function combatantIsAlive(c: Combatant): boolean {
+  return c.hp > 0;
+}
+
+function getEffectiveAc(c: Combatant): number {
+  const guardBonus = c.status.guardedRounds > 0 ? 2 : 0;
+  const staggerPenalty = c.status.staggeredRounds > 0 ? 2 : 0;
+  return Math.max(5, c.armorClass + guardBonus - staggerPenalty);
+}
 
 export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: CombatSystemProps) {
   const { state, dispatch } = useGame();
-  const [combatEnemies, setCombatEnemies] = useState<Enemy[]>(enemies);
-  const [currentTurn, setCurrentTurn] = useState<'player' | 'enemy'>('player');
-  const [playerStamina, setPlayerStamina] = useState(100);
-  const [turnQueue, setTurnQueue] = useState<string[]>([]);
-  const [selectedAction, setSelectedAction] = useState<CombatAction | null>(null);
-  const [combatLog, setCombatLog] = useState<string[]>(['Combat begins!']);
-  const [actionCooldowns, setActionCooldowns] = useState<Record<string, number>>({});
 
-  // Derived combat stats based on skills and companions
-  const combatSkill = ChoiceEngine.getSkillBonus('combat', state);
-  const arcanaSkill = ChoiceEngine.getSkillBonus('arcana', state);
+  // Mark that the player has seen the combat tutorial at least once
+  React.useEffect(() => {
+    if (!state.storyFlags['seenCombatTutorial']) {
+      dispatch({ type: 'SET_STORY_FLAG', flag: 'seenCombatTutorial', value: true });
+    }
+  }, [state.storyFlags, dispatch]);
+
+  const combatSkillScore = ChoiceEngine.getSkillBonus('combat', state);
+  const arcanaSkillScore = ChoiceEngine.getSkillBonus('arcana', state);
+
   const hasKael = state.activeCompanions.includes('kael');
   const hasLyra = state.activeCompanions.includes('lyra');
   const hasThorn = state.activeCompanions.includes('thorn');
 
-  // Initialize turn order based on speed
-  useEffect(() => {
-    const turnOrder = ['player', ...combatEnemies.map(e => e.id)];
-    setTurnQueue(turnOrder);
-  }, [combatEnemies]);
+  const [combatants, setCombatants] = React.useState<Combatant[]>(() => {
+    const playerAc =
+      10 +
+      Math.max(0, Math.floor(combatSkillScore / 25)) +
+      (state.equipment.armor?.stats.defense ?? 0);
 
-  // Mark that the player has seen the combat tutorial at least once
-  useEffect(() => {
-    if (!state.storyFlags['seenCombatTutorial']) {
-      dispatch({
-        type: 'SET_STORY_FLAG',
-        flag: 'seenCombatTutorial',
-        value: true
+    const party: Combatant[] = [
+      {
+        id: 'party:player',
+        side: 'party',
+        kind: 'player',
+        name: state.characterName || 'You',
+        maxHp: state.maxHp,
+        hp: state.hp,
+        armorClass: playerAc,
+        speed: 10,
+        actions: basePlayerActions,
+        status: withDefaultStatus(),
+      },
+    ];
+
+    if (hasKael) {
+      const loyalty = state.companionKaelLoyalty;
+      party.push({
+        id: 'party:kael',
+        side: 'party',
+        kind: 'companion',
+        companionId: 'kael',
+        name: 'Kael',
+        maxHp: 70 + Math.floor(loyalty / 4),
+        hp: 70 + Math.floor(loyalty / 4),
+        armorClass: 13 + Math.floor(loyalty / 25),
+        speed: 10,
+        actions: kaelActions,
+        status: withDefaultStatus(),
       });
     }
-  }, [state.storyFlags, dispatch]);
 
-  // Check if combat is over
-  useEffect(() => {
-    const aliveEnemies = combatEnemies.filter(e => e.currentHp > 0);
-    if (aliveEnemies.length === 0) {
-      addToCombatLog('Victory! All enemies defeated.');
-      setTimeout(() => onCombatEnd('victory'), 2000);
-    } else if (state.hp <= 0) {
-      addToCombatLog('Defeat! You have fallen in battle.');
-      setTimeout(() => onCombatEnd('defeat'), 2000);
+    if (hasLyra) {
+      const loyalty = state.companionLyraLoyalty;
+      party.push({
+        id: 'party:lyra',
+        side: 'party',
+        kind: 'companion',
+        companionId: 'lyra',
+        name: 'Lyra',
+        maxHp: 55 + Math.floor(loyalty / 6),
+        hp: 55 + Math.floor(loyalty / 6),
+        armorClass: 12 + Math.floor(loyalty / 30),
+        speed: 14,
+        actions: lyraActions,
+        status: withDefaultStatus(),
+      });
     }
-  }, [combatEnemies, state.hp, onCombatEnd]);
 
-  const addToCombatLog = (message: string) => {
-    setCombatLog(prev => [...prev.slice(-4), message]);
-  };
+    if (hasThorn) {
+      const loyalty = state.companionThornLoyalty;
+      party.push({
+        id: 'party:thorn',
+        side: 'party',
+        kind: 'companion',
+        companionId: 'thorn',
+        name: 'Thorn',
+        maxHp: 60 + Math.floor(loyalty / 5),
+        hp: 60 + Math.floor(loyalty / 5),
+        armorClass: 12 + Math.floor(loyalty / 35),
+        speed: 9,
+        actions: thornActions,
+        status: withDefaultStatus(),
+      });
+    }
 
-  const getAvailableActions = () => {
-    return playerActions.filter(action => {
-      // Companion-specific actions only appear if that companion is active
-      if (action.companion) {
-        if (action.companion === 'kael' && !hasKael) return false;
-        if (action.companion === 'lyra' && !hasLyra) return false;
-        if (action.companion === 'thorn' && !hasThorn) return false;
+    const enemyCombatants: Combatant[] = enemies.map((enemy) => ({
+      id: `enemy:${enemy.id}`,
+      side: 'enemy',
+      kind: 'enemy',
+      name: enemy.name,
+      maxHp: enemy.maxHp,
+      hp: enemy.currentHp,
+      armorClass: 10 + Math.floor(enemy.defense / 2),
+      speed: enemy.speed,
+      actions: enemy.actions,
+      status: withDefaultStatus(),
+    }));
+
+    return [...party, ...enemyCombatants];
+  });
+
+  const [turnOrder, setTurnOrder] = React.useState<string[]>([]);
+  const [turnIndex, setTurnIndex] = React.useState(0);
+  const [round, setRound] = React.useState(1);
+  const [selectedTargetId, setSelectedTargetId] = React.useState<string | null>(null);
+  const [combatLog, setCombatLog] = React.useState<string[]>(['Combat begins.']);
+  const [cooldowns, setCooldowns] = React.useState<Record<string, number>>({});
+
+  const mountedRef = React.useRef(true);
+  const pendingTimeoutsRef = React.useRef<number[]>([]);
+  const combatEndedRef = React.useRef(false);
+  const processingEnemyRef = React.useRef(false);
+
+  React.useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+      pendingTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
+      pendingTimeoutsRef.current = [];
+    };
+  }, []);
+
+  const scheduleTimeout = React.useCallback((fn: () => void, delayMs: number) => {
+    const id = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      fn();
+    }, delayMs);
+    pendingTimeoutsRef.current.push(id);
+    return id;
+  }, []);
+
+  const addToCombatLog = React.useCallback((message: string) => {
+    setCombatLog((prev) => [...prev.slice(-6), message]);
+  }, []);
+
+  const combatantMap = React.useMemo(() => {
+    const map = new Map<string, Combatant>();
+    for (const c of combatants) map.set(c.id, c);
+    return map;
+  }, [combatants]);
+
+  const party = React.useMemo(
+    () => combatants.filter((c) => c.side === 'party'),
+    [combatants],
+  );
+
+  const enemyTeam = React.useMemo(
+    () => combatants.filter((c) => c.side === 'enemy'),
+    [combatants],
+  );
+
+  const activeCombatant = turnOrder.length > 0 ? combatantMap.get(turnOrder[turnIndex]) : undefined;
+
+  const getCooldownKey = (actorId: string, actionId: string) => `${actorId}:${actionId}`;
+
+  
+
+  const initializedRef = React.useRef(false);
+
+  const initCombat = React.useCallback(() => {
+    const order = [...combatants]
+      .map((c) => {
+        const result = rollSkillCheck(c.speed * 5, 55);
+        const initiative = result.total;
+        return { id: c.id, initiative };
+      })
+      .sort((a, b) => b.initiative - a.initiative)
+      .map((x) => x.id);
+
+    setTurnOrder(order);
+    setTurnIndex(0);
+    setRound(1);
+    setSelectedTargetId(null);
+    setCombatLog(['Combat begins.']);
+    setCooldowns({});
+
+    const first = order[0];
+    const firstCombatant = combatantMap.get(first);
+    if (firstCombatant?.side === 'party') {
+      const firstEnemy = order.find((id) => {
+        const c = combatantMap.get(id);
+        return c?.side === 'enemy' && (c?.hp ?? 0) > 0;
+      });
+      setSelectedTargetId(firstEnemy ?? null);
+    }
+  }, [combatants, combatantMap]);
+
+  React.useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+    initCombat();
+  }, [initCombat]);
+
+  const advanceTurn = React.useCallback(() => {
+    setTurnIndex((prev) => {
+      if (turnOrder.length === 0) return 0;
+
+      let next = prev + 1;
+      let nextRound = false;
+      if (next >= turnOrder.length) {
+        next = 0;
+        nextRound = true;
       }
 
-      // Check requirements
-      if (action.requirements) {
-        const { type, value } = action.requirements;
-        if (type === 'background' && state.background !== value) return false;
-        if (type === 'shard' && !state.storyFlags[value]) return false;
-      }
-      
-      // Check cooldowns
-      if (actionCooldowns[action.id] > 0) return false;
-      
-      // Check stamina/mana cost
-      if (action.cost && playerStamina < action.cost) return false;
-      
-      return true;
-    });
-  };
-
-  const executePlayerAction = (action: CombatAction) => {
-    if (currentTurn !== 'player') return;
-    
-    const target = combatEnemies.find(e => e.currentHp > 0);
-    if (!target && action.type === 'attack') return;
-
-    let damage = 0;
-    let message = '';
-
-    switch (action.type) {
-      case 'attack': {
-        const accuracyBonus = hasLyra ? 5 : 0;
-        const effectiveAccuracy = Math.min(99, action.accuracy + accuracyBonus);
-        const actorName =
-          action.companion === 'kael'
-            ? 'Kael'
-            : action.companion === 'lyra'
-            ? 'Lyra'
-            : action.companion === 'thorn'
-            ? 'Thorn'
-            : 'You';
-
-        if (Math.random() * 100 <= effectiveAccuracy) {
-          const base = action.damage || 0;
-          const skillBonus = Math.floor(combatSkill / 5); // +0 to +20
-          const companionBonus = hasKael ? 3 : 0;
-          damage = base + skillBonus + companionBonus + Math.floor(Math.random() * 4);
-          setCombatEnemies(prev => prev.map(enemy => 
-            enemy.id === target!.id 
-              ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
-              : enemy
-          ));
-          message = `${actorName} hits ${target!.name} for ${damage} damage!`;
-        } else {
-          message = `${actorName}'s attack on ${target!.name} misses!`;
-        }
-        break;
-      }
-        
-      case 'defend': {
-        const staminaGain = hasThorn ? 30 : 25;
-        setPlayerStamina(prev => Math.min(100, prev + staminaGain));
-        if (hasThorn) {
-          dispatch({ type: 'ADJUST_HP', value: 5 });
-          message = 'You center yourself and let Thorn steady your breathing, recovering stamina and a little strength.';
-        } else {
-          message = 'You raise your guard and recover stamina.';
-        }
-        break;
-      }
-        
-      case 'shard': {
-        const effectiveAccuracy = Math.min(98, action.accuracy + Math.floor(arcanaSkill / 10));
-        if (Math.random() * 100 <= effectiveAccuracy) {
-          const base = action.damage || 0;
-          const skillBonus = Math.floor(arcanaSkill / 4); // +0 to +25
-          damage = base + skillBonus + Math.floor(Math.random() * 8);
-          setCombatEnemies(prev => prev.map(enemy => 
-            enemy.id === target!.id 
-              ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
-              : enemy
-          ));
-          message = `Shard energy erupts! ${target!.name} takes ${damage} damage!`;
-        } else {
-          message = 'The shard energy fizzles out harmlessly.';
-        }
-        if (action.cost) setPlayerStamina(prev => prev - action.cost);
-        break;
+      // Skip dead combatants
+      let safety = 0;
+      while (safety < turnOrder.length) {
+        const id = turnOrder[next];
+        const c = combatantMap.get(id);
+        if (c && combatantIsAlive(c)) break;
+        next = (next + 1) % turnOrder.length;
+        safety += 1;
       }
 
-      case 'special': {
-        const actorName =
-          action.companion === 'kael'
-            ? 'Kael'
-            : action.companion === 'lyra'
-            ? 'Lyra'
-            : action.companion === 'thorn'
-            ? 'Thorn'
-            : 'You';
-
-        if (action.id === 'thorn-verdant-ward') {
-          const healBase = 15;
-          const loyaltyBonus = Math.floor(state.companionThornLoyalty / 20);
-          const healAmount = healBase + loyaltyBonus;
-          dispatch({ type: 'ADJUST_HP', value: healAmount });
-          setPlayerStamina(prev => Math.min(100, prev + 20));
-          message = `${actorName} calls up a verdant ward, restoring ${healAmount} health and bolstering your stamina.`;
-          break;
-        }
-
-        const effectiveAccuracy = Math.min(99, action.accuracy);
-        if (!target) {
-          message = `${actorName} looks for an enemy, but the battle is already over.`;
-          break;
-        }
-
-        if (Math.random() * 100 <= effectiveAccuracy) {
-          const base = action.damage || 0;
-          let loyaltyBonus = 0;
-          if (action.companion === 'kael') {
-            loyaltyBonus = Math.floor(state.companionKaelLoyalty / 20);
-          } else if (action.companion === 'lyra') {
-            loyaltyBonus = Math.floor(state.companionLyraLoyalty / 20);
+      if (nextRound) {
+        setRound((r) => r + 1);
+        setCooldowns((prevCooldowns) => {
+          const updated: Record<string, number> = {};
+          for (const [key, value] of Object.entries(prevCooldowns)) {
+            const nextValue = Math.max(0, value - 1);
+            if (nextValue > 0) updated[key] = nextValue;
           }
-          const skillBonus = Math.floor(combatSkill / 6);
-          damage = base + loyaltyBonus + skillBonus + Math.floor(Math.random() * 5);
+          return updated;
+        });
+        setCombatants((prevCombatants) =>
+          prevCombatants.map((c) => ({
+            ...c,
+            status: {
+              guardedRounds: Math.max(0, c.status.guardedRounds - 1),
+              staggeredRounds: Math.max(0, c.status.staggeredRounds - 1),
+            },
+          })),
+        );
+      }
 
-          setCombatEnemies(prev =>
-            prev.map(enemy =>
-              enemy.id === target.id
-                ? { ...enemy, currentHp: Math.max(0, enemy.currentHp - damage) }
-                : enemy
-            )
-          );
-          message = `${actorName} unleashes a signature maneuver on ${target.name}, dealing ${damage} damage!`;
-        } else {
-          message = `${actorName}'s special maneuver fails to connect with ${target.name}.`;
-        }
-        break;
+      const upcoming = combatantMap.get(turnOrder[next]);
+      if (upcoming?.side === 'party') {
+        const firstEnemy = turnOrder.find((id) => {
+          const c = combatantMap.get(id);
+          return c?.side === 'enemy' && (c?.hp ?? 0) > 0;
+        });
+        setSelectedTargetId(firstEnemy ?? null);
+      } else {
+        setSelectedTargetId(null);
+      }
+
+      return next;
+    });
+  }, [combatantMap, turnOrder]);
+
+  const updateCombatant = React.useCallback((id: string, updater: (c: Combatant) => Combatant) => {
+    setCombatants((prev) => prev.map((c) => (c.id === id ? updater(c) : c)));
+  }, []);
+
+  const applyDamage = React.useCallback(
+    (targetId: string, amount: number) => {
+      updateCombatant(targetId, (c) => ({ ...c, hp: Math.max(0, c.hp - amount) }));
+      if (targetId === 'party:player') {
+        dispatch({ type: 'ADJUST_HP', value: -amount });
+      }
+    },
+    [dispatch, updateCombatant],
+  );
+
+  const applyHeal = React.useCallback(
+    (targetId: string, amount: number) => {
+      updateCombatant(targetId, (c) => ({ ...c, hp: Math.min(c.maxHp, c.hp + amount) }));
+      if (targetId === 'party:player') {
+        dispatch({ type: 'ADJUST_HP', value: amount });
+      }
+    },
+    [dispatch, updateCombatant],
+  );
+
+  const weaponAttackBonus = state.equipment.weapon?.stats.attack ?? 0;
+
+  const getActorAttackModifier = React.useCallback(
+    (actor: Combatant, action: CombatAction): number => {
+      if (action.type === 'shard') {
+        return skillScoreToModifier(arcanaSkillScore);
+      }
+
+      if (actor.kind === 'player') {
+        return skillScoreToModifier(combatSkillScore) + weaponAttackBonus;
+      }
+
+      if (actor.companionId === 'kael') {
+        return 3 + Math.floor(state.companionKaelLoyalty / 25);
+      }
+      if (actor.companionId === 'lyra') {
+        return 3 + Math.floor(state.companionLyraLoyalty / 30);
+      }
+      if (actor.companionId === 'thorn') {
+        return 2 + Math.floor(state.companionThornLoyalty / 35);
+      }
+
+      // Enemy
+      return 2 + Math.floor(actor.speed / 4);
+    },
+    [
+      arcanaSkillScore,
+      combatSkillScore,
+      weaponAttackBonus,
+      state.companionKaelLoyalty,
+      state.companionLyraLoyalty,
+      state.companionThornLoyalty,
+    ],
+  );
+
+  const resolveAttack = React.useCallback(
+    (actor: Combatant, action: CombatAction, target: Combatant) => {
+      const targetAc = getEffectiveAc(target);
+      const accuracyBonus = Math.floor((action.accuracy - 75) / 10);
+      const attackMod = getActorAttackModifier(actor, action) + accuracyBonus;
+
+      const check = rollSkillCheck(10 + attackMod * 10, targetAc);
+      const hit = check.success;
+
+      if (!hit) {
+        addToCombatLog(`${actor.name} misses ${target.name}. (${formatCheck(check)})`);
+        return;
+      }
+
+      const baseDamage = action.damage ?? 10;
+      const variance = Math.floor(Math.random() * 4);
+      const damage = Math.max(1, baseDamage + Math.floor(attackMod / 2) + variance);
+
+      applyDamage(target.id, damage);
+      addToCombatLog(`${actor.name} hits ${target.name} for ${damage}. (${formatCheck(check)})`);
+
+      if (action.id === 'kael-shield-bash' || action.id === 'lyra-pin-down') {
+        updateCombatant(target.id, (c) => ({
+          ...c,
+          status: { ...c.status, staggeredRounds: Math.max(c.status.staggeredRounds, 1) },
+        }));
+        addToCombatLog(`${target.name} is staggered.`);
+      }
+    },
+    [addToCombatLog, applyDamage, getActorAttackModifier, updateCombatant],
+  );
+
+  const resolveDefend = React.useCallback(
+    (actor: Combatant) => {
+      updateCombatant(actor.id, (c) => ({
+        ...c,
+        status: { ...c.status, guardedRounds: Math.max(c.status.guardedRounds, 1) },
+      }));
+      addToCombatLog(`${actor.name} takes a guarded stance.`);
+    },
+    [addToCombatLog, updateCombatant],
+  );
+
+  const resolveThornWard = React.useCallback(() => {
+    const base = 8;
+    const bonus = Math.floor(state.companionThornLoyalty / 20);
+    const amount = base + bonus;
+
+    for (const member of party) {
+      if (member.hp <= 0) continue;
+      applyHeal(member.id, amount);
+    }
+
+    addToCombatLog(`Thorn restores the party (+${amount} HP).`);
+  }, [addToCombatLog, applyHeal, party, state.companionThornLoyalty]);
+
+  const canUseAction = (actor: Combatant, action: CombatAction): boolean => {
+    const cd = cooldowns[getCooldownKey(actor.id, action.id)] ?? 0;
+    if (cd > 0) return false;
+
+    if (action.requirements) {
+      const { type, value } = action.requirements;
+      if (type === 'background' && state.background !== value) return false;
+      if (type === 'shard' && state.storyFlags[value] !== true) return false;
+    }
+
+    return true;
+  };
+
+  const endCombat = React.useCallback(
+    (result: 'victory' | 'defeat' | 'escape') => {
+      if (combatEndedRef.current) return;
+      combatEndedRef.current = true;
+      scheduleTimeout(() => onCombatEnd(result), 700);
+    },
+    [onCombatEnd, scheduleTimeout],
+  );
+
+  React.useEffect(() => {
+    if (combatEndedRef.current) return;
+
+    const anyEnemyAlive = enemyTeam.some((e) => e.hp > 0);
+    if (!anyEnemyAlive) {
+      addToCombatLog('Victory.');
+      endCombat('victory');
+      return;
+    }
+
+    const player = combatantMap.get('party:player');
+    if (player && player.hp <= 0) {
+      addToCombatLog('Defeat.');
+      endCombat('defeat');
+    }
+  }, [addToCombatLog, combatantMap, enemyTeam, endCombat]);
+
+  const handlePartyAction = (actionId: string) => {
+    if (!activeCombatant || activeCombatant.side !== 'party') return;
+    if (combatEndedRef.current) return;
+
+    const action = activeCombatant.actions.find((a) => a.id === actionId);
+    if (!action) return;
+    if (!canUseAction(activeCombatant, action)) return;
+
+    if ((action.type === 'attack' || action.type === 'shard' || action.type === 'special') && !selectedTargetId) {
+      if (action.id !== 'thorn-verdant-ward') {
+        return;
       }
     }
 
-    addToCombatLog(message);
-    
-    // Apply cooldown
+    if (action.type === 'defend') {
+      resolveDefend(activeCombatant);
+    } else if (action.type === 'special' && action.id === 'thorn-verdant-ward') {
+      resolveThornWard();
+    } else {
+      const target = selectedTargetId ? combatantMap.get(selectedTargetId) : undefined;
+      if (!target) return;
+      resolveAttack(activeCombatant, action, target);
+    }
+
     if (action.cooldown) {
-      setActionCooldowns(prev => ({ ...prev, [action.id]: action.cooldown! }));
+      setCooldowns((prev) => ({
+        ...prev,
+        [getCooldownKey(activeCombatant.id, action.id)]: action.cooldown!,
+      }));
     }
 
-    // Switch to enemy turn
-    setCurrentTurn('enemy');
-    setSelectedAction(null);
-    
-    // Process enemy turn after delay
-    setTimeout(processEnemyTurn, 1500);
-  };
-
-  const processEnemyTurn = () => {
-    const aliveEnemies = combatEnemies.filter(e => e.currentHp > 0);
-    if (aliveEnemies.length === 0) return;
-
-    aliveEnemies.forEach((enemy, index) => {
-      setTimeout(() => {
-        const enemyAction = enemy.actions[Math.floor(Math.random() * enemy.actions.length)];
-        let damage = 0;
-        let message = '';
-
-        if (enemyAction.type === 'attack') {
-          if (Math.random() * 100 <= enemyAction.accuracy) {
-            const base = enemyAction.damage || enemy.attack;
-            const variance = Math.floor(Math.random() * 3);
-            let rawDamage = Math.max(1, Math.floor(base * 0.7) + variance);
-
-            // Mitigate damage based on your combat skill and active companions
-            const defenseFromSkill = Math.floor(combatSkill / 15); // up to ~6 at high skill
-            const companionMitigation = (hasKael ? 2 : 0) + (hasThorn ? 1 : 0);
-            let finalDamage = rawDamage - defenseFromSkill - companionMitigation;
-            finalDamage = Math.max(1, finalDamage);
-
-            dispatch({ type: 'ADJUST_HP', value: -finalDamage });
-            message = `${enemy.name} attacks you for ${finalDamage} damage!`;
-          } else {
-            message = `${enemy.name}'s attack misses!`;
-          }
-        }
-
-        addToCombatLog(message);
-        
-        // Return to player turn after last enemy
-        if (index === aliveEnemies.length - 1) {
-          setTimeout(() => {
-            setCurrentTurn('player');
-            // Reduce cooldowns
-            setActionCooldowns(prev => {
-              const updated = { ...prev };
-              Object.keys(updated).forEach(key => {
-                updated[key] = Math.max(0, updated[key] - 1);
-              });
-              return updated;
-            });
-          }, 1000);
-        }
-      }, index * 800);
-    });
+    advanceTurn();
   };
 
   const attemptEscape = () => {
-    if (Math.random() < 0.7) {
-      addToCombatLog('You successfully escape from combat!');
-      setTimeout(() => onCombatEnd('escape'), 1500);
-    } else {
-      addToCombatLog('Escape failed! The enemies block your path.');
-      setCurrentTurn('enemy');
-      setTimeout(processEnemyTurn, 1000);
+    if (!activeCombatant || activeCombatant.id !== 'party:player') return;
+    if (combatEndedRef.current) return;
+
+    const check = rollSkillCheck(combatSkillScore, 60);
+    const success = check.success;
+
+    addToCombatLog(success ? `Escape succeeded. (${formatCheck(check)})` : `Escape failed. (${formatCheck(check)})`);
+    if (success) {
+      endCombat('escape');
+      return;
     }
+
+    advanceTurn();
   };
 
-  const getEnvironmentClass = () => {
-    switch (environment) {
-      case 'forest': return 'from-green-900/30 to-green-950/50';
-      case 'ruins': return 'from-stone-800/30 to-stone-900/50';
-      case 'cave': return 'from-slate-800/30 to-slate-900/50';
-      case 'citadel': return 'from-blue-900/30 to-blue-950/50';
-      default: return 'from-background/30 to-background/50';
+  const runEnemyTurn = React.useCallback(() => {
+    if (!activeCombatant || activeCombatant.side !== 'enemy') return;
+    if (combatEndedRef.current) return;
+    if (processingEnemyRef.current) return;
+
+    processingEnemyRef.current = true;
+
+    scheduleTimeout(() => {
+      processingEnemyRef.current = false;
+      if (!activeCombatant || activeCombatant.side !== 'enemy') return;
+      if (combatEndedRef.current) return;
+
+      const aliveTargets = party.filter((p) => p.hp > 0);
+      const target = aliveTargets[Math.floor(Math.random() * aliveTargets.length)];
+      const action = activeCombatant.actions[Math.floor(Math.random() * activeCombatant.actions.length)];
+
+      if (!target) {
+        advanceTurn();
+        return;
+      }
+
+      if (action.type === 'defend') {
+        resolveDefend(activeCombatant);
+      } else {
+        resolveAttack(activeCombatant, action, target);
+      }
+
+      advanceTurn();
+    }, 600);
+  }, [activeCombatant, advanceTurn, party, resolveAttack, resolveDefend, scheduleTimeout]);
+
+  React.useEffect(() => {
+    if (activeCombatant?.side === 'enemy') {
+      runEnemyTurn();
     }
+  }, [activeCombatant?.id, activeCombatant?.side, runEnemyTurn]);
+
+  const renderTurnBadge = (id: string) => {
+    const c = combatantMap.get(id);
+    if (!c) return null;
+
+    const isActive = id === activeCombatant?.id;
+    const muted = c.hp <= 0;
+
+    return (
+      <div
+        key={id}
+        className={`px-2 py-1 rounded-md border text-[11px] flex items-center gap-2 ${
+          isActive
+            ? 'border-primary/60 bg-primary/10 text-foreground'
+            : 'border-border/50 bg-card/40 text-muted-foreground'
+        } ${muted ? 'opacity-40' : ''}`}
+      >
+        <span className="truncate max-w-[8rem]">{c.name}</span>
+        <span className="text-muted-foreground">{c.side === 'party' ? 'P' : 'E'}</span>
+      </div>
+    );
   };
+
+  const availableActions = activeCombatant?.side === 'party'
+    ? activeCombatant.actions
+    : [];
 
   return (
-    <div className="game-screen atmospheric-background">
-      
-      {/* Combat Background Effects */}
+    <div className="game-screen">
       <div className="game-background">
-        <div className={`absolute inset-0 bg-gradient-to-b ${getEnvironmentClass()}`} />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/10 to-background/80" />
+        <div className={`absolute inset-0 bg-gradient-to-b ${getEnvironmentClass(environment)}`} />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/10 to-background/85" />
       </div>
       <div className="game-vignette" />
       <div className="game-letterbox" />
-      
-      {/* Combat Header */}
-      <div className="game-content pt-6 px-4 sm:px-6 lg:px-8">
-        <Card className="bg-card/95 backdrop-blur-sm border-destructive/30 shadow-deep">
-          <div className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="heading-scene text-destructive">Combat</h2>
-              <Badge variant="destructive">Turn: {currentTurn === 'player' ? 'Your Turn' : 'Enemy Turn'}</Badge>
+
+      <div className="game-content pt-6 pb-24 space-y-4">
+        <Card className="bg-card/92 border border-border/60 shadow-deep">
+          <div className="p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base sm:text-lg font-semibold tracking-wide">Combat</h2>
+                <p className="text-xs text-muted-foreground">Turn-based party encounter</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-xs">Round {round}</Badge>
+                <Badge variant="secondary" className="text-xs">
+                  {activeCombatant ? `${activeCombatant.name}'s turn` : '...'}
+                </Badge>
+              </div>
             </div>
 
-            {/* Lightweight tutorial hint (only shown once) */}
-            {!state.storyFlags['seenCombatTutorial'] && (
-              <p className="text-xs text-muted-foreground">
-                Use <span className="font-semibold">attacks</span> to damage foes,{" "}
-                <span className="font-semibold">Guard</span> to recover stamina, and{" "}
-                <span className="font-semibold">Shard</span> abilities when you have shard power or fragments. You can always{" "}
-                <span className="font-semibold">attempt to escape</span> if the fight turns against you.
-              </p>
-            )}
-            
-            {/* Player Status */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <Heart className="w-4 h-4 text-destructive" />
-                  <span className="text-sm font-medium">Health: {state.hp}/100</span>
-                </div>
-                <Progress value={state.hp} className="h-2" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <Zap className="w-4 h-4 text-primary" />
-                  <span className="text-sm font-medium">Stamina: {playerStamina}/100</span>
-                </div>
-                <Progress value={playerStamina} className="h-2" />
-              </div>
+            <div className="flex flex-wrap gap-1.5">
+              {turnOrder.map(renderTurnBadge)}
             </div>
           </div>
         </Card>
-      </div>
 
-      {/* Enemies Display */}
-      <div className="game-content pt-4 pb-32">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
-          {combatEnemies.map(enemy => (
-            <Card key={enemy.id} className={`bg-card/90 backdrop-blur-sm border-2 ${
-              enemy.currentHp > 0 ? 'border-destructive/40' : 'border-muted/40 opacity-50'
-            }`}>
-              <div className="p-4 space-y-3">
-                <div className="text-center">
-                  <h3 className="font-bold text-lg">{enemy.name}</h3>
-                  {enemy.currentHp <= 0 && (
-                    <Badge variant="outline" className="mt-1">
-                      <Skull className="w-3 h-3 mr-1" />
-                      Defeated
-                    </Badge>
-                  )}
-                </div>
-                
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Heart className="w-4 h-4 text-destructive" />
-                    <span className="text-sm">HP: {enemy.currentHp}/{enemy.maxHp}</span>
-                  </div>
-                  <Progress value={(enemy.currentHp / enemy.maxHp) * 100} className="h-2" />
-                </div>
-                
-                <div className="text-xs text-muted-foreground space-y-1">
-                  <div className="flex justify-between">
-                    <span>Attack: {enemy.attack}</span>
-                    <span>Defense: {enemy.defense}</span>
-                  </div>
-                </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Party */}
+          <Card className="bg-card/92 border border-border/60 shadow-deep lg:col-span-1">
+            <div className="p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Party</h3>
+                <Badge variant="outline" className="text-[11px]">AC matters</Badge>
               </div>
-            </Card>
-          ))}
+
+              <div className="space-y-3">
+                {party.map((member) => {
+                  const isActive = member.id === activeCombatant?.id;
+                  const effectiveAc = getEffectiveAc(member);
+
+                  return (
+                    <div
+                      key={member.id}
+                      className={`rounded-md border p-3 ${
+                        isActive ? 'border-primary/60 bg-primary/5' : 'border-border/50 bg-card/40'
+                      } ${member.hp <= 0 ? 'opacity-50' : ''}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium truncate">{member.name}</span>
+                        <span className="text-xs text-muted-foreground">AC {effectiveAc}</span>
+                      </div>
+                      <div className="mt-2">
+                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                          <span>HP</span>
+                          <span>{member.hp}/{member.maxHp}</span>
+                        </div>
+                        <Progress value={(member.hp / member.maxHp) * 100} className="h-2 bg-muted" />
+                      </div>
+                      {(member.status.guardedRounds > 0 || member.status.staggeredRounds > 0) && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {member.status.guardedRounds > 0 && (
+                            <Badge variant="secondary" className="text-[10px]">Guarded</Badge>
+                          )}
+                          {member.status.staggeredRounds > 0 && (
+                            <Badge variant="secondary" className="text-[10px]">Staggered</Badge>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </Card>
+
+          {/* Enemies */}
+          <Card className="bg-card/92 border border-border/60 shadow-deep lg:col-span-2">
+            <div className="p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Enemies</h3>
+                {activeCombatant?.side === 'party' && (
+                  <span className="text-xs text-muted-foreground">Select a target</span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {enemyTeam.map((enemy) => {
+                  const selected = enemy.id === selectedTargetId;
+                  const isTargetable = activeCombatant?.side === 'party' && enemy.hp > 0;
+
+                  return (
+                    <button
+                      key={enemy.id}
+                      type="button"
+                      className={`text-left rounded-md border p-3 transition-colors ${
+                        selected ? 'border-primary/60 bg-primary/5' : 'border-border/50 bg-card/40'
+                      } ${enemy.hp <= 0 ? 'opacity-50' : ''} ${isTargetable ? 'hover:border-border/80' : 'cursor-default'}`}
+                      onClick={() => {
+                        if (!isTargetable) return;
+                        setSelectedTargetId(enemy.id);
+                      }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">{enemy.name}</span>
+                        <span className="text-xs text-muted-foreground">AC {getEffectiveAc(enemy)}</span>
+                      </div>
+                      <div className="mt-2">
+                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                          <span>HP</span>
+                          <span>{enemy.hp}/{enemy.maxHp}</span>
+                        </div>
+                        <Progress value={(enemy.hp / enemy.maxHp) * 100} className="h-2 bg-muted" />
+                      </div>
+                      {enemy.hp <= 0 && (
+                        <div className="mt-2">
+                          <Badge variant="outline" className="text-[11px]">
+                            <Skull className="w-3 h-3 mr-1" />
+                            Down
+                          </Badge>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Card>
         </div>
       </div>
 
-      {/* Combat Actions */}
-      {currentTurn === 'player' && (
+      {/* Actions */}
+      {activeCombatant?.side === 'party' && (
         <div className="dialogue-layer">
-          <Card className="bg-card/95 backdrop-blur-sm border-primary/30 shadow-deep max-w-4xl mx-auto pointer-events-auto">
-            <div className="p-6 space-y-4">
-              <h3 className="font-bold text-lg text-center">Choose Your Action</h3>
-              
+          <Card className="bg-card/92 border border-border/60 shadow-deep max-w-5xl mx-auto pointer-events-auto">
+            <div className="p-4 sm:p-6 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Actions</h3>
+                <div className="flex items-center gap-2">
+                  {activeCombatant.id === 'party:player' && (
+                    <Button variant="outline" size="sm" onClick={attemptEscape}>
+                      <Eye className="w-4 h-4 mr-2" />
+                      Escape
+                    </Button>
+                  )}
+                  <Badge variant="outline" className="text-[11px]">
+                    {activeCombatant.kind === 'player'
+                      ? ChoiceEngine.getChoiceDescription('combat', state)
+                      : activeCombatant.companionId === 'kael'
+                      ? `Loyalty ${state.companionKaelLoyalty}`
+                      : activeCombatant.companionId === 'lyra'
+                      ? `Loyalty ${state.companionLyraLoyalty}`
+                      : activeCombatant.companionId === 'thorn'
+                      ? `Loyalty ${state.companionThornLoyalty}`
+                      : ''}
+                  </Badge>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {getAvailableActions().map(action => {
-                  const Icon = action.type === 'attack' ? Sword : 
-                             action.type === 'defend' ? Shield :
-                             action.type === 'shard' ? Zap : Eye;
-                  
+                {availableActions.map((action) => {
+                  const Icon =
+                    action.type === 'attack'
+                      ? Sword
+                      : action.type === 'defend'
+                      ? Shield
+                      : action.type === 'shard'
+                      ? Zap
+                      : Users;
+
+                  const isTargetedAction = action.type === 'attack' || action.type === 'shard' || (action.type === 'special' && action.id !== 'thorn-verdant-ward');
+                  const disabled =
+                    combatEndedRef.current ||
+                    (isTargetedAction && !selectedTargetId) ||
+                    !canUseAction(activeCombatant, action);
+
+                  const cd = cooldowns[getCooldownKey(activeCombatant.id, action.id)] ?? 0;
+
                   return (
                     <Button
                       key={action.id}
                       variant="outline"
                       className="h-auto p-4 flex flex-col items-center gap-2 text-center"
-                      onClick={() => executePlayerAction(action)}
-                      disabled={currentTurn !== 'player'}
+                      disabled={disabled}
+                      onClick={() => handlePartyAction(action.id)}
+                      title={action.description}
                     >
                       <Icon className="w-5 h-5" />
-                      <span className="font-medium">{action.name}</span>
-                      {action.cost && (
-                        <Badge variant="secondary" className="text-xs">
-                          Cost: {action.cost}
+                      <span className="font-medium text-sm">{action.name}</span>
+                      {cd > 0 && (
+                        <Badge variant="secondary" className="text-[11px]">
+                          CD {cd}
                         </Badge>
                       )}
                     </Button>
                   );
                 })}
-                
-                <Button
-                  variant="outline"
-                  className="h-auto p-4 flex flex-col items-center gap-2 border-muted-foreground/30"
-                  onClick={attemptEscape}
-                >
-                  <Eye className="w-5 h-5" />
-                  <span className="font-medium">Escape</span>
-                  <span className="text-xs text-muted-foreground">70% chance</span>
-                </Button>
+              </div>
+
+              <div className="pt-3 border-t border-border/40">
+                <h4 className="text-xs font-semibold text-muted-foreground mb-2">Log</h4>
+                <div className="space-y-1 text-xs max-h-28 overflow-y-auto pr-1">
+                  {combatLog.map((line, idx) => (
+                    <p key={idx} className="text-muted-foreground">{line}</p>
+                  ))}
+                </div>
               </div>
             </div>
           </Card>
         </div>
       )}
-
-      {/* Combat Log */}
-      <div className="fixed top-4 right-4 w-80 z-30">
-        <Card className="bg-card/90 backdrop-blur-sm border-border/30">
-          <div className="p-4">
-            <h4 className="font-semibold mb-2 text-sm">Combat Log</h4>
-            <div className="space-y-1 text-xs max-h-32 overflow-y-auto">
-              {combatLog.map((log, index) => (
-                <p key={index} className="text-muted-foreground">{log}</p>
-              ))}
-            </div>
-          </div>
-        </Card>
-      </div>
     </div>
   );
 }

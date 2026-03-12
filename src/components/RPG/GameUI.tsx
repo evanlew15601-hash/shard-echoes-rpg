@@ -3,25 +3,28 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
-import { Heart, Sword, Eye, Users, Map, Settings, Star } from 'lucide-react';
+import { Heart, Sword, Eye, Users, Map, Settings, Star, MessageCircle, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PartyManager } from './PartyManager';
-import portrait01 from '@/assets/portrait-01.jpg';
-import portrait02 from '@/assets/portrait-02.jpg';
-import portrait03 from '@/assets/portrait-03.jpg';
-import portrait04 from '@/assets/portrait-04.jpg';
-import portrait05 from '@/assets/portrait-05.jpg';
-import portrait06 from '@/assets/portrait-06.jpg';
-import portrait07 from '@/assets/portrait-07.jpg';
-import portrait08 from '@/assets/portrait-08.jpg';
-import portrait09 from '@/assets/portrait-09.jpg';
-import portrait10 from '@/assets/portrait-10.jpg';
-import portrait11 from '@/assets/portrait-11.jpg';
-import portrait12 from '@/assets/portrait-12.jpg';
+import { CompanionChatDialog } from './CompanionChatDialog';
+import portrait01 from '@/assets/portraits/portrait-01.svg';
+import portrait02 from '@/assets/portraits/portrait-02.svg';
+import portrait03 from '@/assets/portraits/portrait-03.svg';
+import portrait04 from '@/assets/portraits/portrait-04.svg';
+import portrait05 from '@/assets/portraits/portrait-05.svg';
+import portrait06 from '@/assets/portraits/portrait-06.svg';
+import portrait07 from '@/assets/portraits/portrait-07.svg';
+import portrait08 from '@/assets/portraits/portrait-08.svg';
+import portrait09 from '@/assets/portraits/portrait-09.svg';
+import portrait10 from '@/assets/portraits/portrait-10.svg';
+import portrait11 from '@/assets/portraits/portrait-11.svg';
+import portrait12 from '@/assets/portraits/portrait-12.svg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
 import { getQuestDefinition } from '@/game-content/embervale/quests/quests';
 import { DisplaySettingsDialog } from './DisplaySettingsDialog';
 import { useUISettings } from './UISettingsContext';
+import { JournalDialog } from './JournalDialog';
+import { toast } from '@/components/ui/sonner';
 
 const portraitOptions = [
   portrait01, portrait02, portrait03, portrait04, portrait05, portrait06,
@@ -31,8 +34,31 @@ const portraitOptions = [
 export function GameUI() {
   const { state, dispatch } = useGame();
   const [showPartyManager, setShowPartyManager] = React.useState(false);
+  const [showCompanionChat, setShowCompanionChat] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
+  const [showJournal, setShowJournal] = React.useState(false);
   const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
+
+  const lastToastedSeqRef = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (lastToastedSeqRef.current === null) {
+      lastToastedSeqRef.current = state.dialogueLogSeq;
+      return;
+    }
+
+    if (state.dialogueLogSeq <= lastToastedSeqRef.current) return;
+    lastToastedSeqRef.current = state.dialogueLogSeq;
+
+    const last = state.dialogueLog[state.dialogueLog.length - 1];
+    if (!last || last.kind !== 'system') return;
+
+    const match = last.text.match(/^(Kael|Lyra|Thorn) (approves|disapproves)/);
+    if (!match) return;
+
+    toast(`${match[1]} ${match[2]}`, {
+      description: last.text,
+    });
+  }, [state.dialogueLog, state.dialogueLogSeq]);
 
   // Subtle path / faction theming for the HUD
   let hudTheme: 'emberguard' | 'scaledchoir' | 'voidwalker' | null = null;
@@ -62,6 +88,15 @@ export function GameUI() {
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
     state.storyFlags['tutorial-completed'] === true;
+
+  const companionChatAvailable =
+    state.gamePhase === 'gameplay' &&
+    state.currentScene === 'thornwall-village' &&
+    (state.storyFlags.kaelJoined === true ||
+      state.storyFlags.lyraJoined === true ||
+      state.storyFlags.lyraMet === true ||
+      state.storyFlags.thornJoined === true ||
+      state.storyFlags.thornMet === true);
 
   // Quest tracking for tutorial/early-game content
   const woundrootEngineCompleted = state.quests.completed.includes(
@@ -311,19 +346,25 @@ export function GameUI() {
         <PartyManager onClose={() => setShowPartyManager(false)} />
       )}
 
+      <CompanionChatDialog
+        open={showCompanionChat}
+        onOpenChange={setShowCompanionChat}
+      />
+
       <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
+      <JournalDialog open={showJournal} onOpenChange={setShowJournal} />
 
       <div className={`hud-layer ${hudThemeClass}`}>
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
           {/* Character Info Panel */}
-          <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
+          <Card className="bg-card/92 border border-border/60 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
             <div className="p-2 md:p-4 space-y-2 md:space-y-3">
               {/* Character Name & Portrait */}
               <div className="flex items-center gap-2 md:gap-3">
                 {/* Character Portrait */}
                 {state.characterPortrait !== undefined && (
                   <div
-                    className="w-12 h-12 rounded-lg border-2 border-primary/30 bg-cover bg-center pixel-perfect flex-shrink-0"
+                    className="w-12 h-12 rounded-lg border border-border/60 bg-cover bg-center flex-shrink-0"
                     style={{
                       backgroundImage: `url(${portraitOptions[state.characterPortrait] || portraitOptions[0]})`,
                       backgroundSize: 'cover',
@@ -337,7 +378,7 @@ export function GameUI() {
                     {state.characterName || 'Wanderer'}
                   </h3>
                   <p className="text-[10px] md:text-xs text-muted-foreground truncate">
-                    {state.background?.replace(/([A-Z])/g, ' $1').trim() || 'Unknown'}
+                    {GameHelpers.getBackgroundLabel(state.background)}
                   </p>
                 </div>
 
@@ -404,6 +445,23 @@ export function GameUI() {
               <Button
                 variant="dialogue"
                 size="icon"
+                onClick={() => setShowJournal(true)}
+                className="shadow-deep"
+              >
+                <BookOpen className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="dialogue"
+                size="icon"
+                onClick={() => setShowCompanionChat(true)}
+                className="shadow-deep"
+                disabled={!companionChatAvailable}
+              >
+                <MessageCircle className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="dialogue"
+                size="icon"
                 onClick={() => setShowSettings(true)}
                 className="shadow-deep"
               >
@@ -412,7 +470,7 @@ export function GameUI() {
             </div>
 
             {/* Faction Standing, Quests & Party (Compact) */}
-            <Card className="bg-card/90 backdrop-blur-sm border-primary/20 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[220px]">
+            <Card className="bg-card/92 border border-border/60 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[220px]">
               <div className="p-2 md:p-4 space-y-2">
                 {/* Factions */}
                 <div className="flex items-center gap-1 md:gap-2 mb-2">

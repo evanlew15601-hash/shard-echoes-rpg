@@ -2,6 +2,7 @@ import type { GameState } from '@/engine/state/gameState';
 import type { SaveGame, SaveMeta } from './saveTypes';
 import { SAVE_VERSION } from './saveTypes';
 import { migrateSave } from './saveMigration';
+import { SaveGameSchema } from './saveSchema';
 
 export interface SaveManagerAdapter {
   loadSlot(slotId: string): Promise<SaveGame | null>;
@@ -57,17 +58,12 @@ export function decodeSave(raw: string): SaveGame {
     throw new Error('Invalid save data: not valid JSON');
   }
 
-  const candidate = parsed as SaveGame;
-
-  if (!candidate || typeof candidate !== 'object') {
-    throw new Error('Invalid save data: malformed object');
-  }
-
-  if (!candidate.meta || typeof candidate.meta !== 'object') {
-    throw new Error('Invalid save data: missing metadata');
+  const validated = SaveGameSchema.safeParse(parsed);
+  if (!validated.success) {
+    throw new Error('Invalid save data: failed schema validation');
   }
 
   // Delegate version handling to migrateSave, which will either return an
   // upgraded SaveGame or throw if unsupported.
-  return migrateSave(candidate);
+  return migrateSave(validated.data as SaveGame);
 }
