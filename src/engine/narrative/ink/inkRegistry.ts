@@ -1,11 +1,19 @@
 import embervaleMain from '@/game-content/embervale/story/compiled/embervale_main.json';
 import thornwallHub from '@/game-content/embervale/story/compiled/thornwall_hub.json';
+import companionKael from '@/game-content/embervale/story/compiled/companion_kael.json';
+import companionLyra from '@/game-content/embervale/story/compiled/companion_lyra.json';
 
-export type InkStoryId = 'embervale_main' | 'thornwall_hub';
+export type InkStoryId =
+  | 'embervale_main'
+  | 'thornwall_hub'
+  | 'companion_kael'
+  | 'companion_lyra';
 
 export const inkStories: Record<InkStoryId, unknown> = {
   embervale_main: embervaleMain as unknown,
   thornwall_hub: thornwallHub as unknown,
+  companion_kael: companionKael as unknown,
+  companion_lyra: companionLyra as unknown,
 };
 
 export function getInkStoryContent(storyId: string): unknown | undefined {

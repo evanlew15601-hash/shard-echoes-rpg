@@ -37,6 +37,16 @@ const TutorialEndingYaml: React.ComponentType = () =>
     sceneId: sceneIds.TUTORIAL_ENDING,
   });
 
+const CompanionKaelYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.COMPANION_KAEL,
+  });
+
+const CompanionLyraYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.COMPANION_LYRA,
+  });
+
 export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   // YAML-driven scenes
   [sceneIds.PROLOGUE_AWAKENING]: PrologueAwakeningYaml,
@@ -44,6 +54,8 @@ export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   [sceneIds.VILLAGE_QUEST]: VillageQuestYaml,
   [sceneIds.NORTH_GATE]: NorthGateYaml,
   [sceneIds.TUTORIAL_ENDING]: TutorialEndingYaml,
+  [sceneIds.COMPANION_KAEL]: CompanionKaelYaml,
+  [sceneIds.COMPANION_LYRA]: CompanionLyraYaml,
 
   // Existing TSX scenes that are not yet migrated to YAML
   [sceneIds.THE_WOUNDROOT]: TheWoundroot,

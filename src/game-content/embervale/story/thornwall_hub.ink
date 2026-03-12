@@ -64,6 +64,12 @@ Thornwall offers you choices the way it offers everyone: with rules attached.
 * [Head to the training yard. If the road is changing, your body must keep up.] #choiceId:tw_hub_training #nextScene:skill-training
   -> END
 
+* [Check on Kael at the inn’s back tables.] #choiceId:tw_hub_companion_kael #req:flag.kaelJoined=true #nextScene:companion-kael
+  -> END
+
+* [Follow a forest watcher beyond the palisade.] #choiceId:tw_hub_companion_lyra #req:flag.heardThornwallRumors=true #nextScene:companion-lyra
+  -> END
+
 * [Consult a map of Thornwall Valley.] #choiceId:tw_hub_worldmap #req:flag.worldMapUnlocked=true #nextScene:worldmap
   -> END
 

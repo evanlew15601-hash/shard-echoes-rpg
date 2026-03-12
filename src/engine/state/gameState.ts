@@ -251,6 +251,21 @@ export const GameHelpers = {
     }
   },
 
+  getBackgroundLabel: (background: GameState['background']) => {
+    switch (background) {
+      case 'FallenNoble':
+        return 'Disgraced Charter Scion';
+      case 'Outlander':
+        return 'Grey-Road Courier';
+      case 'Oracle':
+        return 'Oath-Listener';
+      case 'Blacksmith':
+        return 'Ember-Forge Hand';
+      default:
+        return 'Unknown';
+    }
+  },
+
   getMoralityLabel: (score: number) => {
     if (score > 50) return 'Righteous';
     if (score > 20) return 'Noble';

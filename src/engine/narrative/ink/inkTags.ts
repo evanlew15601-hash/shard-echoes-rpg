@@ -291,6 +291,40 @@ function parseDoBody(body: string): Consequence | null {
       return { type: 'scene', target, operator: '=', value: true };
     }
 
+    case 'companion': {
+      const target = parts[1];
+      if (!target || !isKnownCompanion(target)) return null;
+
+      const { operator, value } = parseConsequenceOpValue(parts.slice(2));
+      if (value === undefined) {
+        return { type: 'companion', target, operator: '=', value: 'join' };
+      }
+
+      if (typeof value === 'number') {
+        return { type: 'companion', target, operator, value };
+      }
+
+      if (value === true) {
+        return { type: 'companion', target, operator: '=', value: 'join' };
+      }
+
+      if (value === false) {
+        return { type: 'companion', target, operator: '=', value: 'leave' };
+      }
+
+      if (typeof value === 'string') {
+        const normalized = value.trim().toLowerCase();
+        if (normalized === 'add' || normalized === 'join') {
+          return { type: 'companion', target, operator: '=', value: 'join' };
+        }
+        if (normalized === 'remove' || normalized === 'leave') {
+          return { type: 'companion', target, operator: '=', value: 'leave' };
+        }
+      }
+
+      return null;
+    }
+
     default:
       return null;
   }
@@ -354,6 +388,39 @@ function parseDoExpression(expr: string): Consequence | null {
     const target = left.slice('scene.'.length);
     if (!target) return null;
     return { type: 'scene', target, operator: '=', value: true };
+  }
+
+  if (left.startsWith('companion.')) {
+    const target = left.slice('companion.'.length);
+    if (!isKnownCompanion(target)) return null;
+
+    if (operator === '+' || operator === '-') {
+      if (typeof value !== 'number') return null;
+      return { type: 'companion', target, operator: operator as any, value };
+    }
+
+    if (operator === '=') {
+      if (value === true) {
+        return { type: 'companion', target, operator: '=', value: 'join' };
+      }
+      if (value === false) {
+        return { type: 'companion', target, operator: '=', value: 'leave' };
+      }
+      if (typeof value === 'number') {
+        return { type: 'companion', target, operator: '=', value };
+      }
+      if (typeof value === 'string') {
+        const normalized = value.trim().toLowerCase();
+        if (normalized === 'add' || normalized === 'join') {
+          return { type: 'companion', target, operator: '=', value: 'join' };
+        }
+        if (normalized === 'remove' || normalized === 'leave') {
+          return { type: 'companion', target, operator: '=', value: 'leave' };
+        }
+      }
+    }
+
+    return null;
   }
 
   return null;

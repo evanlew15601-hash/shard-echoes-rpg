@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { useGame } from './GameProvider';
 import { MapPin, Lock, Star, X } from 'lucide-react';
 import worldMapImage from '@/assets/world-map.jpg';
+import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
 
 interface MapLocation {
   id: string;
@@ -134,18 +135,9 @@ export function WorldMap() {
     state.storyFlags.worldMapUnlocked === true ||
     state.storyFlags['tutorial-completed'] === true;
 
-  // Only allow travel to implemented scenes to avoid "Scene Not Found"
-  const implementedScenes = new Set([
-    'prologue-awakening',
-    'the-woundroot',
-    'thornwall-village',
-    'village-quest',
-    'skill-training',
-    'tutorial-ending',
-    'emberforge-ruins',
-    'hermit-cave',
-    'north-gate'
-  ]);
+  const isImplementedScene = React.useCallback((sceneId: string) => {
+    return !!getEmbervaleSceneComponent(sceneId);
+  }, []);
 
   const closeMap = () => {
     if (worldMapUnlocked && !state.storyFlags['seenMapTutorial']) {
@@ -160,7 +152,7 @@ export function WorldMap() {
 
   const travelToLocation = (locationId: string) => {
     if (!worldMapUnlocked) return;
-    if (!implementedScenes.has(locationId)) return;
+    if (!isImplementedScene(locationId)) return;
     dispatch({ type: 'UNLOCK_SCENE', scene: locationId });
     dispatch({ type: 'SET_SCENE', scene: locationId });
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
@@ -259,9 +251,9 @@ export function WorldMap() {
             const isUnlocked =
               worldMapUnlocked &&
               (location.unlocked || isUnlockedFromState || northGateUnlockedByStory) &&
-              implementedScenes.has(location.id);
+              isImplementedScene(location.id);
 
-            const isClickable = isUnlocked && (!isCompleted || isCurrentLocation);
+            const isClickable = isUnlocked && !isCurrentLocation;
             const colorClass = getLocationColor({
               ...location,
               unlocked: isUnlocked,

@@ -337,7 +337,7 @@ export function GameUI() {
                     {state.characterName || 'Wanderer'}
                   </h3>
                   <p className="text-[10px] md:text-xs text-muted-foreground truncate">
-                    {state.background?.replace(/([A-Z])/g, ' $1').trim() || 'Unknown'}
+                    {GameHelpers.getBackgroundLabel(state.background)}
                   </p>
                 </div>
 

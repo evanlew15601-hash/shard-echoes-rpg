@@ -206,6 +206,9 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     const story = storyRef.current;
     if (!story || !binding) return;
 
+    const selectedChoice = choices.find((choice) => choice.id === choiceId);
+    if (selectedChoice?.disabled) return;
+
     const meta = choiceMetaRef.current[choiceId];
     if (!meta) return;
 

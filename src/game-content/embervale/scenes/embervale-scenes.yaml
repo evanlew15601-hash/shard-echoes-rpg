@@ -45,6 +45,52 @@ scenes:
       storyId: thornwall_hub
       start: start
 
+  - id: companion-kael
+    config:
+      title: The Wounded Knight
+      backgroundImage: thornwall-village
+      atmosphereType: peaceful
+      description: >
+        Kael recovers at the Weathered Stag, torn between duty, rumor, and what the Concord will demand next.
+      lore: >
+        In the Concord’s shadow, even compassion becomes optics: who witnessed it, who recorded it, and who can later deny it.
+      statusIndicators:
+        - label: Receipt
+          color: bg-primary
+          animation: ''
+        - label: Oath
+          color: bg-accent
+          animation: animate-glow-pulse
+        - label: Risk
+          color: bg-destructive
+          animation: animate-pulse
+    ink:
+      storyId: companion_kael
+      start: start
+
+  - id: companion-lyra
+    config:
+      title: Forest Watcher
+      backgroundImage: hermit-cave
+      atmosphereType: mystical
+      description: >
+        Beyond Thornwall’s palisade, a grove holds its breath where the ward lattice frayed. Someone stands guard.
+      lore: >
+        The Verdant Court calls it stewardship. The Iron Pact calls it trespass. The Ember Throne calls it a quiet asset.
+      statusIndicators:
+        - label: Grove
+          color: bg-accent
+          animation: animate-float-orb
+        - label: Wards
+          color: bg-primary
+          animation: animate-glow-pulse
+        - label: Eyes
+          color: bg-destructive
+          animation: ''
+    ink:
+      storyId: companion_lyra
+      start: start
+
   - id: village-quest
     config:
       title: Village Investigation

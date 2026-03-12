@@ -66,6 +66,12 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     const phase = sceneDefinition.phases.find((p) => p.id === currentPhase);
     if (!phase) return;
 
+    const selectedChoice = AdvancedChoiceBuilder.filterVisibleChoices(
+      phase.choices,
+      state,
+    ).find((choice) => choice.id === choiceId);
+    if (selectedChoice?.disabled) return;
+
     // Use a stable, globally-unique key so choices can be tracked across revisits.
     const choiceKey = `${sceneDefinition.config.id}:${currentPhase}:${choiceId}`;
     const hasChosenBefore = state.selectedChoiceIds.includes(choiceKey);
