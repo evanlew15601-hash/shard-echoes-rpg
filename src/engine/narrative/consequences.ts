@@ -118,6 +118,57 @@ export function applyConsequences(
         break;
       }
 
+      case 'scene': {
+        // Scene consequences unlock the target scene so the player can
+        // navigate to it. The actual SET_SCENE dispatch is handled by the
+        // caller (SceneBuilder) via the nextScene return value.
+        if (!newState.unlockedScenes.includes(consequence.target)) {
+          newState = {
+            ...newState,
+            unlockedScenes: [...newState.unlockedScenes, consequence.target],
+          };
+        }
+        break;
+      }
+
+      case 'companion': {
+        const companionId = consequence.target;
+        const action = consequence.value as string | number;
+
+        if (action === 'add' || action === 'join' || action === true) {
+          // Add companion to active party
+          if (!newState.activeCompanions.includes(companionId)) {
+            newState = {
+              ...newState,
+              activeCompanions: [...newState.activeCompanions, companionId],
+            };
+          }
+        } else if (action === 'remove' || action === 'leave' || action === false) {
+          // Remove companion from active party
+          newState = {
+            ...newState,
+            activeCompanions: newState.activeCompanions.filter(
+              (c) => c !== companionId,
+            ),
+          };
+        } else if (typeof action === 'number') {
+          // Adjust companion loyalty
+          const loyaltyKey = `companion${
+            companionId.charAt(0).toUpperCase() + companionId.slice(1)
+          }Loyalty` as keyof GameState;
+          const delta =
+            consequence.operator === '-' ? -action : action;
+          newState = {
+            ...newState,
+            [loyaltyKey]: Math.max(
+              0,
+              Math.min(100, (newState[loyaltyKey] as number) + delta),
+            ),
+          };
+        }
+        break;
+      }
+
       case 'quest': {
         const payload = consequence.value as
           | {

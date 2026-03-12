@@ -106,6 +106,9 @@ function GameRenderer() {
   }
 }
 
+/** Debounced auto-save interval in milliseconds */
+const AUTO_SAVE_DELAY_MS = 2000;
+
 function GameWithSave() {
   const { state, dispatch } = useGame();
 
@@ -133,14 +136,23 @@ function GameWithSave() {
     }
   }, [state, dispatch]);
 
-  // Auto-save on any state change using the structured save system
+  // Debounced auto-save: wait for state to settle before writing
   React.useEffect(() => {
-    const saveManager = new LocalStorageSaveManager();
-    const save = createSaveGame(state, {
-      slotId: 'auto',
-      label: 'Auto Save',
-    });
-    void saveManager.saveSlot('auto', save);
+    // Don't auto-save while on the menu or during character creation
+    if (state.gamePhase === 'menu' || state.gamePhase === 'character-creation') {
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      const saveManager = new LocalStorageSaveManager();
+      const save = createSaveGame(state, {
+        slotId: 'auto',
+        label: 'Auto Save',
+      });
+      void saveManager.saveSlot('auto', save);
+    }, AUTO_SAVE_DELAY_MS);
+
+    return () => clearTimeout(timeout);
   }, [state]);
 
   return <GameRenderer />;

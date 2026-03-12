@@ -1,0 +1,129 @@
+import type { GameState, Skills, ChoiceRequirement } from '@/engine/state/gameState';
+
+/**
+ * A human-readable reason why a choice is locked, suitable for display in the UI.
+ */
+export interface ChoiceLockReason {
+  label: string;
+  type: ChoiceRequirement['type'];
+  met: boolean;
+}
+
+/**
+ * Evaluate a single requirement and return a human-readable lock reason.
+ */
+function getRequirementLockReason(
+  req: ChoiceRequirement,
+  state: GameState,
+): ChoiceLockReason {
+  switch (req.type) {
+    case 'skill': {
+      const skillName = req.skill ?? 'unknown';
+      const current = req.skill ? state.skills[req.skill] : 0;
+      const needed = req.value as number;
+      const met = current >= needed;
+      return {
+        label: `${capitalize(skillName)} ${needed}+ (yours: ${current})`,
+        type: 'skill',
+        met,
+      };
+    }
+
+    case 'faction': {
+      const factionName = req.faction ?? 'unknown';
+      const factionKey = `faction${capitalize(factionName)}` as keyof GameState;
+      const current = (state[factionKey] as number) ?? 0;
+      const needed = req.value as number;
+      const met = current >= needed;
+      return {
+        label: `${capitalize(factionName)} standing ${needed}+ (yours: ${current})`,
+        type: 'faction',
+        met,
+      };
+    }
+
+    case 'morality': {
+      const needed = req.value as number;
+      const op = req.operator ?? '>=';
+      const met =
+        op === '>=' ? state.moralityScore >= needed :
+        op === '<=' ? state.moralityScore <= needed :
+        op === '>' ? state.moralityScore > needed :
+        op === '==' ? state.moralityScore === needed :
+        state.moralityScore >= needed;
+      const direction = needed >= 0 ? 'Noble' : 'Ruthless';
+      return {
+        label: `Requires ${direction} morality (${op} ${needed})`,
+        type: 'morality',
+        met,
+      };
+    }
+
+    case 'background': {
+      const needed = req.value as string;
+      const met = state.background === needed;
+      return {
+        label: `Background: ${needed.replace(/([A-Z])/g, ' $1').trim()}`,
+        type: 'background',
+        met,
+      };
+    }
+
+    case 'equipment': {
+      const slot = req.value as string;
+      const met = state.equipment[slot as keyof typeof state.equipment] !== null;
+      return {
+        label: `Requires ${slot} equipped`,
+        type: 'equipment',
+        met,
+      };
+    }
+
+    case 'flag': {
+      const flag = req.flag ?? 'unknown';
+      const flagValue = state.storyFlags[flag];
+      const met = typeof req.value === 'boolean'
+        ? (typeof flagValue === 'boolean' ? flagValue : false) === req.value
+        : flagValue === req.value;
+      // Use a friendlier label when possible
+      const friendlyName = flag
+        .replace(/([A-Z])/g, ' $1')
+        .replace(/[-_]/g, ' ')
+        .trim();
+      return {
+        label: met ? `${capitalize(friendlyName)}` : `Requires: ${capitalize(friendlyName)}`,
+        type: 'flag',
+        met,
+      };
+    }
+
+    case 'companion': {
+      const companion = req.companion ?? 'unknown';
+      const met = state.activeCompanions.includes(companion);
+      return {
+        label: `${capitalize(companion)} must be in party`,
+        type: 'companion',
+        met,
+      };
+    }
+
+    default:
+      return { label: 'Unknown requirement', type: req.type, met: true };
+  }
+}
+
+/**
+ * Given a list of requirements, return all lock reasons (met and unmet).
+ * The UI can filter to show only unmet reasons.
+ */
+export function getChoiceLockReasons(
+  requirements: ChoiceRequirement[] | undefined,
+  state: GameState,
+): ChoiceLockReason[] {
+  if (!requirements || requirements.length === 0) return [];
+  return requirements.map((req) => getRequirementLockReason(req, state));
+}
+
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

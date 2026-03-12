@@ -141,6 +141,7 @@ export class AdvancedChoiceBuilder {
       disabled: !isEnabled,
       description,
       skillCheck: choice.skillCheck,
+      requirements: choice.requirements,
     };
   }
 
