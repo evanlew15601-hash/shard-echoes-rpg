@@ -36,7 +36,11 @@ for (const [path, loader] of Object.entries(compiledStoryModules)) {
 
 const loadedStories: Partial<Record<InkStoryId, unknown>> = {};
 
-async function compileInkToJson(source: string, filename: string): Promise<unknown | null> {
+type InkCompileResult =
+  | { ok: true; data: unknown }
+  | { ok: false; reason: 'missing-compiler' | 'compile-error' };
+
+async function compileInkToJson(source: string, filename: string): Promise<InkCompileResult> {
   try {
     const mod: any = await import('inkjs/full');
     const ink: any = mod?.default ?? mod;
@@ -44,11 +48,21 @@ async function compileInkToJson(source: string, filename: string): Promise<unkno
 
     if (!Compiler) {
       console.warn('[inkRegistry] inkjs compiler not available (missing inkjs/full Compiler export).');
-      return null;
+      return { ok: false, reason: 'missing-compiler' };
     }
+
+    const resolveInkFilename = (includeFilename: string) => includeFilename;
+    const loadInkFileContents = (_resolvedFilename: string) => '';
 
     const compiler = new Compiler(source, {
       sourceFilename: filename,
+      // Support both API casings used by different inkjs builds.
+      fileHandler: {
+        ResolveInkFilename: resolveInkFilename,
+        LoadInkFileContents: loadInkFileContents,
+        resolveInkFilename,
+        loadInkFileContents,
+      },
     });
 
     const story = compiler.Compile();
@@ -62,14 +76,14 @@ async function compileInkToJson(source: string, filename: string): Promise<unkno
 
     if (!json) {
       console.warn('[inkRegistry] Ink compilation succeeded but Story JSON export API was not found.');
-      return null;
+      return { ok: false, reason: 'compile-error' };
     }
 
-    return JSON.parse(json);
+    return { ok: true, data: JSON.parse(json) };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.warn(`[inkRegistry] Failed to compile Ink story ${filename}: ${message}`);
-    return null;
+    return { ok: false, reason: 'compile-error' };
   }
 }
 
@@ -79,23 +93,25 @@ export async function getInkStoryContent(
   const id = storyId as InkStoryId;
   if (loadedStories[id] !== undefined) return loadedStories[id];
 
-  // Prefer compiling from raw .ink source at runtime
   const sourceLoader = storySourceImports[id];
-  if (sourceLoader) {
-    const source = await sourceLoader();
-    const compiled = await compileInkToJson(source, `${id}.ink`);
-    if (compiled) {
-      loadedStories[id] = compiled;
-      return compiled;
-    }
+  if (!sourceLoader) return undefined;
+
+  const source = await sourceLoader();
+  const compileResult = await compileInkToJson(source, `${id}.ink`);
+
+  if (compileResult.ok) {
+    loadedStories[id] = compileResult.data;
+    return compileResult.data;
   }
 
-  // Fall back to pre-compiled JSON only if runtime compilation failed
-  const compiledLoader = storyCompiledImports[id];
-  if (compiledLoader) {
-    const compiled = await compiledLoader();
-    loadedStories[id] = compiled;
-    return compiled;
+  // Only use stale precompiled artifacts when runtime compiler is unavailable.
+  if ('reason' in compileResult && compileResult.reason === 'missing-compiler') {
+    const compiledLoader = storyCompiledImports[id];
+    if (compiledLoader) {
+      const fallback = await compiledLoader();
+      loadedStories[id] = fallback;
+      return fallback;
+    }
   }
 
   return undefined;
