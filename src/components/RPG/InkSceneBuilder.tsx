@@ -325,13 +325,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     }
   };
 
-  if (!binding) {
-    return null;
-  }
-
   const hasEnabledChoice = choices.some((choice) => !choice.disabled);
 
   const fallbackChoices = React.useMemo(() => {
+    if (!binding) return [];
     if (choices.length > 0 && hasEnabledChoice) return [];
 
     const fallback: any[] = [];
@@ -370,7 +367,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     });
 
     return fallback;
-  }, [choices.length, hasEnabledChoice, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
+  }, [binding, choices.length, hasEnabledChoice, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
 
   const displayChoices =
     choices.length === 0
@@ -378,6 +375,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       : hasEnabledChoice
         ? choices
         : [...choices, ...fallbackChoices];
+
+  if (!binding) {
+    return null;
+  }
 
   return (
     <SceneFrame config={sceneDefinition.config}>
