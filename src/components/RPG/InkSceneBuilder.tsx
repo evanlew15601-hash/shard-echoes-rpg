@@ -177,10 +177,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         const message = err instanceof Error ? err.message : String(err);
         // Ink throws if you try to set an undeclared global variable. Since our
         // game-state bridge is optional per story, ignore only that specific case.
-        if (
-          (message.includes(`(${name})`) && message.includes("hasn't been declared")) ||
-          message.includes(`Variable not found: ${name}`)
-        ) {
+        const missingVar =
+          message.includes("hasn't been declared") &&
+          (message.includes(`(${name})`) || message.includes(` ${name} `) || message.includes(name));
+
+        if (missingVar || message.includes(`Variable not found: ${name}`) || message.includes(`Variable not found:${name}`)) {
           return;
         }
         throw err;
