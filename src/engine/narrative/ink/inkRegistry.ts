@@ -79,6 +79,18 @@ export async function getInkStoryContent(
   const id = storyId as InkStoryId;
   if (loadedStories[id] !== undefined) return loadedStories[id];
 
+  // Prefer compiling from raw .ink source at runtime
+  const sourceLoader = storySourceImports[id];
+  if (sourceLoader) {
+    const source = await sourceLoader();
+    const compiled = await compileInkToJson(source, `${id}.ink`);
+    if (compiled) {
+      loadedStories[id] = compiled;
+      return compiled;
+    }
+  }
+
+  // Fall back to pre-compiled JSON only if runtime compilation failed
   const compiledLoader = storyCompiledImports[id];
   if (compiledLoader) {
     const compiled = await compiledLoader();
@@ -86,12 +98,5 @@ export async function getInkStoryContent(
     return compiled;
   }
 
-  const sourceLoader = storySourceImports[id];
-  if (!sourceLoader) return undefined;
-
-  const source = await sourceLoader();
-  const compiled = await compileInkToJson(source, `${id}.ink`);
-
-  loadedStories[id] = compiled;
-  return compiled ?? undefined;
+  return undefined;
 }

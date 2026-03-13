@@ -6,10 +6,10 @@
   "scripts": {
     "compile:ink": "node scripts/compile-ink.mjs",
     "validate:content": "node scripts/validate-content.mjs",
-    "dev": "npm run validate:content && npm run compile:ink && vite",
-    "build": "npm run validate:content && npm run compile:ink && vite build",
-    "build:dev": "npm run validate:content && npm run compile:ink && vite build --mode development",
-    "lint": "npm run validate:content && npm run compile:ink && eslint .",
+    "dev": "npm run validate:content && vite",
+    "build": "npm run validate:content && vite build",
+    "build:dev": "npm run validate:content && vite build --mode development",
+    "lint": "npm run validate:content && eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
