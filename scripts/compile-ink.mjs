@@ -37,8 +37,7 @@ function compileInk(source, filename) {
       const dir = path.dirname(filename);
       const resolved = path.resolve(dir, inkFilename);
       try {
-        const { readFileSync } = await_fs_sync();
-        return readFileSync(resolved, 'utf-8');
+        return fsSync.readFileSync(resolved, 'utf-8');
       } catch {
         return null;
       }
