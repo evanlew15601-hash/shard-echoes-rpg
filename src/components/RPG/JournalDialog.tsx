@@ -120,7 +120,7 @@ export function JournalDialog({ open, onOpenChange }: JournalDialogProps) {
 
   const completedQuests = state.quests.completed
     .map((questId) => {
-      const def = getQuestDefinition(questId);
+      const def = getQuestDefinition(questId as any);
       return {
         questId,
         name: def?.name ?? questId,
