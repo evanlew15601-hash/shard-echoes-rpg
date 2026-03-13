@@ -47,8 +47,18 @@ async function compileInkToJson(source: string, filename: string): Promise<unkno
       return null;
     }
 
+    const resolveInkFilename = (includeFilename: string) => includeFilename;
+    const loadInkFileContents = (_resolvedFilename: string) => '';
+
     const compiler = new Compiler(source, {
       sourceFilename: filename,
+      // Support both API casings used by different inkjs builds.
+      fileHandler: {
+        ResolveInkFilename: resolveInkFilename,
+        LoadInkFileContents: loadInkFileContents,
+        resolveInkFilename,
+        loadInkFileContents,
+      },
     });
 
     const story = compiler.Compile();
