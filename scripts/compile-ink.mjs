@@ -10,13 +10,29 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 const GAME_CONTENT_DIR = path.join(PROJECT_ROOT, 'src', 'game-content');
 
 let Compiler;
+
 try {
   const mod = await import('inkjs/full');
   const ink = mod?.default ?? mod;
   Compiler = ink?.Compiler ?? mod?.Compiler;
-} catch (err) {
-  const message = err instanceof Error ? err.message : String(err);
-  console.error(`[compile-ink] Failed to load inkjs compiler (inkjs/full): ${message}`);
+} catch {
+  // Some Node/package export setups may not expose inkjs/full to ESM import.
+}
+
+if (!Compiler) {
+  try {
+    const { createRequire } = await import('node:module');
+    const require = createRequire(import.meta.url);
+    const mod = require('inkjs/full');
+    const ink = mod?.default ?? mod;
+    Compiler = ink?.Compiler ?? mod?.Compiler;
+  } catch {
+    // handled below
+  }
+}
+
+if (!Compiler) {
+  console.error('[compile-ink] Failed to load inkjs compiler (inkjs/full).');
   process.exitCode = 1;
 }
 
