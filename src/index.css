@@ -644,7 +644,8 @@ All colors MUST be HSL.
   /* Modern CRPG panels: flatter, more readable, less ornamental */
 
   .menu-panel {
-    @apply bg-card/92 border border-border/60 shadow-deep relative overflow-hidden;
+    @apply border border-border/60 shadow-deep relative overflow-hidden;
+    background-color: hsl(var(--card) / 0.92);
     backdrop-filter: blur(10px);
   }
 
