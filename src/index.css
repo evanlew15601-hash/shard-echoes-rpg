@@ -771,7 +771,8 @@ All colors MUST be HSL.
   }
 
   .map-tooltip {
-    @apply bg-card/95 border border-border/70 shadow-deep;
+    @apply border border-border/70 shadow-deep;
+    background-color: hsl(var(--card) / 0.95);
   }
 
   /* Stat change feedback */

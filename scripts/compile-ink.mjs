@@ -32,8 +32,20 @@ async function* walk(dir) {
 
 function compileInk(source, filename) {
   try {
+    const fileHandler = (inkFilename) => {
+      const dir = path.dirname(filename);
+      const resolved = path.resolve(dir, inkFilename);
+      try {
+        const { readFileSync } = await_fs_sync();
+        return readFileSync(resolved, 'utf-8');
+      } catch {
+        return null;
+      }
+    };
+
     const compiler = new inkjs.Compiler(source, {
       sourceFilename: filename,
+      fileHandler,
     });
     const story = compiler.Compile();
 
