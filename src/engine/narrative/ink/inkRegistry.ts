@@ -34,23 +34,37 @@ for (const [path, loader] of Object.entries(compiledStoryModules)) {
   storyCompiledImports[base] = loader;
 }
 
-const loadedStories: Partial<Record<InkStoryId, unknown>> = {};
+const loadedCompiledStories: Partial<Record<InkStoryId, unknown>> = {};
+const loadedSourceStories: Partial<Record<InkStoryId, unknown>> = {};
 
 function isFallbackCompiledStory(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;
 
   const json: any = value;
-  if (json.inkVersion !== 21) return false;
-  if (!Array.isArray(json.root) || json.root.length !== 3) return false;
+  if (typeof json.inkVersion !== 'number') return false;
+  if (!Array.isArray(json.root) || json.root.length < 2) return false;
 
-  const first = json.root[0];
-  return (
+  // The historical fallback JSON we generated is essentially a 1-line story that
+  // immediately reaches 'done', and lacks any user-defined globals/knots.
+  // We keep this detection intentionally loose so stale fallback JSON can't break
+  // the runtime again.
+  const root = json.root;
+  const maybeDone = root[1] === 'done';
+
+  const first = root[0];
+  const firstLooksLikeDoneContainer =
     Array.isArray(first) &&
-    first[0] === '\n' &&
+    first.length >= 2 &&
+    (first[0] === '\n' || typeof first[0] === 'string') &&
     Array.isArray(first[1]) &&
-    first[1][0] === 'done' &&
-    json.root[1] === 'done'
-  );
+    first[1][0] === 'done';
+
+  const listDefsEmpty =
+    json.listDefs && typeof json.listDefs === 'object'
+      ? Object.keys(json.listDefs).length === 0
+      : true;
+
+  return Boolean(maybeDone && firstLooksLikeDoneContainer && listDefsEmpty);
 }
 
 async function compileInkToJson(source: string, filename: string): Promise<unknown | null> {
@@ -92,30 +106,52 @@ async function compileInkToJson(source: string, filename: string): Promise<unkno
 
 export async function getInkStoryContent(
   storyId: string,
+  options?: {
+    preferSource?: boolean;
+  },
 ): Promise<unknown | undefined> {
   const id = storyId as InkStoryId;
-  if (loadedStories[id] !== undefined) return loadedStories[id];
+  const preferSource = options?.preferSource === true;
 
-  const compiledLoader = storyCompiledImports[id];
-  if (compiledLoader) {
-    const compiled = await compiledLoader();
+  if (!preferSource && loadedCompiledStories[id] !== undefined) {
+    return loadedCompiledStories[id];
+  }
 
-    if (isFallbackCompiledStory(compiled)) {
-      console.warn(
-        `[inkRegistry] Ignoring fallback compiled JSON for ${id}; recompile Ink stories (npm run compile:ink).`,
-      );
-    } else {
-      loadedStories[id] = compiled;
-      return compiled;
-    }
+  if (preferSource && loadedSourceStories[id] !== undefined) {
+    return loadedSourceStories[id];
   }
 
   const sourceLoader = storySourceImports[id];
+
+  if (!preferSource) {
+    const compiledLoader = storyCompiledImports[id];
+    if (compiledLoader) {
+      const compiled = await compiledLoader();
+
+      if (isFallbackCompiledStory(compiled)) {
+        console.warn(
+          `[inkRegistry] Ignoring fallback compiled JSON for ${id}; recompile Ink stories (npm run compile:ink).`,
+        );
+      } else {
+        loadedCompiledStories[id] = compiled;
+        return compiled;
+      }
+    }
+
+    // If we don't have a source loader, we can't fall back.
+    if (!sourceLoader) return undefined;
+  }
+
+  // Prefer (or fall back to) compiling from the raw .ink source.
   if (!sourceLoader) return undefined;
 
   const source = await sourceLoader();
   const compiled = await compileInkToJson(source, `${id}.ink`);
 
-  loadedStories[id] = compiled;
-  return compiled ?? undefined;
+  if (compiled != null) {
+    loadedSourceStories[id] = compiled;
+    return compiled;
+  }
+
+  return undefined;
 }
