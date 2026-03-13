@@ -665,7 +665,8 @@ All colors MUST be HSL.
   }
 
   .card-scene {
-    @apply bg-card/92 border border-border/60 shadow-deep relative overflow-hidden;
+    @apply border border-border/60 shadow-deep relative overflow-hidden;
+    background-color: hsl(var(--card) / 0.92);
     backdrop-filter: blur(10px);
   }
 
