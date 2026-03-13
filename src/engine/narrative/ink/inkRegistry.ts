@@ -36,7 +36,11 @@ for (const [path, loader] of Object.entries(compiledStoryModules)) {
 
 const loadedStories: Partial<Record<InkStoryId, unknown>> = {};
 
-async function compileInkToJson(source: string, filename: string): Promise<unknown | null> {
+type InkCompileResult =
+  | { ok: true; data: unknown }
+  | { ok: false; reason: 'missing-compiler' | 'compile-error' };
+
+async function compileInkToJson(source: string, filename: string): Promise<InkCompileResult> {
   try {
     const mod: any = await import('inkjs/full');
     const ink: any = mod?.default ?? mod;
@@ -44,7 +48,7 @@ async function compileInkToJson(source: string, filename: string): Promise<unkno
 
     if (!Compiler) {
       console.warn('[inkRegistry] inkjs compiler not available (missing inkjs/full Compiler export).');
-      return null;
+      return { ok: false, reason: 'missing-compiler' };
     }
 
     const resolveInkFilename = (includeFilename: string) => includeFilename;
@@ -72,14 +76,14 @@ async function compileInkToJson(source: string, filename: string): Promise<unkno
 
     if (!json) {
       console.warn('[inkRegistry] Ink compilation succeeded but Story JSON export API was not found.');
-      return null;
+      return { ok: false, reason: 'compile-error' };
     }
 
-    return JSON.parse(json);
+    return { ok: true, data: JSON.parse(json) };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.warn(`[inkRegistry] Failed to compile Ink story ${filename}: ${message}`);
-    return null;
+    return { ok: false, reason: 'compile-error' };
   }
 }
 
@@ -92,21 +96,22 @@ export async function getInkStoryContent(
   const sourceLoader = storySourceImports[id];
   if (!sourceLoader) return undefined;
 
-  // Always prefer source-of-truth .ink content.
   const source = await sourceLoader();
-  const compiled = await compileInkToJson(source, `${id}.ink`);
+  const compileResult = await compileInkToJson(source, `${id}.ink`);
 
-  if (compiled) {
-    loadedStories[id] = compiled;
-    return compiled;
+  if (compileResult.ok) {
+    loadedStories[id] = compileResult.data;
+    return compileResult.data;
   }
 
-  // Only then try precompiled JSON as a legacy fallback.
-  const compiledLoader = storyCompiledImports[id];
-  if (compiledLoader) {
-    const fallback = await compiledLoader();
-    loadedStories[id] = fallback;
-    return fallback;
+  // Only use stale precompiled artifacts when runtime compiler is unavailable.
+  if (compileResult.reason === 'missing-compiler') {
+    const compiledLoader = storyCompiledImports[id];
+    if (compiledLoader) {
+      const fallback = await compiledLoader();
+      loadedStories[id] = fallback;
+      return fallback;
+    }
   }
 
   return undefined;
