@@ -107,7 +107,7 @@ export function JournalDialog({ open, onOpenChange }: JournalDialogProps) {
 
   const activeQuests = state.quests.active
     .map((q) => {
-      const def = getQuestDefinition(q.questId);
+      const def = getQuestDefinition(q.questId as any);
       const stage = def?.stages.find((s) => s.id === q.currentStageId);
       return {
         questId: q.questId,
