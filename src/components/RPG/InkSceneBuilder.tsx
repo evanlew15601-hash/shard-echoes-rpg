@@ -60,96 +60,105 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     const story = storyRef.current;
     if (!story) return;
 
-    const outputTags: string[] = [];
-    const chunks: string[] = [];
+    try {
+      const outputTags: string[] = [];
+      const chunks: string[] = [];
 
-    const getApproval = (companion: 'kael' | 'lyra' | 'thorn') => {
-      switch (companion) {
-        case 'kael':
-          return state.companionKaelApproval;
-        case 'lyra':
-          return state.companionLyraApproval;
-        case 'thorn':
-          return state.companionThornApproval;
-        default:
-          return 0;
-      }
-    };
+      const getApproval = (companion: 'kael' | 'lyra' | 'thorn') => {
+        switch (companion) {
+          case 'kael':
+            return state.companionKaelApproval;
+          case 'lyra':
+            return state.companionLyraApproval;
+          case 'thorn':
+            return state.companionThornApproval;
+          default:
+            return 0;
+        }
+      };
 
-    const canInterject = (companion: 'kael' | 'lyra' | 'thorn', minApproval: number) => {
-      if (!state.activeCompanions.includes(companion)) return false;
-      return getApproval(companion) >= minApproval;
-    };
+      const canInterject = (companion: 'kael' | 'lyra' | 'thorn', minApproval: number) => {
+        if (!state.activeCompanions.includes(companion)) return false;
+        return getApproval(companion) >= minApproval;
+      };
 
-    while (story.canContinue) {
-      const line = story.Continue();
-      const tags = (story.currentTags as string[] | undefined) ?? [];
+      while (story.canContinue) {
+        const line = story.Continue();
+        const tags = (story.currentTags as string[] | undefined) ?? [];
 
-      outputTags.push(...tags);
+        outputTags.push(...tags);
 
-      if (!line) continue;
+        if (!line) continue;
 
-      const trimmedLine = line.trimEnd();
-      const lineTagInfo = parseInkLineTags(tags);
+        const trimmedLine = line.trimEnd();
+        const lineTagInfo = parseInkLineTags(tags);
 
-      if (lineTagInfo.interject) {
-        const { companion, minApproval } = lineTagInfo.interject;
+        if (lineTagInfo.interject) {
+          const { companion, minApproval } = lineTagInfo.interject;
 
-        if (!canInterject(companion, minApproval)) {
+          if (!canInterject(companion, minApproval)) {
+            continue;
+          }
+
+          const name = companion.charAt(0).toUpperCase() + companion.slice(1);
+          chunks.push(`${name}: ${trimmedLine.trim()}`);
           continue;
         }
 
-        const name = companion.charAt(0).toUpperCase() + companion.slice(1);
-        chunks.push(`${name}: ${trimmedLine.trim()}`);
-        continue;
+        chunks.push(trimmedLine);
       }
 
-      chunks.push(trimmedLine);
+      const nextText = chunks.join('\n').trim();
+      const lineTagInfo = parseInkLineTags(outputTags);
+
+      if (lineTagInfo.speaker) setSpeaker(lineTagInfo.speaker);
+      if (lineTagInfo.background) setBackground(lineTagInfo.background);
+
+      setText(nextText);
+
+      const rawChoices = (story.currentChoices as any[]) ?? [];
+      const metaMap: Record<string, InkChoiceMeta> = {};
+
+      const renderedChoices = rawChoices.map((choice, idx) => {
+        const tags = (choice?.tags as string[] | undefined) ?? [];
+        const inkPath =
+          (choice?.pathStringOnChoice as string | undefined) ??
+          ((story.state as any)?.currentPathString as string | undefined) ??
+          'unknown';
+
+        const parsed = parseInkChoiceTags(tags, `choice_${idx}`);
+        const choiceKey = `${sceneDefinition.config.id}:${inkPath}:${parsed.choiceId}`;
+
+        metaMap[parsed.choiceId] = {
+          index: idx,
+          choiceKey,
+          consequences: parsed.consequences,
+          nextScene: parsed.nextScene,
+        };
+
+        const enabled = choiceIsEnabled(parsed.requirements, state);
+
+        return {
+          id: parsed.choiceId,
+          text: choice.text,
+          type: parsed.type ?? 'default',
+          disabled: !enabled,
+          requirements: parsed.requirements,
+        };
+      });
+
+      choiceMetaRef.current = metaMap;
+      setChoices(renderedChoices);
+
+      persistStoryState();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[InkSceneBuilder] Failed to advance story: ${message}`);
+      storyRef.current = null;
+      choiceMetaRef.current = {};
+      setText(`Error loading story content: ${message}`);
+      setChoices([]);
     }
-
-    const nextText = chunks.join('\n').trim();
-    const lineTagInfo = parseInkLineTags(outputTags);
-
-    if (lineTagInfo.speaker) setSpeaker(lineTagInfo.speaker);
-    if (lineTagInfo.background) setBackground(lineTagInfo.background);
-
-    setText(nextText);
-
-    const rawChoices = (story.currentChoices as any[]) ?? [];
-    const metaMap: Record<string, InkChoiceMeta> = {};
-
-    const renderedChoices = rawChoices.map((choice, idx) => {
-      const tags = (choice?.tags as string[] | undefined) ?? [];
-      const inkPath =
-        (choice?.pathStringOnChoice as string | undefined) ??
-        ((story.state as any)?.currentPathString as string | undefined) ??
-        'unknown';
-
-      const parsed = parseInkChoiceTags(tags, `choice_${idx}`);
-      const choiceKey = `${sceneDefinition.config.id}:${inkPath}:${parsed.choiceId}`;
-
-      metaMap[parsed.choiceId] = {
-        index: idx,
-        choiceKey,
-        consequences: parsed.consequences,
-        nextScene: parsed.nextScene,
-      };
-
-      const enabled = choiceIsEnabled(parsed.requirements, state);
-
-      return {
-        id: parsed.choiceId,
-        text: choice.text,
-        type: parsed.type ?? 'default',
-        disabled: !enabled,
-        requirements: parsed.requirements,
-      };
-    });
-
-    choiceMetaRef.current = metaMap;
-    setChoices(renderedChoices);
-
-    persistStoryState();
   }, [persistStoryState, sceneDefinition.config.id, state]);
 
   function hydrateStoryVariables(story: Story) {
@@ -175,40 +184,71 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     setText('');
     setChoices([]);
 
-    getInkStoryContent(binding.storyId).then((content) => {
-      if (cancelled) return;
+    const loadStory = async () => {
+      try {
+        const content = await getInkStoryContent(binding.storyId);
+        if (cancelled) return;
 
-      if (!content) {
-        setText(`Missing Ink story content: ${binding.storyId}`);
+        if (!content) {
+          setText(`Missing Ink story content: ${binding.storyId}`);
+          setChoices([]);
+          setIsLoading(false);
+          storyRef.current = null;
+          return;
+        }
+
+        const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
+        const story = new Story(storyJson as any);
+
+        let loadedFromSave = false;
+
+        const savedState = state.inkStoryState?.[binding.storyId];
+        if (typeof savedState === 'string' && savedState.length > 0) {
+          const storyState = story.state as any;
+          try {
+            if (typeof storyState?.LoadJson === 'function') {
+              storyState.LoadJson(savedState);
+              loadedFromSave = true;
+            } else if (typeof storyState?.loadJson === 'function') {
+              storyState.loadJson(savedState);
+              loadedFromSave = true;
+            }
+          } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            console.warn(`[InkSceneBuilder] Failed to restore Ink state for ${binding.storyId}: ${message}`);
+            dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+          }
+        }
+
+        if (!loadedFromSave && binding.start) {
+          try {
+            const choosePath = (story as any).ChoosePathString;
+            if (typeof choosePath === 'function') {
+              choosePath.call(story, binding.start);
+            }
+          } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            console.warn(`[InkSceneBuilder] Failed to choose Ink start path "${binding.start}" for ${binding.storyId}: ${message}`);
+          }
+        }
+
+        hydrateStoryVariables(story);
+
+        storyRef.current = story;
+        advanceToContent();
+        setIsLoading(false);
+      } catch (err) {
+        if (cancelled) return;
+        const message = err instanceof Error ? err.message : String(err);
+        console.error(`[InkSceneBuilder] Failed to load story ${binding.storyId}: ${message}`);
+        storyRef.current = null;
+        setText(`Error loading story: ${message}`);
         setChoices([]);
         setIsLoading(false);
-        return;
       }
+    };
 
-      const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
-      const story = new Story(storyJson as any);
-
-      const savedState = state.inkStoryState?.[binding.storyId];
-      if (typeof savedState === 'string' && savedState.length > 0) {
-        const storyState = story.state as any;
-        if (typeof storyState?.LoadJson === 'function') {
-          storyState.LoadJson(savedState);
-        } else if (typeof storyState?.loadJson === 'function') {
-          storyState.loadJson(savedState);
-        }
-      } else if (binding.start) {
-        const choosePath = (story as any).ChoosePathString;
-        if (typeof choosePath === 'function') {
-          choosePath.call(story, binding.start);
-        }
-      }
-
-      hydrateStoryVariables(story);
-
-      storyRef.current = story;
-      advanceToContent();
-      setIsLoading(false);
-    });
+    void loadStory();
 
     return () => {
       cancelled = true;
