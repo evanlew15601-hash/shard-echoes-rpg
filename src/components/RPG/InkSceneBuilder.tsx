@@ -295,7 +295,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         if (cancelled) return;
 
         if (!result.story) {
-          setText(`Missing Ink story content: ${binding.storyId}`);
+          setText(
+            `Missing Ink story content: ${binding.storyId}. ` +
+            `This usually means the compiled JSON isn't present in the build. ` +
+            `Rebuild with the compile step (npm run compile:ink).`,
+          );
           setChoices([]);
           setIsLoading(false);
           storyRef.current = null;

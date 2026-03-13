@@ -1,5 +1,3 @@
-import { Compiler } from 'inkjs/compiler/Compiler';
-
 export type InkStoryId =
   | 'embervale_main'
   | 'thornwall_hub'
@@ -71,6 +69,15 @@ function isFallbackCompiledStory(value: unknown): boolean {
 
 async function compileInkToJson(source: string, filename: string): Promise<unknown | null> {
   try {
+    const mod: any = await import('inkjs/full');
+    const ink: any = mod?.default ?? mod;
+    const Compiler = ink?.Compiler ?? mod?.Compiler;
+
+    if (!Compiler) {
+      console.warn('[inkRegistry] inkjs compiler not available (missing inkjs/full Compiler export).');
+      return null;
+    }
+
     const compiler = new Compiler(source, {
       sourceFilename: filename,
     });
@@ -78,10 +85,10 @@ async function compileInkToJson(source: string, filename: string): Promise<unkno
     const story = compiler.Compile();
 
     const json =
-      typeof (story as any)?.ToJson === 'function'
-        ? (story as any).ToJson()
-        : typeof (story as any)?.toJson === 'function'
-          ? (story as any).toJson()
+      typeof story?.ToJson === 'function'
+        ? story.ToJson()
+        : typeof story?.toJson === 'function'
+          ? story.toJson()
           : null;
 
     if (!json) {
@@ -104,57 +111,57 @@ export async function getInkStoryContent(
   },
 ): Promise<unknown | undefined> {
   const id = storyId as InkStoryId;
-  // Default to compiling from source. This avoids shipping stale/broken compiled JSON
-  // (which Lovable previews can cache aggressively).
-  const preferSource = options?.preferSource !== undefined ? options.preferSource === true : true;
-
-  if (preferSource && loadedSourceStories[id] !== undefined) {
-    return loadedSourceStories[id];
-  }
+  const preferSource = options?.preferSource === true;
 
   if (!preferSource && loadedCompiledStories[id] !== undefined) {
     return loadedCompiledStories[id];
   }
 
-  const sourceLoader = storySourceImports[id];
-
-  if (preferSource) {
-    if (!sourceLoader) return undefined;
-
-    const source = await sourceLoader();
-    const compiled = await compileInkToJson(source, `${id}.ink`);
-
-    if (compiled != null) {
-      loadedSourceStories[id] = compiled;
-      return compiled;
-    }
-
-    // If source compilation fails for some reason, fall back to any compiled JSON.
+  if (preferSource && loadedSourceStories[id] !== undefined) {
+    return loadedSourceStories[id];
   }
 
+  const sourceLoader = storySourceImports[id];
+
+  if (!preferSource) {
+    const compiledLoader = storyCompiledImports[id];
+    if (compiledLoader) {
+      const compiled = await compiledLoader();
+
+      if (isFallbackCompiledStory(compiled)) {
+        console.warn(
+          `[inkRegistry] Ignoring fallback compiled JSON for ${id}; recompile Ink stories (npm run compile:ink).`,
+        );
+      } else {
+        loadedCompiledStories[id] = compiled;
+        return compiled;
+      }
+    }
+
+    // If we don't have a source loader, we can't fall back.
+    if (!sourceLoader) return undefined;
+  }
+
+  // Prefer (or fall back to) compiling from the raw .ink source.
+  if (sourceLoader) {
+    const source = await sourceLoader();
+    const compiledFromSource = await compileInkToJson(source, `${id}.ink`);
+
+    if (compiledFromSource != null) {
+      loadedSourceStories[id] = compiledFromSource;
+      return compiledFromSource;
+    }
+  }
+
+  // If source compilation failed (or wasn't requested), try any compiled JSON.
   const compiledLoader = storyCompiledImports[id];
   if (compiledLoader) {
     const compiled = await compiledLoader();
 
-    if (isFallbackCompiledStory(compiled)) {
-      console.warn(
-        `[inkRegistry] Ignoring fallback compiled JSON for ${id}; recompile Ink stories (npm run compile:ink).`,
-      );
-    } else {
+    if (!isFallbackCompiledStory(compiled)) {
       loadedCompiledStories[id] = compiled;
       return compiled;
     }
-  }
-
-  // Final fallback: try source compilation if we haven't already.
-  if (!sourceLoader) return undefined;
-
-  const source = await sourceLoader();
-  const compiled = await compileInkToJson(source, `${id}.ink`);
-
-  if (compiled != null) {
-    loadedSourceStories[id] = compiled;
-    return compiled;
   }
 
   return undefined;
