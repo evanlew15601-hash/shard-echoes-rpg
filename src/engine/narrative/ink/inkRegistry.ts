@@ -105,7 +105,7 @@ export async function getInkStoryContent(
   }
 
   // Only use stale precompiled artifacts when runtime compiler is unavailable.
-  if (compileResult.reason === 'missing-compiler') {
+  if (!compileResult.ok && compileResult.reason === 'missing-compiler') {
     const compiledLoader = storyCompiledImports[id];
     if (compiledLoader) {
       const fallback = await compiledLoader();
