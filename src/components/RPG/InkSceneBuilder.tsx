@@ -167,6 +167,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   }
 
   React.useEffect(() => {
+    if (!binding) return;
     let cancelled = false;
 
     getInkStoryContent(binding.storyId).then((content) => {
@@ -177,30 +178,32 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         return;
       }
 
-    const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
-    const story = new Story(storyJson as any);
+      const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
+      const story = new Story(storyJson as any);
 
-    const savedState = state.inkStoryState?.[binding.storyId];
-    if (typeof savedState === 'string' && savedState.length > 0) {
-      const storyState = story.state as any;
-      if (typeof storyState?.LoadJson === 'function') {
-        storyState.LoadJson(savedState);
-      } else if (typeof storyState?.loadJson === 'function') {
-        storyState.loadJson(savedState);
+      const savedState = state.inkStoryState?.[binding.storyId];
+      if (typeof savedState === 'string' && savedState.length > 0) {
+        const storyState = story.state as any;
+        if (typeof storyState?.LoadJson === 'function') {
+          storyState.LoadJson(savedState);
+        } else if (typeof storyState?.loadJson === 'function') {
+          storyState.loadJson(savedState);
+        }
+      } else if (binding.start) {
+        const choosePath = (story as any).ChoosePathString;
+        if (typeof choosePath === 'function') {
+          choosePath.call(story, binding.start);
+        }
       }
-    } else if (binding.start) {
-      const choosePath = (story as any).ChoosePathString;
-      if (typeof choosePath === 'function') {
-        choosePath.call(story, binding.start);
-      }
-    }
 
-    hydrateStoryVariables(story);
+      hydrateStoryVariables(story);
 
-    storyRef.current = story;
-    advanceToContent();
+      storyRef.current = story;
+      advanceToContent();
+    });
 
     return () => {
+      cancelled = true;
       storyRef.current = null;
       choiceMetaRef.current = {};
     };
