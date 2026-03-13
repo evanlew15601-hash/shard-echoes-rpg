@@ -34,6 +34,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   const [background, setBackground] = React.useState<string | undefined>(undefined);
   const [text, setText] = React.useState('');
   const [choices, setChoices] = React.useState<any[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
 
   const lastLoggedLineRef = React.useRef<string | null>(null);
 
@@ -170,11 +171,17 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     if (!binding) return;
     let cancelled = false;
 
+    setIsLoading(true);
+    setText('');
+    setChoices([]);
+
     getInkStoryContent(binding.storyId).then((content) => {
       if (cancelled) return;
+
       if (!content) {
         setText(`Missing Ink story content: ${binding.storyId}`);
         setChoices([]);
+        setIsLoading(false);
         return;
       }
 
@@ -200,12 +207,14 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
       storyRef.current = story;
       advanceToContent();
+      setIsLoading(false);
     });
 
     return () => {
       cancelled = true;
       storyRef.current = null;
       choiceMetaRef.current = {};
+      setIsLoading(false);
     };
   }, [binding?.storyId, binding?.start, sceneDefinition.config.id]);
 
@@ -240,6 +249,8 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   }, [background, binding, dispatch, sceneDefinition.config.id, speaker, text]);
 
   const handleChoice = (choiceId: string) => {
+    if (isLoading) return;
+
     if (choiceId === '__fallback_menu') {
       dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
       return;
@@ -329,6 +340,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
   const fallbackChoices = React.useMemo(() => {
     if (!binding) return [];
+    if (isLoading) return [];
     if (choices.length > 0 && hasEnabledChoice) return [];
 
     const fallback: any[] = [];
@@ -367,7 +379,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     });
 
     return fallback;
-  }, [binding, choices.length, hasEnabledChoice, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
+  }, [binding, choices.length, hasEnabledChoice, isLoading, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
 
   const displayChoices =
     choices.length === 0
@@ -384,8 +396,8 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     <SceneFrame config={sceneDefinition.config}>
       <DialogueSystem
         speaker={speaker}
-        text={text || '...'}
-        choices={displayChoices}
+        text={isLoading ? 'Loading story…' : text || '...'}
+        choices={isLoading ? [] : displayChoices}
         background={background}
         onChoice={handleChoice}
       />
