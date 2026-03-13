@@ -162,18 +162,43 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   }, [persistStoryState, sceneDefinition.config.id, state]);
 
   function hydrateStoryVariables(story: Story) {
+    const vars = story.variablesState as any;
+    if (!vars) return;
+
+    const setInkVar = (name: string, value: any) => {
+      try {
+        // On platforms without Proxy support, inkjs exposes a $ helper.
+        if (typeof vars.$ === 'function') {
+          vars.$(name, value);
+        } else {
+          vars[name] = value;
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        // Ink throws if you try to set an undeclared global variable. Since our
+        // game-state bridge is optional per story, ignore only that specific case.
+        if (
+          (message.includes(`(${name})`) && message.includes("hasn't been declared")) ||
+          message.includes(`Variable not found: ${name}`)
+        ) {
+          return;
+        }
+        throw err;
+      }
+    };
+
     // Bridge engine state into Ink variables so Ink-side conditionals can
     // reflect the player character.
-    const vars = (story.variablesState ?? {}) as any;
 
     // Background is modeled as a string in Ink (matching GameState.background)
-    vars.bg = state.background ?? 'Outlander';
+    setInkVar('bg', state.background ?? 'Outlander');
 
     // Skills are 0-100 in GameState; Ink can use the same scale.
-    vars.skill_insight = state.skills.insight;
-    vars.skill_charm = state.skills.charm;
-    vars.skill_steel = state.skills.combat;
-    vars.skill_arcana = state.skills.arcana;
+    setInkVar('skill_insight', state.skills.insight);
+    setInkVar('skill_charm', state.skills.charm);
+    setInkVar('skill_steel', state.skills.combat);
+    setInkVar('skill_stealth', state.skills.stealth);
+    setInkVar('skill_arcana', state.skills.arcana);
   }
 
   React.useEffect(() => {

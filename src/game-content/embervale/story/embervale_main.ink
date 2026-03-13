@@ -13,6 +13,8 @@ VAR bg = "Outlander"            // FallenNoble | Outlander | Oracle | Blacksmith
 VAR skill_insight = 10          // 0-100
 VAR skill_charm = 10            // 0-100
 VAR skill_steel = 10            // 0-100 (mirrors combat)
+VAR skill_stealth = 10          // 0-100
+VAR skill_arcana = 0            // 0-100 (mirrors shard powers)
 
 // Local story state (Ink-side). Host may mirror these via #do tags.
 VAR opened_packet = false

@@ -8,6 +8,8 @@ VAR bg = "Outlander"
 VAR skill_insight = 10
 VAR skill_charm = 10
 VAR skill_steel = 10
+VAR skill_stealth = 10
+VAR skill_arcana = 0
 
 === start ===
 #speaker:Narrator
