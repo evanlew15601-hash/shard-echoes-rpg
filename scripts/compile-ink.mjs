@@ -7,7 +7,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const GAME_CONTENT_DIR = path.join(PROJECT_ROOT, 'src', 'game-content');
+const SRC_DIR = path.join(PROJECT_ROOT, 'src');
+const GAME_CONTENT_DIR = path.join(SRC_DIR, 'game-content');
+const PUBLIC_DIR = path.join(PROJECT_ROOT, 'public');
 
 let Compiler;
 
@@ -101,10 +103,14 @@ async function compileAllInk() {
 
   for (const inkPath of inkFiles) {
     const source = await fs.readFile(inkPath, 'utf-8');
-    const dir = path.dirname(inkPath);
     const base = path.basename(inkPath, '.ink');
 
-    const outDir = path.join(dir, 'compiled');
+    // We write compiled stories into /public so they are always served in dev
+    // and copied into dist for deploys (no bundler import-meta-glob tricks).
+    const relativeToSrc = path.relative(SRC_DIR, inkPath);
+    const publicStoryDir = path.join(PUBLIC_DIR, path.dirname(relativeToSrc));
+
+    const outDir = path.join(publicStoryDir, 'compiled');
     await fs.mkdir(outDir, { recursive: true });
 
     const outPath = path.join(outDir, `${base}.json`);

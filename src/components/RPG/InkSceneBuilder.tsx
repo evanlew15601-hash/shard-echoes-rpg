@@ -212,89 +212,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
     const loadStory = async () => {
       try {
-        const buildStory = async (preferSource: boolean) => {
-          const content = await getInkStoryContent(binding.storyId, preferSource ? { preferSource: true } : undefined);
-          if (!content) {
-            return { story: null as Story | null, loadedFromSave: false, startFailed: false, globalsMissing: false };
-          }
-
-          const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
-          const story = new Story(storyJson as any);
-
-          let loadedFromSave = false;
-
-          const savedState = state.inkStoryState?.[binding.storyId];
-          if (typeof savedState === 'string' && savedState.length > 0) {
-            const storyState = story.state as any;
-            try {
-              if (typeof storyState?.LoadJson === 'function') {
-                storyState.LoadJson(savedState);
-                loadedFromSave = true;
-              } else if (typeof storyState?.loadJson === 'function') {
-                storyState.loadJson(savedState);
-                loadedFromSave = true;
-              }
-            } catch (err) {
-              const message = err instanceof Error ? err.message : String(err);
-              console.warn(`[InkSceneBuilder] Failed to restore Ink state for ${binding.storyId}: ${message}`);
-              dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
-            }
-          }
-
-          let startFailed = false;
-
-          if (!loadedFromSave && binding.start) {
-            try {
-              const choosePath = (story as any).ChoosePathString;
-              if (typeof choosePath === 'function') {
-                choosePath.call(story, binding.start);
-              }
-            } catch (err) {
-              startFailed = true;
-              const message = err instanceof Error ? err.message : String(err);
-              console.warn(`[InkSceneBuilder] Failed to choose Ink start path "${binding.start}" for ${binding.storyId}: ${message}`);
-            }
-          }
-
-          let globalsMissing = false;
-          try {
-            const vars = story.variablesState as any;
-            if (vars) {
-              if (typeof vars.$ === 'function') {
-                vars.$('bg', state.background ?? 'Outlander');
-              } else {
-                vars.bg = state.background ?? 'Outlander';
-              }
-            }
-          } catch (err) {
-            const message = err instanceof Error ? err.message : String(err);
-            if (
-              (message.includes('(bg)') && message.includes("hasn't been declared")) ||
-              message.includes('Variable not found: bg')
-            ) {
-              globalsMissing = true;
-            } else {
-              throw err;
-            }
-          }
-
-          hydrateStoryVariables(story);
-
-          return { story, loadedFromSave, startFailed, globalsMissing };
-        };
-
-        // 1) Try the normal path (compiled JSON if available, else source compile)
-        let result = await buildStory(false);
-
-        // If the compiled JSON is stale/bad (common when a fallback JSON is shipped),
-        // retry by forcing compilation from the .ink source.
-        if (result.story && (result.startFailed || result.globalsMissing)) {
-          result = await buildStory(true);
-        }
-
+        const content = await getInkStoryContent(binding.storyId);
         if (cancelled) return;
 
-        if (!result.story) {
+        if (!content) {
           setText(
             `Missing Ink story content: ${binding.storyId}. ` +
             `This usually means the compiled JSON isn't present in the build. ` +
@@ -306,7 +227,38 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
           return;
         }
 
-        storyRef.current = result.story;
+        const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
+        const story = new Story(storyJson as any);
+
+        const savedState = state.inkStoryState?.[binding.storyId];
+        if (typeof savedState === 'string' && savedState.length > 0) {
+          const storyState = story.state as any;
+          try {
+            if (typeof storyState?.LoadJson === 'function') {
+              storyState.LoadJson(savedState);
+            } else if (typeof storyState?.loadJson === 'function') {
+              storyState.loadJson(savedState);
+            }
+          } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            console.warn(`[InkSceneBuilder] Failed to restore Ink state for ${binding.storyId}: ${message}`);
+            dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+          }
+        } else if (binding.start) {
+          try {
+            const choosePath = (story as any).ChoosePathString;
+            if (typeof choosePath === 'function') {
+              choosePath.call(story, binding.start);
+            }
+          } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            console.warn(`[InkSceneBuilder] Failed to choose Ink start path "${binding.start}" for ${binding.storyId}: ${message}`);
+          }
+        }
+
+        hydrateStoryVariables(story);
+
+        storyRef.current = story;
         advanceToContent();
         setIsLoading(false);
       } catch (err) {
