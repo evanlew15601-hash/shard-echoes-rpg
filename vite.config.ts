@@ -7,26 +7,41 @@ import { componentTagger } from "lovable-tagger";
 function compileInkPlugin() {
   let ran = false;
 
+  const run = (fail: (message: string) => void) => {
+    if (ran) return;
+    ran = true;
+
+    const result = spawnSync(
+      process.execPath,
+      ["scripts/compile-ink.mjs"],
+      {
+        cwd: process.cwd(),
+        encoding: "utf-8",
+      },
+    );
+
+    if (result.status !== 0) {
+      const details = [result.stdout, result.stderr].filter(Boolean).join("\n");
+      fail(details || "[compile-ink] Failed. See build logs for details.");
+    }
+  };
+
   return {
     name: "compile-ink",
     enforce: "pre",
-    buildStart() {
-      if (ran) return;
-      ran = true;
-
-      const result = spawnSync(
-        process.execPath,
-        ["scripts/compile-ink.mjs"],
-        {
-          cwd: process.cwd(),
-          encoding: "utf-8",
-        },
-      );
-
-      if (result.status !== 0) {
-        const details = [result.stdout, result.stderr].filter(Boolean).join("\n");
-        this.error(details || "[compile-ink] Failed. See build logs for details.");
+    configResolved(config) {
+      // Ensure compiled JSON exists before Vite copies /public into dist.
+      if (config.command === "build") {
+        run((message) => {
+          throw new Error(message);
+        });
       }
+    },
+    configureServer() {
+      // Ensure compiled JSON exists when running `vite` directly in dev.
+      run((message) => {
+        throw new Error(message);
+      });
     },
   };
 }
