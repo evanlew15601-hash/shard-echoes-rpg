@@ -89,23 +89,24 @@ export async function getInkStoryContent(
   const id = storyId as InkStoryId;
   if (loadedStories[id] !== undefined) return loadedStories[id];
 
-  // Prefer compiling from raw .ink source at runtime
   const sourceLoader = storySourceImports[id];
-  if (sourceLoader) {
-    const source = await sourceLoader();
-    const compiled = await compileInkToJson(source, `${id}.ink`);
-    if (compiled) {
-      loadedStories[id] = compiled;
-      return compiled;
-    }
-  }
+  if (!sourceLoader) return undefined;
 
-  // Fall back to pre-compiled JSON only if runtime compilation failed
-  const compiledLoader = storyCompiledImports[id];
-  if (compiledLoader) {
-    const compiled = await compiledLoader();
+  // Always prefer source-of-truth .ink content.
+  const source = await sourceLoader();
+  const compiled = await compileInkToJson(source, `${id}.ink`);
+
+  if (compiled) {
     loadedStories[id] = compiled;
     return compiled;
+  }
+
+  // Only then try precompiled JSON as a legacy fallback.
+  const compiledLoader = storyCompiledImports[id];
+  if (compiledLoader) {
+    const fallback = await compiledLoader();
+    loadedStories[id] = fallback;
+    return fallback;
   }
 
   return undefined;
