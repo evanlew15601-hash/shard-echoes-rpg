@@ -167,14 +167,15 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   }
 
   React.useEffect(() => {
-    if (!binding) return;
+    let cancelled = false;
 
-    const content = getInkStoryContent(binding.storyId);
-    if (!content) {
-      setText(`Missing Ink story content: ${binding.storyId}`);
-      setChoices([]);
-      return;
-    }
+    getInkStoryContent(binding.storyId).then((content) => {
+      if (cancelled) return;
+      if (!content) {
+        setText(`Missing Ink story content: ${binding.storyId}`);
+        setChoices([]);
+        return;
+      }
 
     const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
     const story = new Story(storyJson as any);
