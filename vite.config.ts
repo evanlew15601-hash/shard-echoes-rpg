@@ -9,6 +9,7 @@ function compileInkPlugin() {
 
   return {
     name: "compile-ink",
+    enforce: "pre",
     buildStart() {
       if (ran) return;
       ran = true;
