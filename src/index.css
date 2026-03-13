@@ -709,7 +709,9 @@ All colors MUST be HSL.
   }
 
   .choice-card {
-    @apply w-full text-left justify-start h-auto rounded-md border border-border/55 bg-card/75 hover:bg-card/90 hover:border-border/80 transition-colors duration-200;
+    @apply w-full text-left justify-start h-auto rounded-md border transition-colors duration-200;
+    border-color: hsl(var(--border) / 0.55);
+    background-color: hsl(var(--card) / 0.75);
   }
 
   .choice-card--locked {
