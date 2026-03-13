@@ -36,6 +36,23 @@ for (const [path, loader] of Object.entries(compiledStoryModules)) {
 
 const loadedStories: Partial<Record<InkStoryId, unknown>> = {};
 
+function isFallbackCompiledStory(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+
+  const json: any = value;
+  if (json.inkVersion !== 21) return false;
+  if (!Array.isArray(json.root) || json.root.length !== 3) return false;
+
+  const first = json.root[0];
+  return (
+    Array.isArray(first) &&
+    first[0] === '\n' &&
+    Array.isArray(first[1]) &&
+    first[1][0] === 'done' &&
+    json.root[1] === 'done'
+  );
+}
+
 async function compileInkToJson(source: string, filename: string): Promise<unknown | null> {
   try {
     const mod: any = await import('inkjs/full');
@@ -82,8 +99,15 @@ export async function getInkStoryContent(
   const compiledLoader = storyCompiledImports[id];
   if (compiledLoader) {
     const compiled = await compiledLoader();
-    loadedStories[id] = compiled;
-    return compiled;
+
+    if (isFallbackCompiledStory(compiled)) {
+      console.warn(
+        `[inkRegistry] Ignoring fallback compiled JSON for ${id}; recompile Ink stories (npm run compile:ink).`,
+      );
+    } else {
+      loadedStories[id] = compiled;
+      return compiled;
+    }
   }
 
   const sourceLoader = storySourceImports[id];

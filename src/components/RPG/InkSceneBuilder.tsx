@@ -289,7 +289,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     const story = storyRef.current;
     if (!story || !binding) return;
     hydrateStoryVariables(story);
-  }, [binding?.storyId, binding, state.background, state.skills.arcana, state.skills.combat, state.skills.charm, state.skills.insight]);
+  }, [binding?.storyId, binding, state.background, state.skills.arcana, state.skills.combat, state.skills.charm, state.skills.insight, state.skills.stealth]);
 
   React.useEffect(() => {
     if (!binding) return;

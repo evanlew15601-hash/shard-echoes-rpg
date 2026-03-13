@@ -9,19 +9,15 @@ const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const GAME_CONTENT_DIR = path.join(PROJECT_ROOT, 'src', 'game-content');
 
-const EMPTY_STORY_JSON = JSON.stringify({
-  inkVersion: 21,
-  root: [['\n', ['done', { '#n': 'g-0' }], null], 'done', null],
-  listDefs: {},
-});
-
-let inkjs;
+let Compiler;
 try {
-  const { createRequire } = await import('node:module');
-  const require = createRequire(import.meta.url);
-  inkjs = require('inkjs/full');
-} catch {
-  console.warn('[compile-ink] inkjs/full not available – using fallback JSON output.');
+  const mod = await import('inkjs/full');
+  const ink = mod?.default ?? mod;
+  Compiler = ink?.Compiler ?? mod?.Compiler;
+} catch (err) {
+  const message = err instanceof Error ? err.message : String(err);
+  console.error(`[compile-ink] Failed to load inkjs compiler (inkjs/full): ${message}`);
+  process.exitCode = 1;
 }
 
 async function* walk(dir) {
@@ -58,25 +54,21 @@ function createFileHandler(sourceFilename) {
 }
 
 function compileInk(source, filename) {
-  if (!inkjs?.Compiler) return null;
-
-  try {
-    const compiler = new inkjs.Compiler(source, {
-      sourceFilename: filename,
-      fileHandler: createFileHandler(filename),
-    });
-
-    const story = compiler.Compile();
-
-    if (typeof story.ToJson === 'function') return story.ToJson();
-    if (typeof story.toJson === 'function') return story.toJson();
-
-    throw new Error('Ink compile succeeded but Story JSON export API was not found.');
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.warn(`[compile-ink] Failed to compile ${filename}: ${message}`);
-    return null;
+  if (!Compiler) {
+    throw new Error('Ink compiler unavailable (inkjs/full did not provide Compiler).');
   }
+
+  const compiler = new Compiler(source, {
+    sourceFilename: filename,
+    fileHandler: createFileHandler(filename),
+  });
+
+  const story = compiler.Compile();
+
+  if (typeof story.ToJson === 'function') return story.ToJson();
+  if (typeof story.toJson === 'function') return story.toJson();
+
+  throw new Error('Ink compile succeeded but Story JSON export API was not found.');
 }
 
 async function compileAllInk() {
@@ -100,10 +92,23 @@ async function compileAllInk() {
     await fs.mkdir(outDir, { recursive: true });
 
     const outPath = path.join(outDir, `${base}.json`);
-    const compiledJson = compileInk(source, inkPath);
-    const json = compiledJson ?? EMPTY_STORY_JSON;
 
-    await fs.writeFile(outPath, json.endsWith('\n') ? json : `${json}\n`, 'utf-8');
+    try {
+      const json = compileInk(source, inkPath);
+      await fs.writeFile(outPath, json.endsWith('\n') ? json : `${json}\n`, 'utf-8');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[compile-ink] Failed to compile ${inkPath}: ${message}`);
+      process.exitCode = 1;
+
+      // If a previous compile left behind a JSON file, remove it so the runtime
+      // can fall back to compiling from the source ink.
+      try {
+        await fs.unlink(outPath);
+      } catch {
+        // ignore
+      }
+    }
   }
 }
 
