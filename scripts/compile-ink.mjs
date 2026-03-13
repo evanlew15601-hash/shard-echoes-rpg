@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,8 +33,19 @@ async function* walk(dir) {
 
 function compileInk(source, filename) {
   try {
+    const fileHandler = (inkFilename) => {
+      const dir = path.dirname(filename);
+      const resolved = path.resolve(dir, inkFilename);
+      try {
+        return fsSync.readFileSync(resolved, 'utf-8');
+      } catch {
+        return null;
+      }
+    };
+
     const compiler = new inkjs.Compiler(source, {
       sourceFilename: filename,
+      fileHandler,
     });
     const story = compiler.Compile();
 
