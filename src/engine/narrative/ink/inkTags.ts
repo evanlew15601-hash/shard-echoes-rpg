@@ -176,7 +176,7 @@ function parseReqBody(body: string): ChoiceRequirement | null {
       if (!flag) return null;
       const { operator, value } = parseOpValue(parts.slice(2));
       if (value === undefined) return null;
-      return { type: 'flag', flag, operator, value };
+      return { type: 'flag', flag, operator, value: value as string | number | boolean };
     }
 
     case 'equipment': {

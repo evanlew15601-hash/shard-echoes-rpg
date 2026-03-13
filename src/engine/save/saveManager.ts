@@ -65,5 +65,5 @@ export function decodeSave(raw: string): SaveGame {
 
   // Delegate version handling to migrateSave, which will either return an
   // upgraded SaveGame or throw if unsupported.
-  return migrateSave(validated.data as SaveGame);
+  return migrateSave(validated.data as unknown as SaveGame);
 }

@@ -168,38 +168,42 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
   React.useEffect(() => {
     if (!binding) return;
+    let cancelled = false;
 
-    const content = getInkStoryContent(binding.storyId);
-    if (!content) {
-      setText(`Missing Ink story content: ${binding.storyId}`);
-      setChoices([]);
-      return;
-    }
-
-    const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
-    const story = new Story(storyJson as any);
-
-    const savedState = state.inkStoryState?.[binding.storyId];
-    if (typeof savedState === 'string' && savedState.length > 0) {
-      const storyState = story.state as any;
-      if (typeof storyState?.LoadJson === 'function') {
-        storyState.LoadJson(savedState);
-      } else if (typeof storyState?.loadJson === 'function') {
-        storyState.loadJson(savedState);
+    getInkStoryContent(binding.storyId).then((content) => {
+      if (cancelled) return;
+      if (!content) {
+        setText(`Missing Ink story content: ${binding.storyId}`);
+        setChoices([]);
+        return;
       }
-    } else if (binding.start) {
-      const choosePath = (story as any).ChoosePathString;
-      if (typeof choosePath === 'function') {
-        choosePath.call(story, binding.start);
+
+      const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
+      const story = new Story(storyJson as any);
+
+      const savedState = state.inkStoryState?.[binding.storyId];
+      if (typeof savedState === 'string' && savedState.length > 0) {
+        const storyState = story.state as any;
+        if (typeof storyState?.LoadJson === 'function') {
+          storyState.LoadJson(savedState);
+        } else if (typeof storyState?.loadJson === 'function') {
+          storyState.loadJson(savedState);
+        }
+      } else if (binding.start) {
+        const choosePath = (story as any).ChoosePathString;
+        if (typeof choosePath === 'function') {
+          choosePath.call(story, binding.start);
+        }
       }
-    }
 
-    hydrateStoryVariables(story);
+      hydrateStoryVariables(story);
 
-    storyRef.current = story;
-    advanceToContent();
+      storyRef.current = story;
+      advanceToContent();
+    });
 
     return () => {
+      cancelled = true;
       storyRef.current = null;
       choiceMetaRef.current = {};
     };
@@ -321,13 +325,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     }
   };
 
-  if (!binding) {
-    return null;
-  }
-
   const hasEnabledChoice = choices.some((choice) => !choice.disabled);
 
   const fallbackChoices = React.useMemo(() => {
+    if (!binding) return [];
     if (choices.length > 0 && hasEnabledChoice) return [];
 
     const fallback: any[] = [];
@@ -366,7 +367,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     });
 
     return fallback;
-  }, [choices.length, hasEnabledChoice, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
+  }, [binding, choices.length, hasEnabledChoice, state.currentScene, state.sceneHistory, state.storyFlags, state.unlockedScenes]);
 
   const displayChoices =
     choices.length === 0
@@ -374,6 +375,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       : hasEnabledChoice
         ? choices
         : [...choices, ...fallbackChoices];
+
+  if (!binding) {
+    return null;
+  }
 
   return (
     <SceneFrame config={sceneDefinition.config}>

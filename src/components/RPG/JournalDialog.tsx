@@ -107,7 +107,7 @@ export function JournalDialog({ open, onOpenChange }: JournalDialogProps) {
 
   const activeQuests = state.quests.active
     .map((q) => {
-      const def = getQuestDefinition(q.questId);
+      const def = getQuestDefinition(q.questId as any);
       const stage = def?.stages.find((s) => s.id === q.currentStageId);
       return {
         questId: q.questId,
@@ -120,7 +120,7 @@ export function JournalDialog({ open, onOpenChange }: JournalDialogProps) {
 
   const completedQuests = state.quests.completed
     .map((questId) => {
-      const def = getQuestDefinition(questId);
+      const def = getQuestDefinition(questId as any);
       return {
         questId,
         name: def?.name ?? questId,
@@ -128,31 +128,26 @@ export function JournalDialog({ open, onOpenChange }: JournalDialogProps) {
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const knownCompanions: Array<{
-    id: CompanionId;
-    known: boolean;
-    loyalty: number;
-    approval: number;
-  }> = [
+  const knownCompanions = ([
     {
-      id: 'kael',
+      id: 'kael' as CompanionId,
       known: state.storyFlags.kaelJoined === true,
       loyalty: state.companionKaelLoyalty,
       approval: state.companionKaelApproval,
     },
     {
-      id: 'lyra',
+      id: 'lyra' as CompanionId,
       known: state.storyFlags.lyraJoined === true || state.storyFlags.lyraMet === true,
       loyalty: state.companionLyraLoyalty,
       approval: state.companionLyraApproval,
     },
     {
-      id: 'thorn',
+      id: 'thorn' as CompanionId,
       known: state.storyFlags.thornJoined === true || state.storyFlags.thornMet === true,
       loyalty: state.companionThornLoyalty,
       approval: state.companionThornApproval,
     },
-  ].filter((c) => c.known);
+  ] as Array<{ id: CompanionId; known: boolean; loyalty: number; approval: number }>).filter((c) => c.known);
 
   const log = (state.dialogueLog ?? []) as DialogueLogEntry[];
 
