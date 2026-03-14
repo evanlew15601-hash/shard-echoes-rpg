@@ -5,6 +5,7 @@ export const sceneIds = {
   VILLAGE_QUEST: 'village-quest',
   SKILL_TRAINING: 'skill-training',
   TUTORIAL_ENDING: 'tutorial-ending',
+  ACT1_OPENING: 'act1-opening',
   EMBERFORGE_RUINS: 'emberforge-ruins',
   HERMIT_CAVE: 'hermit-cave',
   NORTH_GATE: 'north-gate',

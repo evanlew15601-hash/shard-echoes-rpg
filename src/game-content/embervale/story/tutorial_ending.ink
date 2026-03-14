@@ -50,7 +50,7 @@ You fold the map and feel the weight of it settle into your pack like a promise 
 
 **END OF PROLOGUE**
 
-* [Continue into Embervale.] #choiceId:te_continue_worldmap #nextScene:worldmap
+* [Begin Act I.] #choiceId:te_begin_act1 #do:flag.act1Started=true #nextScene:act1-opening
   -> END
 
 === te_rumors ===

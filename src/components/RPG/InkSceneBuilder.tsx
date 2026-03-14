@@ -220,6 +220,9 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       'registeredAtThornwall',
       state.storyFlags.registeredAtThornwall === true,
     );
+
+    setInkVarIfDeclared('kaelJoined', state.storyFlags.kaelJoined === true);
+    setInkVarIfDeclared('lyraJoined', state.storyFlags.lyraJoined === true);
   }
 
   React.useEffect(() => {

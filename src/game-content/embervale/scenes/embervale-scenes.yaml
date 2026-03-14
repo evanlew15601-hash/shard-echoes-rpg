@@ -170,3 +170,26 @@ scenes:
     ink:
       storyId: tutorial_ending
       start: start
+
+  - id: act1-opening
+    config:
+      title: Act I — Crown & Concord
+      backgroundImage: act1-opening
+      atmosphereType: mystical
+      description: >
+        Beyond Thornwall’s palisade, the road widens—and so do the stakes.
+      lore: >
+        The Concord wants the world to remain governable. The factions want the world to confess it never was. You are caught between a receipt and a fracture.
+      statusIndicators:
+        - label: Act I
+          color: bg-primary
+          animation: animate-glow-pulse
+        - label: Mandate
+          color: bg-accent
+          animation: ''
+        - label: Risk
+          color: bg-destructive
+          animation: animate-pulse
+    ink:
+      storyId: act1_opening
+      start: start
