@@ -27,13 +27,30 @@ Ink lines. Old routes. Notes in the margins—some in a hand you don’t recogni
 
 "This isn’t permission," Meren says. "It’s a warning dressed as a gift." 
 
-* [Accept the map and step beyond the gate.] #choiceId:te_accept_map #do:flag.tutorial-completed=true #do:flag.tutorialCompleted=true #do:flag.worldMapUnlocked=true #nextScene:worldmap
-  -> END
+* [Accept the map and step beyond the gate.] #choiceId:te_accept_map #do:flag.tutorial-completed=true #do:flag.tutorialCompleted=true #do:flag.worldMapUnlocked=true
+  -> te_departure
 
 * [Ask what rumors Meren is afraid to write down.] #choiceId:te_ask_rumors #do:skill.insight+1
   -> te_rumors
 
 * [Return inside. You’re not ready to leave Thornwall yet.] #choiceId:te_return #nextScene:thornwall-village
+  -> END
+
+=== te_departure ===
+#speaker:Narrator
+#background:Thornwall Gate
+
+The gate creaks open.
+
+For a moment, you stand between two kinds of safety: the safety of walls, and the safety of motion.
+
+Behind you, Thornwall’s arguments keep breathing. Ahead, the road waits—wider than the valley, quieter than the Concord, and far less forgiving.
+
+You fold the map and feel the weight of it settle into your pack like a promise you didn’t ask for.
+
+**END OF PROLOGUE**
+
+* [Begin Act I.] #choiceId:te_begin_act1 #do:flag.act1Started=true #nextScene:act1-opening
   -> END
 
 === te_rumors ===
@@ -50,5 +67,5 @@ Meren taps the map case.
 
 "If you want to survive," Meren adds, "decide what you will let become record. Decide what you will refuse." 
 
-* [Accept the map and leave.] #choiceId:te_accept_after_rumors #do:flag.tutorial-completed=true #do:flag.tutorialCompleted=true #do:flag.worldMapUnlocked=true #nextScene:worldmap
-  -> END
+* [Accept the map and leave.] #choiceId:te_accept_after_rumors #do:flag.tutorial-completed=true #do:flag.tutorialCompleted=true #do:flag.worldMapUnlocked=true
+  -> te_departure

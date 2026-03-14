@@ -120,6 +120,172 @@ function extractInkStoryIdsFromRegistry(source) {
   return out;
 }
 
+async function getInkCompiler() {
+  const inkFull = await import('inkjs/full');
+  return inkFull.Compiler ?? inkFull.default?.Compiler;
+}
+
+async function getInkStoryCtor() {
+  const ink = await import('inkjs');
+  return ink.Story ?? ink.default?.Story;
+}
+
+function extractChoiceIdFromTags(tags, fallback) {
+  for (const t of tags ?? []) {
+    const trimmed = String(t).trim();
+    if (trimmed.startsWith('choiceId:')) {
+      const v = trimmed.slice('choiceId:'.length).trim();
+      if (v) return v;
+    }
+  }
+  return fallback;
+}
+
+function choiceHasNextSceneTag(tags) {
+  for (const t of tags ?? []) {
+    const trimmed = String(t).trim();
+    if (trimmed.startsWith('nextScene:')) return true;
+  }
+  return false;
+}
+
+async function validateInkNoDeadEnds(source, fileLabel, errors) {
+  const Compiler = await getInkCompiler();
+  const StoryCtor = await getInkStoryCtor();
+
+  if (!Compiler || !StoryCtor) {
+    errors.push(`Ink validation skipped: inkjs/full Compiler or Story not available (${fileLabel}).`);
+    return;
+  }
+
+  const fileHandler = {
+    ResolveInkFilename: (f) => f,
+    LoadInkFileContents: () => '',
+  };
+
+  let storyJson;
+  try {
+    const compiler = new Compiler(source, {
+      sourceFilename: fileLabel,
+      fileHandler,
+      errorHandler: null,
+    });
+    const compiledStory = compiler.Compile();
+    storyJson =
+      typeof compiledStory?.ToJson === 'function'
+        ? compiledStory.ToJson()
+        : typeof compiledStory?.toJson === 'function'
+          ? compiledStory.toJson()
+          : null;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    errors.push(`Ink compilation failed (${fileLabel}): ${msg}`);
+    return;
+  }
+
+  if (!storyJson) {
+    errors.push(`Ink compilation succeeded but no ToJson export found (${fileLabel}).`);
+    return;
+  }
+
+  const maxStates = 2000;
+  const maxDepth = 80;
+  const visited = new Set();
+
+  const queue = [
+    {
+      stateJson: null,
+      path: [],
+      lastChoiceHadNextScene: false,
+      depth: 0,
+    },
+  ];
+
+  while (queue.length > 0 && visited.size < maxStates) {
+    const node = queue.shift();
+    const story = new StoryCtor(storyJson);
+
+    if (node.stateJson) {
+      const st = story.state;
+      if (typeof st?.LoadJson === 'function') {
+        st.LoadJson(node.stateJson);
+      } else if (typeof st?.loadJson === 'function') {
+        st.loadJson(node.stateJson);
+      }
+    }
+
+    // Drain content so we reach a stable choice point.
+    while (story.canContinue) {
+      story.Continue();
+    }
+
+    const rawChoices = story.currentChoices ?? [];
+
+    const terminal = story.canContinue === false && rawChoices.length === 0;
+    if (terminal && !node.lastChoiceHadNextScene) {
+      errors.push(
+        `Ink dead end detected (${fileLabel}). Path: ${node.path.join(' -> ') || '(start)'} (no choices, no continuation, and no nextScene transition).`,
+      );
+      continue;
+    }
+
+    const pointer = story.state?.currentPathString ?? '';
+    const choiceSig = rawChoices
+      .map((c, idx) => extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`))
+      .join('|');
+    const stateKey = `${pointer}|${choiceSig}`;
+
+    if (visited.has(stateKey)) continue;
+    visited.add(stateKey);
+
+    if (node.depth >= maxDepth) continue;
+
+    for (let i = 0; i < rawChoices.length; i += 1) {
+      const c = rawChoices[i];
+      const tags = c?.tags ?? [];
+      const choiceId = extractChoiceIdFromTags(tags, `choice_${i}`);
+      const nextScene = choiceHasNextSceneTag(tags);
+
+      const branch = new StoryCtor(storyJson);
+      if (node.stateJson) {
+        const st = branch.state;
+        if (typeof st?.LoadJson === 'function') {
+          st.LoadJson(node.stateJson);
+        } else if (typeof st?.loadJson === 'function') {
+          st.loadJson(node.stateJson);
+        }
+      }
+
+      // Move to the same choice point.
+      while (branch.canContinue) {
+        branch.Continue();
+      }
+
+      branch.ChooseChoiceIndex(i);
+
+      const nextStateJson =
+        typeof branch.state?.toJson === 'function'
+          ? branch.state.toJson()
+          : typeof branch.state?.ToJson === 'function'
+            ? branch.state.ToJson()
+            : null;
+
+      if (!nextStateJson) continue;
+
+      queue.push({
+        stateJson: nextStateJson,
+        path: [...node.path, choiceId],
+        lastChoiceHadNextScene: nextScene,
+        depth: node.depth + 1,
+      });
+    }
+  }
+
+  if (visited.size >= maxStates) {
+    errors.push(`Ink validation aborted after ${maxStates} states (${fileLabel}). Possible infinite loop / overly-branchy story.`);
+  }
+}
+
 async function validateEmbervale() {
   const errors = [];
 
@@ -218,6 +384,8 @@ async function validateEmbervale() {
         );
       }
     }
+
+    await validateInkNoDeadEnds(source, path.relative(PROJECT_ROOT, filePath), errors);
   }
 
   if (errors.length > 0) {

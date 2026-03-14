@@ -28,6 +28,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
   const binding = sceneDefinition.ink;
   const storyRef = React.useRef<Story | null>(null);
+  const storyJsonRef = React.useRef<string | null>(null);
   const choiceMetaRef = React.useRef<Record<string, InkChoiceMeta>>({});
 
   const [speaker, setSpeaker] = React.useState('Narrator');
@@ -161,12 +162,41 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     }
   }, [persistStoryState, sceneDefinition.config.id, state]);
 
+  const restartStory = React.useCallback(() => {
+    if (!binding) return;
+    const storyJson = storyJsonRef.current;
+    if (!storyJson) return;
+
+    dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+
+    const story = new Story(storyJson as any);
+
+    if (binding.start) {
+      try {
+        const choosePath = (story as any).ChoosePathString;
+        if (typeof choosePath === 'function') {
+          choosePath.call(story, binding.start);
+        }
+      } catch {
+        // Ignore start path failures; story will start from default.
+      }
+    }
+
+    hydrateStoryVariables(story);
+
+    storyRef.current = story;
+    choiceMetaRef.current = {};
+    lastLoggedLineRef.current = null;
+
+    advanceToContent();
+  }, [advanceToContent, binding, dispatch, hydrateStoryVariables, state.background, state.skills.arcana, state.skills.charm, state.skills.combat, state.skills.insight, state.storyFlags.registeredAtThornwall]);
+
   function hydrateStoryVariables(story: Story) {
     // Bridge engine state into Ink variables so Ink-side conditionals can
     // reflect the player character.
     const vars = (story.variablesState ?? {}) as any;
 
-    const setInkVarIfDeclared = (name: string, value: string | number) => {
+    const setInkVarIfDeclared = (name: string, value: string | number | boolean) => {
       try {
         vars[name] = value;
       } catch {
@@ -183,6 +213,16 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     setInkVarIfDeclared('skill_charm', state.skills.charm);
     setInkVarIfDeclared('skill_steel', state.skills.combat);
     setInkVarIfDeclared('skill_arcana', state.skills.arcana);
+
+    // Mirror key story flags into Ink variables (if declared) so Ink-side
+    // conditionals can skip already-completed onboarding steps.
+    setInkVarIfDeclared(
+      'registeredAtThornwall',
+      state.storyFlags.registeredAtThornwall === true,
+    );
+
+    setInkVarIfDeclared('kaelJoined', state.storyFlags.kaelJoined === true);
+    setInkVarIfDeclared('lyraJoined', state.storyFlags.lyraJoined === true);
   }
 
   React.useEffect(() => {
@@ -207,6 +247,8 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         }
 
         const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
+        storyJsonRef.current = storyJson;
+
         const story = new Story(storyJson as any);
 
         let loadedFromSave = false;
@@ -229,11 +271,30 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
           }
         }
 
+        const isTerminalFromSave =
+          loadedFromSave &&
+          story.canContinue === false &&
+          (((story.currentChoices as any[]) ?? []).length === 0);
+
+        // If the stored Ink state is terminal, discard it and restart the story.
+        // This prevents revisiting hub scenes from turning into dead ends.
+        const hydratedStory = isTerminalFromSave
+          ? (() => {
+              dispatch({
+                type: 'SET_INK_STORY_STATE',
+                storyId: binding.storyId,
+                stateJson: '',
+              });
+              loadedFromSave = false;
+              return new Story(storyJson as any);
+            })()
+          : story;
+
         if (!loadedFromSave && binding.start) {
           try {
-            const choosePath = (story as any).ChoosePathString;
+            const choosePath = (hydratedStory as any).ChoosePathString;
             if (typeof choosePath === 'function') {
-              choosePath.call(story, binding.start);
+              choosePath.call(hydratedStory, binding.start);
             }
           } catch (err) {
             const message = err instanceof Error ? err.message : String(err);
@@ -241,9 +302,9 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
           }
         }
 
-        hydrateStoryVariables(story);
+        hydrateStoryVariables(hydratedStory);
 
-        storyRef.current = story;
+        storyRef.current = hydratedStory;
         advanceToContent();
         setIsLoading(false);
       } catch (err) {
@@ -299,6 +360,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
   const handleChoice = (choiceId: string) => {
     if (isLoading) return;
+
+    if (choiceId === '__fallback_restart') {
+      restartStory();
+      return;
+    }
 
     if (choiceId === '__fallback_menu') {
       dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
@@ -370,14 +436,21 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       dispatch({ type: 'RECORD_CHOICE', choiceId: meta.choiceKey });
     }
 
+    // worldmap is a game phase overlay; opening it should not advance Ink to a
+    // terminal state (which would look like a dead end when the player closes
+    // the map and returns to this scene).
+    if (meta.nextScene === 'worldmap') {
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+      return;
+    }
+
     story.ChooseChoiceIndex(meta.index);
     advanceToContent();
 
     if (meta.nextScene) {
-      if (meta.nextScene === 'worldmap') {
-        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
-        return;
-      }
+      // Don't persist terminal Ink state; when a player returns to this scene
+      // later, restart from a sensible entry point.
+      dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
 
       dispatch({ type: 'UNLOCK_SCENE', scene: meta.nextScene });
       dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
@@ -393,6 +466,12 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     if (choices.length > 0 && hasEnabledChoice) return [];
 
     const fallback: any[] = [];
+
+    fallback.push({
+      id: '__fallback_restart',
+      text: 'Restart this scene.',
+      type: 'default',
+    });
 
     if (state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true) {
       fallback.push({

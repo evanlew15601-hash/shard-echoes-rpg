@@ -136,20 +136,14 @@ scenes:
         speaker: Narrator
         text: >
           Beyond Thornwall's northern gate, the Royal Road stretches toward the capital—distant towers just visible through the mountain haze.
-          For now, however, the way ahead is choked with makeshift barricades and patrols wary of bandits and wandering shard-touched beasts.
+          For now, however, the way ahead is choked with makeshift barricades and patrols enforcing fresh Concord writs.
+
+          Whatever Thornwall called "local trouble" becomes policy out here.
         choices:
-          - id: return-thornwall
-            text: Return to Thornwall Village.
+          - id: face-barricade
+            text: Approach the barricade and present your receipt.
             type: default
-            nextScene: thornwall-village
-          - id: open-map
-            text: Study your map and consider where to travel next.
-            type: insight
-            requirements:
-              - type: flag
-                flag: tutorial-completed
-                value: true
-            nextScene: worldmap
+            nextScene: act1-roadblock
 
   - id: tutorial-ending
     config:
@@ -170,3 +164,92 @@ scenes:
     ink:
       storyId: tutorial_ending
       start: start
+
+  - id: act1-opening
+    config:
+      title: Act I — Crown & Concord
+      backgroundImage: act1-opening
+      atmosphereType: mystical
+      description: >
+        Beyond Thornwall’s palisade, the road widens—and so do the stakes.
+      lore: >
+        The Concord wants the world to remain governable. The factions want the world to confess it never was. You are caught between a receipt and a fracture.
+      statusIndicators:
+        - label: Act I
+          color: bg-primary
+          animation: animate-glow-pulse
+        - label: Mandate
+          color: bg-accent
+          animation: ''
+        - label: Risk
+          color: bg-destructive
+          animation: animate-pulse
+    ink:
+      storyId: act1_opening
+      start: start
+
+  - id: act1-roadblock
+    config:
+      title: The Writline
+      backgroundImage: act1-roadblock
+      atmosphereType: dark
+      description: >
+        A barricade of carts and iron spikes turns the Royal Road into a checkpoint. The Concord calls it order.
+      lore: >
+        When the law can’t keep up with the world, it starts cutting corners. Those corners are where people bleed.
+      statusIndicators:
+        - label: Writs
+          color: bg-primary
+          animation: ''
+        - label: Tension
+          color: bg-destructive
+          animation: animate-pulse
+        - label: Witnesses
+          color: bg-accent
+          animation: ''
+    ink:
+      storyId: act1_roadblock
+      start: start
+
+  - id: act1-crossroads
+    config:
+      title: The Crossroads
+      backgroundImage: act1-crossroads
+      atmosphereType: ancient
+      description: >
+        Past the checkpoint, the valley opens into routes, ridgelines, and choices that no longer feel local.
+      lore: >
+        The road doesn’t care what you meant. It cares what you did—and who saw it.
+      statusIndicators:
+        - label: Routes
+          color: bg-primary
+          animation: ''
+        - label: Act I
+          color: bg-accent
+          animation: animate-glow-pulse
+        - label: Pressure
+          color: bg-destructive
+          animation: ''
+    initialPhase: arrival
+    phases:
+      - id: arrival
+        speaker: Narrator
+        text: >
+          The checkpoint fades behind you, but the feeling of being measured does not.
+
+          A weathered waystone lists distances that no longer match the land. Someone has added fresh ink beside one name: "JUSTICIAR — MISSING."
+
+          From here, you can move. That freedom is not the same thing as safety.
+        choices:
+          - id: open-map
+            text: Open your map and choose where to go next.
+            type: insight
+            requirements:
+              - type: flag
+                flag: tutorial-completed
+                value: true
+            nextScene: worldmap
+          - id: return-thornwall
+            text: Turn back toward Thornwall.
+            type: default
+            nextScene: thornwall-village

@@ -37,6 +37,21 @@ const TutorialEndingYaml: React.ComponentType = () =>
     sceneId: sceneIds.TUTORIAL_ENDING,
   });
 
+const Act1OpeningYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.ACT1_OPENING,
+  });
+
+const Act1RoadblockYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.ACT1_ROADBLOCK,
+  });
+
+const Act1CrossroadsYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.ACT1_CROSSROADS,
+  });
+
 const CompanionKaelYaml: React.ComponentType = () =>
   React.createElement(EmbervaleYamlScene, {
     sceneId: sceneIds.COMPANION_KAEL,
@@ -54,6 +69,9 @@ export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   [sceneIds.VILLAGE_QUEST]: VillageQuestYaml,
   [sceneIds.NORTH_GATE]: NorthGateYaml,
   [sceneIds.TUTORIAL_ENDING]: TutorialEndingYaml,
+  [sceneIds.ACT1_OPENING]: Act1OpeningYaml,
+  [sceneIds.ACT1_ROADBLOCK]: Act1RoadblockYaml,
+  [sceneIds.ACT1_CROSSROADS]: Act1CrossroadsYaml,
   [sceneIds.COMPANION_KAEL]: CompanionKaelYaml,
   [sceneIds.COMPANION_LYRA]: CompanionLyraYaml,
 
