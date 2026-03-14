@@ -166,14 +166,23 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     // reflect the player character.
     const vars = (story.variablesState ?? {}) as any;
 
+    const setInkVarIfDeclared = (name: string, value: string | number) => {
+      try {
+        vars[name] = value;
+      } catch {
+        // Some stories intentionally don't declare every variable.
+        // Ignore missing vars instead of failing scene load.
+      }
+    };
+
     // Background is modeled as a string in Ink (matching GameState.background)
-    vars.bg = state.background ?? 'Outlander';
+    setInkVarIfDeclared('bg', state.background ?? 'Outlander');
 
     // Skills are 0-100 in GameState; Ink can use the same scale.
-    vars.skill_insight = state.skills.insight;
-    vars.skill_charm = state.skills.charm;
-    vars.skill_steel = state.skills.combat;
-    vars.skill_arcana = state.skills.arcana;
+    setInkVarIfDeclared('skill_insight', state.skills.insight);
+    setInkVarIfDeclared('skill_charm', state.skills.charm);
+    setInkVarIfDeclared('skill_steel', state.skills.combat);
+    setInkVarIfDeclared('skill_arcana', state.skills.arcana);
   }
 
   React.useEffect(() => {
