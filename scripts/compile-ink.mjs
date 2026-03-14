@@ -77,6 +77,7 @@ function compileInk(source, filename) {
   const compiler = new Compiler(source, {
     sourceFilename: filename,
     fileHandler: createFileHandler(filename),
+    errorHandler: null,
   });
 
   const story = compiler.Compile();
