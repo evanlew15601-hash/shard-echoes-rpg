@@ -1,4 +1,13 @@
-import { Compiler } from 'inkjs/compiler/Compiler';
+// Lazy-load the full inkjs bundle (includes Compiler) only when needed.
+// Using dynamic import avoids the "Class extends undefined" error that
+// occurs when importing inkjs/compiler/Compiler statically in browser builds.
+let _CompilerClass: any = null;
+async function getCompiler(): Promise<any> {
+  if (_CompilerClass) return _CompilerClass;
+  const inkFull = await import('inkjs/full');
+  _CompilerClass = (inkFull as any).Compiler ?? (inkFull as any).default?.Compiler;
+  return _CompilerClass;
+}
 
 export type InkStoryId =
   | 'embervale_main'
@@ -38,20 +47,24 @@ for (const [path, loader] of Object.entries(compiledStoryModules)) {
 
 const loadedStories: Partial<Record<InkStoryId, unknown>> = {};
 
-function compileInkSource(source: string, filename: string): unknown | null {
+async function compileInkSource(source: string, filename: string): Promise<unknown | null> {
   try {
+    const CompilerCtor = await getCompiler();
+    if (!CompilerCtor) {
+      console.warn('[inkRegistry] Compiler not available in inkjs/full');
+      return null;
+    }
+
     const fileHandler = {
       ResolveInkFilename: (f: string) => f,
       LoadInkFileContents: () => '',
     };
 
-    const compiler = new Compiler(source, {
+    const compiler = new CompilerCtor(source, {
       sourceFilename: filename,
       fileHandler,
-      // inkjs Compiler checks `errorHandler !== null` before calling it.
-      // If omitted (undefined), it still tries to call it and crashes.
       errorHandler: null,
-    } as any);
+    });
 
     const story = compiler.Compile();
 
@@ -85,7 +98,7 @@ export async function getInkStoryContent(
   const sourceLoader = storySourceImports[id];
   if (sourceLoader) {
     const source = await sourceLoader();
-    const compiled = compileInkSource(source, `${id}.ink`);
+    const compiled = await compileInkSource(source, `${id}.ink`);
     if (compiled) {
       loadedStories[id] = compiled;
       return compiled;
