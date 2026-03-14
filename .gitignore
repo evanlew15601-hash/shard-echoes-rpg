@@ -14,7 +14,6 @@ dist-ssr
 
 # Generated Ink story JSON
 src/game-content/**/compiled/*.json
-public/game-content/**/compiled/*.json
 
 # Editor directories and files
 .vscode/*
