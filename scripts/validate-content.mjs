@@ -1,7 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { parse } from 'yaml';
+
+const require = createRequire(import.meta.url);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -120,14 +123,26 @@ function extractInkStoryIdsFromRegistry(source) {
   return out;
 }
 
+async function safeInkImport(specifier) {
+  try {
+    return await import(specifier);
+  } catch {
+    try {
+      return require(specifier);
+    } catch {
+      return null;
+    }
+  }
+}
+
 async function getInkCompiler() {
-  const inkFull = await import('inkjs/full');
-  return inkFull.Compiler ?? inkFull.default?.Compiler;
+  const inkFull = await safeInkImport('inkjs/full');
+  return inkFull?.Compiler ?? inkFull?.default?.Compiler ?? null;
 }
 
 async function getInkStoryCtor() {
-  const ink = await import('inkjs');
-  return ink.Story ?? ink.default?.Story;
+  const ink = await safeInkImport('inkjs');
+  return ink?.Story ?? ink?.default?.Story ?? null;
 }
 
 function extractChoiceIdFromTags(tags, fallback) {
