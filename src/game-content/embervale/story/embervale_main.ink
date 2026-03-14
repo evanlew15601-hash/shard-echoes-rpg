@@ -513,5 +513,23 @@ The clerk’s eyes flick to you, then to the satchel, and then—very carefully�
 
 You open your mouth.
 
-* [Step up to the charter desk.] #choiceId:ev_ep1_arrival_step_to_desk #do:flag.visitedThornwall=true #nextScene:thornwall-village
+* [Step up to the charter desk.] #choiceId:ev_ep1_arrival_step_to_desk #do:flag.visitedThornwall=true
+  -> prologue_close
+
+=== prologue_close ===
+#speaker:Narrator
+
+The ledger waits.
+
+You speak the name that feels most like yours and watch the clerk write it down as if ink can pin a person to the world.
+
+The candle test comes next. The clerk watches your shadow. Kael watches your hands. Thornwall watches you in the way frightened places watch anyone who might become an explanation.
+
+When the clerk stamps your receipt and slides it across the desk, the sound is small—but final.
+
+In a valley where routes have started lying, a stamped square of paper is the closest thing to *truth* anyone still trusts.
+
+**THORNWALL CHARTER STATION**
+
+* [Continue inside.] #choiceId:ev_ep1_prologue_complete_continue #nextScene:thornwall-village
   -> END

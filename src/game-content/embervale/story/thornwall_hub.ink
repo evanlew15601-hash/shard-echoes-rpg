@@ -27,7 +27,7 @@ VAR registeredAtThornwall = false
 
   A chalk line runs across the floor in front of the desk. People step over it like it might bite.
 
-  * [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true #do:flag.metEmberguard=true #do:flag.kaelJoined=true #do:flag.worldMapUnlocked=true #do:companion.kael=join #do:codex.concord=true #do:codex.emberguard=true
+  * [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true #do:flag.metEmberguard=true #do:flag.kaelJoined=true #do:companion.kael=join #do:codex.concord=true #do:codex.emberguard=true
     ~ registeredAtThornwall = true
     -> hub_after_registry
 }

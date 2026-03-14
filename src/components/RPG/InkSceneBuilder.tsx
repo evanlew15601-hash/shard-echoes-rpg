@@ -433,6 +433,14 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       dispatch({ type: 'RECORD_CHOICE', choiceId: meta.choiceKey });
     }
 
+    // worldmap is a game phase overlay; opening it should not advance Ink to a
+    // terminal state (which would look like a dead end when the player closes
+    // the map and returns to this scene).
+    if (meta.nextScene === 'worldmap') {
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+      return;
+    }
+
     story.ChooseChoiceIndex(meta.index);
     advanceToContent();
 
@@ -440,11 +448,6 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       // Don't persist terminal Ink state; when a player returns to this scene
       // later, restart from a sensible entry point.
       dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
-
-      if (meta.nextScene === 'worldmap') {
-        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
-        return;
-      }
 
       dispatch({ type: 'UNLOCK_SCENE', scene: meta.nextScene });
       dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
