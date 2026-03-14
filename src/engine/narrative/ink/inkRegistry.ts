@@ -1,4 +1,5 @@
-import { Compiler, CompilerOptions } from 'inkjs/compiler/Compiler';
+import { Compiler } from 'inkjs/compiler/Compiler';
+import { CompilerOptions } from 'inkjs/compiler/CompilerOptions';
 
 export type InkStoryId =
   | 'embervale_main'
@@ -28,6 +29,32 @@ const loadedStories: Partial<Record<InkStoryId, unknown>> = {};
 
 function isInkStoryId(value: string): value is InkStoryId {
   return Object.prototype.hasOwnProperty.call(storySourceImports, value);
+}
+
+function looksLikeFallbackStory(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+
+  const json: any = value;
+  if (typeof json.inkVersion !== 'number') return false;
+  if (!Array.isArray(json.root) || json.root.length < 2) return false;
+
+  const root = json.root;
+  const maybeDone = root[1] === 'done';
+
+  const first = root[0];
+  const firstLooksLikeDoneContainer =
+    Array.isArray(first) &&
+    first.length >= 2 &&
+    (first[0] === '\n' || typeof first[0] === 'string') &&
+    Array.isArray(first[1]) &&
+    first[1][0] === 'done';
+
+  const listDefsEmpty =
+    json.listDefs && typeof json.listDefs === 'object'
+      ? Object.keys(json.listDefs).length === 0
+      : true;
+
+  return Boolean(maybeDone && firstLooksLikeDoneContainer && listDefsEmpty);
 }
 
 function getCompiledStoryLoader(storyId: InkStoryId): (() => Promise<unknown>) | undefined {
@@ -93,8 +120,14 @@ export async function getInkStoryContent(
     if (compiledLoader) {
       try {
         const compiled = await compiledLoader();
-        loadedStories[storyId] = compiled;
-        return compiled;
+        if (!looksLikeFallbackStory(compiled)) {
+          loadedStories[storyId] = compiled;
+          return compiled;
+        }
+
+        console.warn(
+          `[inkRegistry] Ignoring fallback compiled JSON for ${storyId}; falling back to compiling from source.`,
+        );
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.warn(`[inkRegistry] Failed to import compiled Ink JSON for ${storyId}: ${message}`);
