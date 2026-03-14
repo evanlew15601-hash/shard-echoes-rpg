@@ -1,8 +1,11 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = fileURLToPath(new URL(".", import.meta.url))
 
 function getBuildSha() {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
@@ -16,7 +19,7 @@ function getBuildSha() {
   }
 }
 
-function buildInfoPlugin(buildInfo: { sha: string; builtAt: string }) {
+function buildInfoPlugin(buildInfo: { sha: string; builtAt: string }): Plugin {
   return {
     name: "build-info",
     generateBundle() {
@@ -52,7 +55,7 @@ export default defineConfig(({ mode }) => {
     ].filter(Boolean),
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(projectRoot, "./src"),
       },
     },
   }
