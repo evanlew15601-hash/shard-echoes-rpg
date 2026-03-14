@@ -10,20 +10,27 @@ VAR bg = "Outlander"
 VAR skill_insight = 10
 VAR skill_charm = 10
 VAR skill_steel = 10
+VAR registeredAtThornwall = false
 
 === start ===
 #speaker:Narrator
 
-Thornwall’s gate swallows you into warmth and argument.
-
-Lanterns hang from nailed beams. A forge breathes orange behind a curtain of chain. The air smells like wet wool, ink, and smoke that has learned to behave.
-
-At the charter desk, a clerk scratches at a ledger with the focus of someone trying to keep the world from turning into rumor.
-
-A chalk line runs across the floor in front of the desk. People step over it like it might bite.
-
-* [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true #do:flag.metEmberguard=true #do:flag.kaelJoined=true #do:flag.worldMapUnlocked=true #do:companion.kael=join #do:codex.concord=true #do:codex.emberguard=true
+{registeredAtThornwall:
   -> hub_after_registry
+- else:
+
+  Thornwall’s gate swallows you into warmth and argument.
+
+  Lanterns hang from nailed beams. A forge breathes orange behind a curtain of chain. The air smells like wet wool, ink, and smoke that has learned to behave.
+
+  At the charter desk, a clerk scratches at a ledger with the focus of someone trying to keep the world from turning into rumor.
+
+  A chalk line runs across the floor in front of the desk. People step over it like it might bite.
+
+  * [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true #do:flag.metEmberguard=true #do:flag.kaelJoined=true #do:flag.worldMapUnlocked=true #do:companion.kael=join #do:codex.concord=true #do:codex.emberguard=true
+    ~ registeredAtThornwall = true
+    -> hub_after_registry
+}
 
 === hub_after_registry ===
 #speaker:Narrator

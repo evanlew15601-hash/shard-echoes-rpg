@@ -40,6 +40,14 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   }, []);
   
   const handleChoice = (choiceId: string) => {
+    if (choiceId === '__fallback_restart') {
+      // Reset local scene phase state so the player isn't trapped in an empty phase.
+      setCurrentPhase(sceneDefinition.initialPhase);
+      processedPhaseIdsRef.current = new Set();
+      loggedPhaseIdsRef.current = new Set();
+      return;
+    }
+
     if (choiceId === '__fallback_menu') {
       dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
       return;
@@ -250,6 +258,12 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
     if (availableChoices.length > 0 && hasEnabledChoice) return [];
 
     const fallback: any[] = [];
+
+    fallback.push({
+      id: '__fallback_restart',
+      text: 'Restart this scene.',
+      type: 'default',
+    });
 
     if (state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true) {
       fallback.push({

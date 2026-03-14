@@ -9,6 +9,58 @@ import lyraPortrait from '@/assets/portraits/lyra.svg';
 import { getChoiceLockReasons } from '@/engine/narrative/choiceLocking';
 import type { ChoiceRequirement } from '@/engine/state/gameState';
 
+function renderInlineEmphasis(text: string): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+
+    if (ch === '*' && text[i + 1] === '*') {
+      const end = text.indexOf('**', i + 2);
+      if (end !== -1) {
+        const content = text.slice(i + 2, end);
+        out.push(
+          <strong key={`b_${i}`} className="font-semibold text-foreground/95">
+            {content}
+          </strong>,
+        );
+        i = end + 2;
+        continue;
+      }
+    }
+
+    if (ch === '*') {
+      const end = text.indexOf('*', i + 1);
+      if (end !== -1) {
+        const content = text.slice(i + 1, end);
+        out.push(
+          <em key={`i_${i}`} className="italic font-semibold text-foreground/95">
+            {content}
+          </em>,
+        );
+        i = end + 1;
+        continue;
+      }
+    }
+
+    out.push(ch);
+    i += 1;
+  }
+
+  return out;
+}
+
+function renderDialogueText(text: string) {
+  const lines = text.split('\n');
+  return lines.map((line, idx) => (
+    <React.Fragment key={`ln_${idx}`}>
+      {renderInlineEmphasis(line)}
+      {idx < lines.length - 1 ? <br /> : null}
+    </React.Fragment>
+  ));
+}
+
 interface DialogueChoice {
   id: string;
   text: string;
@@ -112,8 +164,8 @@ export function DialogueSystem({
     <div className="dialogue-layer">
       <div className="space-y-4 max-w-6xl mx-auto pointer-events-auto">
       
-      <Card className="bg-card/92 border border-border/60 shadow-deep">
-        <div className="p-4 sm:p-6 lg:p-8">
+      <Card className="bg-card/92 border border-border/60 shadow-deep max-h-[40vh] flex flex-col">
+        <div className="p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
           <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
             <div className="flex-shrink-0">
               {characterPortrait ? (
@@ -147,15 +199,15 @@ export function DialogueSystem({
             </div>
           </div>
 
-          <div className="prose prose-invert max-w-none">
-            <p className="body-dialogue text-foreground/90">
-              {text}
+          <div className="prose prose-invert max-w-none flex-1 min-h-0 overflow-y-auto pr-2">
+            <p className="body-dialogue text-foreground/90 break-words">
+              {renderDialogueText(text)}
             </p>
           </div>
         </div>
       </Card>
 
-      <div className="space-y-2 sm:space-y-3 max-h-80 sm:max-h-96 overflow-y-auto pr-1 sm:pr-2">
+      <div className="space-y-2 sm:space-y-3 max-h-[35vh] sm:max-h-[40vh] overflow-y-auto pr-1 sm:pr-2">
         {choices.map((choice) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
@@ -195,7 +247,7 @@ export function DialogueSystem({
                   {/* Enhanced Choice Content */}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm sm:text-base leading-relaxed font-prose">
-                      {choice.text}
+                      {renderInlineEmphasis(choice.text)}
                     </p>
                     
                     {/* Description / Skill info */}
