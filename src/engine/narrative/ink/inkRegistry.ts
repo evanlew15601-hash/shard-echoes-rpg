@@ -47,20 +47,24 @@ for (const [path, loader] of Object.entries(compiledStoryModules)) {
 
 const loadedStories: Partial<Record<InkStoryId, unknown>> = {};
 
-function compileInkSource(source: string, filename: string): unknown | null {
+async function compileInkSource(source: string, filename: string): Promise<unknown | null> {
   try {
+    const CompilerCtor = await getCompiler();
+    if (!CompilerCtor) {
+      console.warn('[inkRegistry] Compiler not available in inkjs/full');
+      return null;
+    }
+
     const fileHandler = {
       ResolveInkFilename: (f: string) => f,
       LoadInkFileContents: () => '',
     };
 
-    const compiler = new Compiler(source, {
+    const compiler = new CompilerCtor(source, {
       sourceFilename: filename,
       fileHandler,
-      // inkjs Compiler checks `errorHandler !== null` before calling it.
-      // If omitted (undefined), it still tries to call it and crashes.
       errorHandler: null,
-    } as any);
+    });
 
     const story = compiler.Compile();
 
