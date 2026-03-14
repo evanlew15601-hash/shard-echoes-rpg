@@ -48,7 +48,7 @@ function compileInkSource(source: string, filename: string): unknown | null {
     const compiler = new Compiler(source, {
       sourceFilename: filename,
       fileHandler,
-    });
+    } as any);
 
     const story = compiler.Compile();
 
