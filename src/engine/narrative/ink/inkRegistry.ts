@@ -16,7 +16,8 @@ export type InkStoryId =
   | 'companion_lyra'
   | 'village_investigation'
   | 'tutorial_ending'
-  | 'act1_opening';
+  | 'act1_opening'
+  | 'act1_roadblock';
 
 const storySourceImports: Record<InkStoryId, () => Promise<string>> = {
   embervale_main: () => import('@/game-content/embervale/story/embervale_main.ink?raw').then((m) => m.default),
@@ -26,6 +27,7 @@ const storySourceImports: Record<InkStoryId, () => Promise<string>> = {
   village_investigation: () => import('@/game-content/embervale/story/village_investigation.ink?raw').then((m) => m.default),
   tutorial_ending: () => import('@/game-content/embervale/story/tutorial_ending.ink?raw').then((m) => m.default),
   act1_opening: () => import('@/game-content/embervale/story/act1_opening.ink?raw').then((m) => m.default),
+  act1_roadblock: () => import('@/game-content/embervale/story/act1_roadblock.ink?raw').then((m) => m.default),
 };
 
 function isInkStoryId(value: string): value is InkStoryId {

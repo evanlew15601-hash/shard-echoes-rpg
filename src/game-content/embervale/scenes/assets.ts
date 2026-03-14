@@ -13,6 +13,8 @@ export const embervaleSceneBackgrounds: Record<string, string> = {
   'north-gate': heroBackground,
   'tutorial-ending': heroBackground,
   'act1-opening': heroBackground,
+  'act1-roadblock': heroBackground,
+  'act1-crossroads': heroBackground,
 
   // Also include some commonly reused keys from existing TS scenes
   'emberforge-ruins': villageBackground,

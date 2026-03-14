@@ -36,13 +36,9 @@ Now the world will decide whether the ink holds.
 
 Ahead, the Royal Road climbs toward the north gate.
 
-Behind you, Thornwall’s lanterns shrink until they’re just another argument left on someone else’s tongue.
+A Concord waystone leans at the roadside, half-buried in ash. Someone has scratched fresh marks over the old route numbers—an attempt to make the road confess what it’s become.
 
-* [Head for the Royal Road North.] #choiceId:act1_head_north #do:flag.act1ChoseNorth=true #nextScene:north-gate
-  -> END
+You adjust your pack, feel the receipt press against your ribs, and start walking.
 
-* [Open the map and choose your first destination.] #choiceId:act1_open_map #nextScene:worldmap
-  -> END
-
-* [Return to Thornwall. One more conversation might be the difference between rumor and record.] #choiceId:act1_return_thornwall #nextScene:thornwall-village
+* [Continue.] #choiceId:act1_continue #do:flag.act1Started=true #nextScene:north-gate
   -> END

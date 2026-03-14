@@ -6,6 +6,8 @@ export const sceneIds = {
   SKILL_TRAINING: 'skill-training',
   TUTORIAL_ENDING: 'tutorial-ending',
   ACT1_OPENING: 'act1-opening',
+  ACT1_ROADBLOCK: 'act1-roadblock',
+  ACT1_CROSSROADS: 'act1-crossroads',
   EMBERFORGE_RUINS: 'emberforge-ruins',
   HERMIT_CAVE: 'hermit-cave',
   NORTH_GATE: 'north-gate',
