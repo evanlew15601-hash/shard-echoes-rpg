@@ -1,4 +1,13 @@
-import { Compiler } from 'inkjs/compiler/Compiler';
+// Lazy-load the full inkjs bundle (includes Compiler) only when needed.
+// Using dynamic import avoids the "Class extends undefined" error that
+// occurs when importing inkjs/compiler/Compiler statically in browser builds.
+let _CompilerClass: any = null;
+async function getCompiler(): Promise<any> {
+  if (_CompilerClass) return _CompilerClass;
+  const inkFull = await import('inkjs/full');
+  _CompilerClass = (inkFull as any).Compiler ?? (inkFull as any).default?.Compiler;
+  return _CompilerClass;
+}
 
 export type InkStoryId =
   | 'embervale_main'
