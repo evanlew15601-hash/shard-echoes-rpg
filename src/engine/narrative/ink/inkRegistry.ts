@@ -98,7 +98,7 @@ export async function getInkStoryContent(
   const sourceLoader = storySourceImports[id];
   if (sourceLoader) {
     const source = await sourceLoader();
-    const compiled = compileInkSource(source, `${id}.ink`);
+    const compiled = await compileInkSource(source, `${id}.ink`);
     if (compiled) {
       loadedStories[id] = compiled;
       return compiled;
