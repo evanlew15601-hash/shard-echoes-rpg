@@ -1,5 +1,4 @@
 import { Compiler } from 'inkjs/compiler/Compiler';
-import { CompilerOptions } from 'inkjs/compiler/CompilerOptions';
 
 export type InkStoryId =
   | 'embervale_main'
@@ -85,8 +84,16 @@ function compileInkToJson(source: string, filename: string): unknown {
     loadInkFileContents,
   };
 
-  const options = new CompilerOptions(filename, [], false, null, fileHandler as any);
-  const compiler = new Compiler(source, options);
+  const compiler = new Compiler(
+    source,
+    {
+      sourceFilename: filename,
+      pluginNames: [],
+      countAllVisits: false,
+      errorHandler: null,
+      fileHandler: fileHandler as any,
+    } as any,
+  );
   const story = compiler.Compile();
 
   const json =
