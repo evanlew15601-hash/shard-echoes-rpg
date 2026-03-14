@@ -48,6 +48,9 @@ function compileInkSource(source: string, filename: string): unknown | null {
     const compiler = new Compiler(source, {
       sourceFilename: filename,
       fileHandler,
+      // inkjs Compiler checks `errorHandler !== null` before calling it.
+      // If omitted (undefined), it still tries to call it and crashes.
+      errorHandler: null,
     } as any);
 
     const story = compiler.Compile();
