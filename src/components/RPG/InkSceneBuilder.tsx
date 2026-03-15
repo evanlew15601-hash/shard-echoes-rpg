@@ -105,7 +105,8 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
       while (story.canContinue) {
         const line = story.Continue();
-        const tags = (story.currentTags as string[] | undefined) ?? [];
+        const rawTags = (story.currentTags as any[] | undefined) ?? [];
+        const tags = Array.isArray(rawTags) ? rawTags.map((t) => String(t)) : [];
 
         outputTags.push(...tags);
 
@@ -477,27 +478,66 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       ],
     });
 
-    const meta = choiceMetaRef.current[choiceId];
-    if (!meta) return;
+    const currentChoices = (story.currentChoices as any[]) ?? [];
 
-    const hasChosenBefore = state.selectedChoiceIds.includes(meta.choiceKey);
+    let resolvedIndex: number | null = null;
+    let resolvedParsed: ReturnType<typeof parseInkChoiceTags> | null = null;
+    let resolvedChoiceKey: string | null = null;
 
-    if (!hasChosenBefore && meta.consequences.length > 0) {
+    for (let idx = 0; idx < currentChoices.length; idx += 1) {
+      const choice = currentChoices[idx];
+      const tags = getChoiceTags(choice);
+      const parsed = parseInkChoiceTags(tags, `choice_${idx}`);
+
+      if (parsed.choiceId !== choiceId) continue;
+
+      const inkPath =
+        (choice?.pathStringOnChoice as string | undefined) ??
+        ((story.state as any)?.currentPathString as string | undefined) ??
+        'unknown';
+
+      resolvedIndex = idx;
+      resolvedParsed = parsed;
+      resolvedChoiceKey = `${sceneDefinition.config.id}:${inkPath}:${parsed.choiceId}`;
+      break;
+    }
+
+    // Fallback to the render-time meta map if we somehow couldn't resolve the
+    // live Ink choice list.
+    if (resolvedIndex === null) {
+      const meta = choiceMetaRef.current[choiceId];
+      if (meta) {
+        const choice = currentChoices[meta.index];
+        const tags = choice ? getChoiceTags(choice) : [];
+        const parsed = parseInkChoiceTags(tags, choiceId);
+
+        const inkPath =
+          (choice?.pathStringOnChoice as string | undefined) ??
+          ((story.state as any)?.currentPathString as string | undefined) ??
+          'unknown';
+
+        resolvedIndex = meta.index;
+        resolvedParsed = parsed;
+        resolvedChoiceKey = meta.choiceKey || `${sceneDefinition.config.id}:${inkPath}:${choiceId}`;
+      }
+    }
+
+    if (resolvedIndex === null || !resolvedParsed || !resolvedChoiceKey) return;
+
+    const hasChosenBefore = state.selectedChoiceIds.includes(resolvedChoiceKey);
+
+    if (!hasChosenBefore && resolvedParsed.consequences.length > 0) {
       dispatch({
         type: 'APPLY_CONSEQUENCES',
-        consequences: meta.consequences,
+        consequences: resolvedParsed.consequences,
       });
     }
 
     if (!hasChosenBefore) {
-      dispatch({ type: 'RECORD_CHOICE', choiceId: meta.choiceKey });
+      dispatch({ type: 'RECORD_CHOICE', choiceId: resolvedChoiceKey });
     }
 
-    const choiceFromStory = ((story.currentChoices as any[]) ?? [])[meta.index];
-    const reparsed = choiceFromStory
-      ? parseInkChoiceTags(getChoiceTags(choiceFromStory), choiceId)
-      : null;
-    const nextScene = meta.nextScene ?? reparsed?.nextScene;
+    const nextScene = resolvedParsed.nextScene;
 
     // worldmap is a game phase overlay; opening it should not advance Ink to a
     // terminal state (which would look like a dead end when the player closes
@@ -507,7 +547,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       return;
     }
 
-    story.ChooseChoiceIndex(meta.index);
+    story.ChooseChoiceIndex(resolvedIndex);
 
     if (nextScene) {
       // Don't persist terminal Ink state; when a player returns to this scene
