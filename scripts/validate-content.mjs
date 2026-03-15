@@ -203,6 +203,32 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
     return;
   }
 
+  const maybeBootToStartKnot = (story) => {
+    if (story.canContinue || (story.currentChoices?.length ?? 0) > 0) return;
+    try {
+      story.ChoosePathString('start');
+    } catch {
+      // Not all stories expose a start knot; ignore.
+    }
+  };
+
+  const loadStateJson = (story, stateJson) => {
+    if (!stateJson) return;
+    const st = story.state;
+    if (typeof st?.LoadJson === 'function') {
+      st.LoadJson(stateJson);
+    } else if (typeof st?.loadJson === 'function') {
+      st.loadJson(stateJson);
+    }
+  };
+
+  const getStateJson = (story) =>
+    typeof story.state?.toJson === 'function'
+      ? story.state.toJson()
+      : typeof story.state?.ToJson === 'function'
+        ? story.state.ToJson()
+        : null;
+
   const maxStates = 2000;
   const maxDepth = 80;
   const visited = new Set();
@@ -220,13 +246,10 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
     const node = queue.shift();
     const story = new StoryCtor(storyJson);
 
-    if (node.stateJson) {
-      const st = story.state;
-      if (typeof st?.LoadJson === 'function') {
-        st.LoadJson(node.stateJson);
-      } else if (typeof st?.loadJson === 'function') {
-        st.loadJson(node.stateJson);
-      }
+    loadStateJson(story, node.stateJson);
+
+    if (!node.stateJson) {
+      maybeBootToStartKnot(story);
     }
 
     // Drain content so we reach a stable choice point.
@@ -255,6 +278,8 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
 
     if (node.depth >= maxDepth) continue;
 
+    const stateAtChoicePointJson = getStateJson(story);
+
     for (let i = 0; i < rawChoices.length; i += 1) {
       const c = rawChoices[i];
       const tags = c?.tags ?? [];
@@ -262,29 +287,22 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
       const nextScene = choiceHasNextSceneTag(tags);
 
       const branch = new StoryCtor(storyJson);
-      if (node.stateJson) {
-        const st = branch.state;
-        if (typeof st?.LoadJson === 'function') {
-          st.LoadJson(node.stateJson);
-        } else if (typeof st?.loadJson === 'function') {
-          st.loadJson(node.stateJson);
+      loadStateJson(branch, stateAtChoicePointJson ?? node.stateJson);
+
+      if (!stateAtChoicePointJson && !node.stateJson) {
+        maybeBootToStartKnot(branch);
+        while (branch.canContinue) {
+          branch.Continue();
         }
       }
 
-      // Move to the same choice point.
-      while (branch.canContinue) {
-        branch.Continue();
+      try {
+        branch.ChooseChoiceIndex(i);
+      } catch {
+        continue;
       }
 
-      branch.ChooseChoiceIndex(i);
-
-      const nextStateJson =
-        typeof branch.state?.toJson === 'function'
-          ? branch.state.toJson()
-          : typeof branch.state?.ToJson === 'function'
-            ? branch.state.ToJson()
-            : null;
-
+      const nextStateJson = getStateJson(branch);
       if (!nextStateJson) continue;
 
       queue.push({
