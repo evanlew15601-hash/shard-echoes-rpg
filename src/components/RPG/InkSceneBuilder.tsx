@@ -65,6 +65,18 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     };
   }, [binding?.storyId]);
 
+  const getChoiceTags = React.useCallback((choice: any): string[] => {
+    const raw = choice?.tags ?? choice?.Tags ?? choice?._tags;
+    if (Array.isArray(raw)) return raw.map((t) => String(t));
+    if (typeof raw === 'string') {
+      return raw
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+    }
+    return [];
+  }, []);
+
   const advanceToContent = React.useCallback((): boolean => {
     const story = storyRef.current;
     if (!story) return false;
@@ -129,7 +141,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       const metaMap: Record<string, InkChoiceMeta> = {};
 
       const renderedChoices = rawChoices.map((choice, idx) => {
-        const tags = (choice?.tags as string[] | undefined) ?? [];
+        const tags = getChoiceTags(choice);
         const inkPath =
           (choice?.pathStringOnChoice as string | undefined) ??
           ((story.state as any)?.currentPathString as string | undefined) ??
@@ -170,7 +182,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       setChoices([]);
       return false;
     }
-  }, [persistStoryState, sceneDefinition.config.id, state]);
+  }, [getChoiceTags, persistStoryState, sceneDefinition.config.id, state]);
 
   const restartStory = React.useCallback(() => {
     if (!binding) return;
@@ -481,24 +493,30 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       dispatch({ type: 'RECORD_CHOICE', choiceId: meta.choiceKey });
     }
 
+    const choiceFromStory = ((story.currentChoices as any[]) ?? [])[meta.index];
+    const reparsed = choiceFromStory
+      ? parseInkChoiceTags(getChoiceTags(choiceFromStory), choiceId)
+      : null;
+    const nextScene = meta.nextScene ?? reparsed?.nextScene;
+
     // worldmap is a game phase overlay; opening it should not advance Ink to a
     // terminal state (which would look like a dead end when the player closes
     // the map and returns to this scene).
-    if (meta.nextScene === 'worldmap') {
+    if (nextScene === 'worldmap') {
       dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
       return;
     }
 
     story.ChooseChoiceIndex(meta.index);
 
-    if (meta.nextScene) {
+    if (nextScene) {
       // Don't persist terminal Ink state; when a player returns to this scene
       // later, restart from a sensible entry point.
       dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
 
-      dispatch({ type: 'UNLOCK_SCENE', scene: meta.nextScene });
+      dispatch({ type: 'UNLOCK_SCENE', scene: nextScene });
       dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
-      dispatch({ type: 'SET_SCENE', scene: meta.nextScene });
+      dispatch({ type: 'SET_SCENE', scene: nextScene });
       return;
     }
 

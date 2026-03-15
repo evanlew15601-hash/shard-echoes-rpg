@@ -5,9 +5,10 @@ import { Card } from '@/components/ui/card';
 interface SceneFrameProps {
   config: SceneConfig;
   children?: React.ReactNode;
+  showIntro?: boolean;
 }
 
-export function SceneFrame({ config, children }: SceneFrameProps) {
+export function SceneFrame({ config, children, showIntro = false }: SceneFrameProps) {
   const atmosphereClasses = getAtmosphereClasses(config.atmosphereType);
 
   return (
@@ -34,41 +35,41 @@ export function SceneFrame({ config, children }: SceneFrameProps) {
       <div className="game-vignette" />
       <div className="game-letterbox" />
 
-      {/* Scene Description */}
-      <div className="game-content pt-24 pb-32">
-        <div className="fantasy-border hover-mystical">
-          <Card className="card-scene max-w-3xl mx-auto">
-            <div className="p-8 space-y-6">
-              <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text">{config.title}</h1>
-                <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
-              </div>
+      {showIntro && (
+        <div className="game-content pt-24 pb-32">
+          <div className="fantasy-border hover-mystical">
+            <Card className="card-scene max-w-3xl mx-auto">
+              <div className="p-8 space-y-6">
+                <div className="text-center space-y-4">
+                  <h1 className="heading-scene cinematic-text">{config.title}</h1>
+                  <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
+                </div>
 
-              <div className="prose prose-invert max-w-none space-y-4">
-                <p className="body-dialogue text-muted-foreground">{config.description}</p>
-                <p className="body-dialogue text-accent/80 italic">{config.lore}</p>
-              </div>
+                <div className="prose prose-invert max-w-none space-y-4">
+                  <p className="body-dialogue text-muted-foreground">{config.description}</p>
+                  <p className="body-dialogue text-accent/80 italic">{config.lore}</p>
+                </div>
 
-              {/* Dynamic Status Indicators */}
-              <div className="flex justify-center space-x-8 pt-4 border-t border-border/30">
-                {config.statusIndicators.map((indicator, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center space-x-2 text-sm font-fantasy"
-                  >
+                <div className="flex justify-center space-x-8 pt-4 border-t border-border/30">
+                  {config.statusIndicators.map((indicator, index) => (
                     <div
-                      className={`w-3 h-3 rounded-full ${indicator.color} ${indicator.animation}`}
-                    />
-                    <span className={`${indicator.color.replace('bg-', 'text-')}/80`}>
-                      {indicator.label}
-                    </span>
-                  </div>
-                ))}
+                      key={index}
+                      className="flex items-center space-x-2 text-sm font-fantasy"
+                    >
+                      <div
+                        className={`w-3 h-3 rounded-full ${indicator.color} ${indicator.animation}`}
+                      />
+                      <span className={`${indicator.color.replace('bg-', 'text-')}/80`}>
+                        {indicator.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
+          </div>
         </div>
-      </div>
+      )}
 
       {children}
     </div>
