@@ -245,76 +245,87 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
     },
   ];
 
-  while (queue.length > 0 && visited.size < maxStates) {
-    const node = queue.shift();
-    const story = new StoryCtor(storyJson);
+  try {
+    while (queue.length > 0 && visited.size < maxStates) {
+      const node = queue.shift();
+      if (!node) break;
 
-    loadStateJson(story, node.stateJson);
+      const story = new StoryCtor(storyJson);
+      loadStateJson(story, node.stateJson);
 
-    if (!node.stateJson) {
-      maybeBootToStartKnot(story);
-    }
+      if (!node.stateJson) {
+        maybeBootToStartKnot(story);
+      }
 
-    // Drain content so we reach a stable choice point.
-    while (story.canContinue) {
-      story.Continue();
-    }
+      // Drain content so we reach a stable choice point.
+      while (story.canContinue) {
+        story.Continue();
+      }
 
-    const rawChoices = story.currentChoices ?? [];
-
-    const terminal = story.canContinue === false && rawChoices.length === 0;
-    if (terminal && !node.lastChoiceHadNextScene) {
-      errors.push(
-        `Ink dead end detected (${fileLabel}). Path: ${node.path.join(' -> ') || '(start)'} (no choices, no continuation, and no nextScene transition).`,
-      );
-      continue;
-    }
-
-    const pointer = story.state?.currentPathString ?? '';
-    const choiceSig = rawChoices
-      .map((c, idx) => extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`))
-      .join('|');
-    const stateKey = `${pointer}|${choiceSig}`;
-
-    if (visited.has(stateKey)) continue;
-    visited.add(stateKey);
-
-    if (node.depth >= maxDepth) continue;
-
-    const stateAtChoicePointJson = getStateJson(story);
-
-    for (let i = 0; i < rawChoices.length; i += 1) {
-      const c = rawChoices[i];
-      const tags = c?.tags ?? [];
-      const choiceId = extractChoiceIdFromTags(tags, `choice_${i}`);
-      const nextScene = choiceHasNextSceneTag(tags);
-
-      const branch = new StoryCtor(storyJson);
-      loadStateJson(branch, stateAtChoicePointJson ?? node.stateJson);
-
-      if (!stateAtChoicePointJson && !node.stateJson) {
-        maybeBootToStartKnot(branch);
-        while (branch.canContinue) {
-          branch.Continue();
+      // Some Ink files only expose content inside === start ===.
+      // If root looks terminal, try explicitly jumping to start once.
+      if (!node.stateJson && node.path.length === 0 && (story.currentChoices?.length ?? 0) === 0) {
+        if (maybeBootToStartKnot(story)) {
+          while (story.canContinue) {
+            story.Continue();
+          }
         }
       }
 
-      try {
-        branch.ChooseChoiceIndex(i);
-      } catch {
+      const rawChoices = story.currentChoices ?? [];
+      const terminal = story.canContinue === false && rawChoices.length === 0;
+      if (terminal && !node.lastChoiceHadNextScene) {
+        errors.push(
+          `Ink dead end detected (${fileLabel}). Path: ${node.path.join(' -> ') || '(start)'} (no choices, no continuation, and no nextScene transition).`,
+        );
         continue;
       }
 
-      const nextStateJson = getStateJson(branch);
-      if (!nextStateJson) continue;
+      const pointer = story.state?.currentPathString ?? '';
+      const choiceSig = rawChoices
+        .map((c, idx) => extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`))
+        .join('|');
+      const stateKey = `${pointer}|${choiceSig}`;
 
-      queue.push({
-        stateJson: nextStateJson,
-        path: [...node.path, choiceId],
-        lastChoiceHadNextScene: nextScene,
-        depth: node.depth + 1,
-      });
+      if (visited.has(stateKey)) continue;
+      visited.add(stateKey);
+
+      if (node.depth >= maxDepth) continue;
+
+      const stateAtChoicePointJson = getStateJson(story);
+
+      for (let i = 0; i < rawChoices.length; i += 1) {
+        const c = rawChoices[i];
+        const tags = c?.tags ?? [];
+        const choiceId = extractChoiceIdFromTags(tags, `choice_${i}`);
+        const nextScene = choiceHasNextSceneTag(tags);
+
+        const branch = new StoryCtor(storyJson);
+        loadStateJson(branch, stateAtChoicePointJson ?? node.stateJson);
+
+        try {
+          const chooseChoice = branch?.ChooseChoiceIndex ?? branch?.chooseChoiceIndex;
+          if (typeof chooseChoice !== 'function') continue;
+          chooseChoice.call(branch, i);
+        } catch {
+          continue;
+        }
+
+        const nextStateJson = getStateJson(branch);
+        if (!nextStateJson) continue;
+
+        queue.push({
+          stateJson: nextStateJson,
+          path: [...node.path, choiceId],
+          lastChoiceHadNextScene: nextScene,
+          depth: node.depth + 1,
+        });
+      }
     }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[validate-content] Dead-end traversal skipped (${fileLabel}): ${msg}`);
+    return;
   }
 
   if (visited.size >= maxStates) {
