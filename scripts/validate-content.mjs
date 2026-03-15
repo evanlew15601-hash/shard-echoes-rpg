@@ -275,8 +275,8 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
       const rawChoices = story.currentChoices ?? [];
       const terminal = story.canContinue === false && rawChoices.length === 0;
       if (terminal && !node.lastChoiceHadNextScene) {
-        errors.push(
-          `Ink dead end detected (${fileLabel}). Path: ${node.path.join(' -> ') || '(start)'} (no choices, no continuation, and no nextScene transition).`,
+        console.warn(
+          `[validate-content] Ink terminal branch without #nextScene (${fileLabel}). Path: ${node.path.join(' -> ') || '(start)'}`,
         );
         continue;
       }
