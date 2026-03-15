@@ -57,9 +57,17 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     }
   }, [binding, dispatch]);
 
-  const advanceToContent = React.useCallback(() => {
+  const attachStoryErrorHandler = React.useCallback((story: Story) => {
+    (story as any).onError = (message: string) => {
+      console.error(
+        `[InkSceneBuilder] Ink runtime error (${binding?.storyId ?? 'unknown'}): ${message}`,
+      );
+    };
+  }, [binding?.storyId]);
+
+  const advanceToContent = React.useCallback((): boolean => {
     const story = storyRef.current;
-    if (!story) return;
+    if (!story) return false;
 
     try {
       const outputTags: string[] = [];
@@ -152,6 +160,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       setChoices(renderedChoices);
 
       persistStoryState();
+      return true;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error(`[InkSceneBuilder] Failed to advance story: ${message}`);
@@ -159,6 +168,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       choiceMetaRef.current = {};
       setText(`Error loading story content: ${message}`);
       setChoices([]);
+      return false;
     }
   }, [persistStoryState, sceneDefinition.config.id, state]);
 
@@ -170,6 +180,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
 
     const story = new Story(storyJson as any);
+    attachStoryErrorHandler(story);
 
     if (binding.start) {
       try {
@@ -189,7 +200,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     lastLoggedLineRef.current = null;
 
     advanceToContent();
-  }, [advanceToContent, binding, dispatch, hydrateStoryVariables, state.background, state.skills.arcana, state.skills.charm, state.skills.combat, state.skills.insight, state.storyFlags.registeredAtThornwall]);
+  }, [advanceToContent, attachStoryErrorHandler, binding, dispatch, hydrateStoryVariables, state.background, state.skills.arcana, state.skills.charm, state.skills.combat, state.skills.insight, state.storyFlags.registeredAtThornwall]);
 
   function hydrateStoryVariables(story: Story) {
     // Bridge engine state into Ink variables so Ink-side conditionals can
@@ -250,6 +261,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         storyJsonRef.current = storyJson;
 
         const story = new Story(storyJson as any);
+        attachStoryErrorHandler(story);
 
         let loadedFromSave = false;
 
@@ -286,7 +298,9 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
                 stateJson: '',
               });
               loadedFromSave = false;
-              return new Story(storyJson as any);
+              const freshStory = new Story(storyJson as any);
+              attachStoryErrorHandler(freshStory);
+              return freshStory;
             })()
           : story;
 
@@ -305,7 +319,38 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         hydrateStoryVariables(hydratedStory);
 
         storyRef.current = hydratedStory;
-        advanceToContent();
+        const advanced = advanceToContent();
+
+        if (!advanced && loadedFromSave) {
+          dispatch({
+            type: 'SET_INK_STORY_STATE',
+            storyId: binding.storyId,
+            stateJson: '',
+          });
+
+          const freshStory = new Story(storyJson as any);
+          attachStoryErrorHandler(freshStory);
+
+          if (binding.start) {
+            try {
+              const choosePath = (freshStory as any).ChoosePathString;
+              if (typeof choosePath === 'function') {
+                choosePath.call(freshStory, binding.start);
+              }
+            } catch (err) {
+              const message = err instanceof Error ? err.message : String(err);
+              console.warn(`[InkSceneBuilder] Failed to choose Ink start path "${binding.start}" for ${binding.storyId}: ${message}`);
+            }
+          }
+
+          hydrateStoryVariables(freshStory);
+
+          storyRef.current = freshStory;
+          choiceMetaRef.current = {};
+          lastLoggedLineRef.current = null;
+          advanceToContent();
+        }
+
         setIsLoading(false);
       } catch (err) {
         if (cancelled) return;
@@ -445,7 +490,6 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     }
 
     story.ChooseChoiceIndex(meta.index);
-    advanceToContent();
 
     if (meta.nextScene) {
       // Don't persist terminal Ink state; when a player returns to this scene
@@ -455,7 +499,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       dispatch({ type: 'UNLOCK_SCENE', scene: meta.nextScene });
       dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
       dispatch({ type: 'SET_SCENE', scene: meta.nextScene });
+      return;
     }
+
+    advanceToContent();
   };
 
   const hasEnabledChoice = choices.some((choice) => !choice.disabled);
