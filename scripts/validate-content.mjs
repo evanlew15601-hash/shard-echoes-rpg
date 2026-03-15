@@ -204,11 +204,14 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
   }
 
   const maybeBootToStartKnot = (story) => {
-    if (story.canContinue || (story.currentChoices?.length ?? 0) > 0) return;
+    const choosePath = story?.ChoosePathString ?? story?.choosePathString;
+    if (typeof choosePath !== 'function') return false;
     try {
-      story.ChoosePathString('start');
+      choosePath.call(story, 'start');
+      return true;
     } catch {
       // Not all stories expose a start knot; ignore.
+      return false;
     }
   };
 
