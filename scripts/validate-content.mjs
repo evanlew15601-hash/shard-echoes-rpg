@@ -665,8 +665,58 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
     declaredBoolVars.push({ name: vb[1], value: vb[2] === 'true' });
   }
 
-  // Keep the traversal bounded; boolean variants can explode combinatorially.
+  const declaredVarNames = new Set();
+  const varDeclRe = /^\s*VAR\s+([A-Za-z_][A-Za-z0-9_]*)\s*=/gm;
+  let vd;
+  while ((vd = varDeclRe.exec(source))) {
+    declaredVarNames.add(vd[1]);
+  }
+
+  const allowedNumericVarNames = new Set([...Object.keys(sharedVars), ...declaredVarNames]);
+
+  // Pull out simple numeric comparisons so we can test both sides of gates.
+  // This is intentionally conservative; we just want more coverage, not a full parser.
+  const numericComparisons = [];
+  const numericCmpRe = /\b([A-Za-z_][A-Za-z0-9_]*)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:\.\d+)?)/g;
+  const seenNumeric = new Set();
+  let nm;
+  while ((nm = numericCmpRe.exec(source))) {
+    const name = nm[1];
+    if (!allowedNumericVarNames.has(name)) continue;
+
+    const op = nm[2];
+    const threshold = Number(nm[3]);
+    if (Number.isNaN(threshold)) continue;
+
+    const key = `${name}|${op}|${threshold}`;
+    if (seenNumeric.has(key)) continue;
+    seenNumeric.add(key);
+
+    numericComparisons.push({ name, op, threshold });
+  }
+
+  const deriveNumericTestValues = (op, threshold) => {
+    switch (op) {
+      case '>=':
+        return { pass: threshold, fail: threshold - 1 };
+      case '>':
+        return { pass: threshold + 1, fail: threshold };
+      case '<=':
+        return { pass: threshold, fail: threshold + 1 };
+      case '<':
+        return { pass: threshold - 1, fail: threshold };
+      case '==':
+        return { pass: threshold, fail: threshold + 1 };
+      case '!=':
+        return { pass: threshold + 1, fail: threshold };
+      default:
+        return { pass: threshold, fail: threshold + 1 };
+    }
+  };
+
+  // Keep traversal bounded.
   const boolVariants = declaredBoolVars.slice(0, 10);
+  const numericVariants = numericComparisons.slice(0, 8);
 
   const baseVariants = [
     { label: 'bg=FallenNoble', vars: { ...sharedVars, bg: 'FallenNoble' } },
@@ -678,10 +728,25 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
   const variants = [];
   for (const base of baseVariants) {
     variants.push(base);
+
     for (const v of boolVariants) {
       variants.push({
         label: `${base.label}, ${v.name}=${String(!v.value)}`,
         vars: { ...base.vars, [v.name]: !v.value },
+      });
+    }
+
+    for (const c of numericVariants) {
+      const { pass, fail } = deriveNumericTestValues(c.op, c.threshold);
+
+      variants.push({
+        label: `${base.label}, ${c.name}${c.op}${c.threshold} (pass)`,
+        vars: { ...base.vars, [c.name]: pass },
+      });
+
+      variants.push({
+        label: `${base.label}, ${c.name}${c.op}${c.threshold} (fail)`,
+        vars: { ...base.vars, [c.name]: fail },
       });
     }
   }

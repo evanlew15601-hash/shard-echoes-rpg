@@ -84,8 +84,15 @@ async function compileInkSource(source: string, filename: string): Promise<strin
       return null;
     }
 
-    // Return the compiler's canonical JSON string; this is what inkjs expects and
-    // it's stable for versioning / save invalidation.
+    // Validate and return the compiler's canonical JSON string; this is what inkjs
+    // expects and it's stable for versioning / save invalidation.
+    try {
+      JSON.parse(json);
+    } catch {
+      console.warn('[inkRegistry] Compiler returned invalid JSON.');
+      return null;
+    }
+
     return json;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -98,7 +105,10 @@ export async function getInkStoryContent(
   storyId: string,
 ): Promise<string | undefined> {
   const id = storyId as InkStoryId;
-  if (loadedStories[id] !== undefined) return loadedStories[id];
+
+  // In development, avoid caching compiled results so Ink edits are picked up
+  // without requiring a full reload.
+  if (!import.meta.env?.DEV && loadedStories[id] !== undefined) return loadedStories[id];
 
   // Prefer runtime compilation from raw .ink source
   const sourceLoader = storySourceImports[id];
@@ -116,6 +126,14 @@ export async function getInkStoryContent(
   if (compiledLoader) {
     const fallback = await compiledLoader();
     const json = typeof fallback === 'string' ? fallback : JSON.stringify(fallback);
+
+    try {
+      JSON.parse(json);
+    } catch {
+      console.warn(`[inkRegistry] Precompiled story JSON is invalid (${id}).`);
+      return undefined;
+    }
+
     loadedStories[id] = json;
     return json;
   }
