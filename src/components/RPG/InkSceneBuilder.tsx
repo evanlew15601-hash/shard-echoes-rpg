@@ -67,13 +67,25 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
   const getChoiceTags = React.useCallback((choice: any): string[] => {
     const raw = choice?.tags ?? choice?.Tags ?? choice?._tags;
-    if (Array.isArray(raw)) return raw.map((t) => String(t));
+
+    const normalizeTag = (tag: any) => {
+      if (typeof tag === 'string') return tag;
+      if (tag && typeof tag === 'object') {
+        const maybeText = (tag as any).text ?? (tag as any).value ?? (tag as any).name;
+        if (typeof maybeText === 'string') return maybeText;
+      }
+      return String(tag);
+    };
+
+    if (Array.isArray(raw)) return raw.map(normalizeTag);
+
     if (typeof raw === 'string') {
       return raw
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean);
     }
+
     return [];
   }, []);
 
@@ -547,11 +559,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       return;
     }
 
-    story.ChooseChoiceIndex(resolvedIndex);
-
+    // If this choice is an engine-level scene transition, do not advance Ink at
+    // all. (Many transition stubs end in -> END and can throw if we try to
+    // Continue() or persist a terminal state.)
     if (nextScene) {
-      // Don't persist terminal Ink state; when a player returns to this scene
-      // later, restart from a sensible entry point.
       dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
 
       dispatch({ type: 'UNLOCK_SCENE', scene: nextScene });
@@ -560,6 +571,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       return;
     }
 
+    story.ChooseChoiceIndex(resolvedIndex);
     advanceToContent();
   };
 
