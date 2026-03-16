@@ -26,6 +26,22 @@ const EMBERVALE_SCENE_IDS_TS = path.join(
   'ids',
   'sceneIds.ts',
 );
+const EMBERVALE_QUEST_IDS_TS = path.join(
+  PROJECT_ROOT,
+  'src',
+  'game-content',
+  'embervale',
+  'quests',
+  'questIds.ts',
+);
+const EMBERVALE_CODEX_IDS_TS = path.join(
+  PROJECT_ROOT,
+  'src',
+  'game-content',
+  'embervale',
+  'codex',
+  'codexIds.ts',
+);
 const EMBERVALE_STORY_DIR = path.join(
   PROJECT_ROOT,
   'src',
@@ -91,6 +107,51 @@ function extractSceneIdMapFromTs(source) {
   let match;
   while ((match = re.exec(source))) {
     out.set(match[1], match[2]);
+  }
+  return out;
+}
+
+function extractIdValuesFromTsConstObject(source) {
+  const map = extractSceneIdMapFromTs(source);
+  return new Set(map.values());
+}
+
+function parseScalar(raw) {
+  if (raw == null) return null;
+  const v = String(raw).trim();
+  if (v === 'true') return true;
+  if (v === 'false') return false;
+  if (/^-?\d+(?:\.\d+)?$/.test(v)) return Number(v);
+  return v;
+}
+
+function matchOperator(expr, operators) {
+  for (const op of operators) {
+    const idx = expr.indexOf(op);
+    if (idx === -1) continue;
+    const left = expr.slice(0, idx).trim();
+    const right = expr.slice(idx + op.length).trim();
+    if (!left || right === '') continue;
+    return { left, operator: op, right };
+  }
+  return null;
+}
+
+function matchTrailingMinus(expr) {
+  const m = expr.match(/^(.*?)-(\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  return { left: m[1].trim(), operator: '-', right: m[2].trim() };
+}
+
+function extractInlineInkTags(line) {
+  // Capture tags as emitted by Ink source, e.g. "#choiceId:x #do:morality+1"
+  // Tag bodies may contain spaces; we stop at the next " #" marker.
+  const out = [];
+  const re = /\s#([\s\S]*?)(?=\s#|$)/g;
+  let match;
+  while ((match = re.exec(line))) {
+    const tag = (match[1] ?? '').trim();
+    if (tag) out.push(tag);
   }
   return out;
 }
@@ -205,6 +266,319 @@ function validateInkChoiceIdsInSource(source, fileLabel, errors, globalChoiceIds
       );
     } else if (!prev) {
       globalChoiceIds.set(choiceId, fileLabel);
+    }
+  }
+}
+
+function validateInkTagSyntaxInSource(
+  source,
+  fileLabel,
+  errors,
+  {
+    allowedScenes,
+    allowedQuestIds,
+    allowedCodexIds,
+    allowedFactions,
+    allowedCompanions,
+    allowedSkills,
+  },
+) {
+  const lines = source.split(/\r?\n/);
+
+  const validateReq = (tag, location) => {
+    const body = tag.startsWith('req:') ? tag.slice(4).trim() : tag.slice(3).trim();
+    if (!body) {
+      errors.push(`Empty requirement tag (${location}).`);
+      return;
+    }
+
+    if (!tag.startsWith('req:')) {
+      // Body form: "req skill insight >= 10"
+      const parts = body.split(/\s+/).filter(Boolean);
+      const kind = parts[0];
+      if (!kind) {
+        errors.push(`Malformed requirement tag "${tag}" (${location}).`);
+        return;
+      }
+
+      if (kind === 'skill') {
+        const skill = parts[1];
+        if (!allowedSkills.has(skill)) {
+          errors.push(`Unknown req skill "${skill}" (${location}).`);
+        }
+        const value = parseScalar(parts[parts.length - 1]);
+        if (typeof value !== 'number') errors.push(`req skill expects numeric value (${location}).`);
+        return;
+      }
+
+      if (kind === 'faction') {
+        const faction = parts[1];
+        if (!allowedFactions.has(faction)) {
+          errors.push(`Unknown req faction "${faction}" (${location}).`);
+        }
+        const value = parseScalar(parts[parts.length - 1]);
+        if (typeof value !== 'number') errors.push(`req faction expects numeric value (${location}).`);
+        return;
+      }
+
+      if (kind === 'morality') {
+        const value = parseScalar(parts[parts.length - 1]);
+        if (typeof value !== 'number') errors.push(`req morality expects numeric value (${location}).`);
+        return;
+      }
+
+      if (kind === 'bg' || kind === 'background') return;
+
+      if (kind === 'flag') return;
+
+      if (kind === 'equipment') return;
+
+      if (kind === 'companion') {
+        const companion = parts[1];
+        if (!allowedCompanions.has(companion)) {
+          errors.push(`Unknown req companion "${companion}" (${location}).`);
+        }
+        return;
+      }
+
+      if (kind === 'approval') {
+        const companion = parts[1];
+        if (!allowedCompanions.has(companion)) {
+          errors.push(`Unknown req approval companion "${companion}" (${location}).`);
+        }
+        const value = parseScalar(parts[parts.length - 1]);
+        if (typeof value !== 'number') errors.push(`req approval expects numeric value (${location}).`);
+        return;
+      }
+
+      // Unknown kind: allow, but warn.
+      errors.push(`Unknown req kind in "${tag}" (${location}).`);
+      return;
+    }
+
+    // Expression form: "req:skill.insight>=10"
+    const opMatch = matchOperator(body, ['>=', '<=', '==', '!=', '>', '=']);
+    if (!opMatch) {
+      errors.push(`Malformed requirement expression "${tag}" (${location}).`);
+      return;
+    }
+
+    const { left, right } = opMatch;
+    const value = parseScalar(right);
+
+    if (left.startsWith('skill.')) {
+      const skill = left.slice('skill.'.length);
+      if (!allowedSkills.has(skill)) {
+        errors.push(`Unknown req skill "${skill}" (${location}).`);
+      }
+      if (typeof value !== 'number') errors.push(`req skill expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left.startsWith('faction.')) {
+      const faction = left.slice('faction.'.length);
+      if (!allowedFactions.has(faction)) {
+        errors.push(`Unknown req faction "${faction}" (${location}).`);
+      }
+      if (typeof value !== 'number') errors.push(`req faction expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left === 'morality') {
+      if (typeof value !== 'number') errors.push(`req morality expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left === 'bg' || left === 'background') return;
+
+    if (left.startsWith('flag.')) return;
+
+    if (left.startsWith('equipment.')) return;
+
+    if (left.startsWith('companion.')) {
+      const companion = left.slice('companion.'.length);
+      if (!allowedCompanions.has(companion)) {
+        errors.push(`Unknown req companion "${companion}" (${location}).`);
+      }
+      return;
+    }
+
+    if (left.startsWith('approval.')) {
+      const companion = left.slice('approval.'.length);
+      if (!allowedCompanions.has(companion)) {
+        errors.push(`Unknown req approval companion "${companion}" (${location}).`);
+      }
+      if (typeof value !== 'number') errors.push(`req approval expects numeric value (${location}).`);
+      return;
+    }
+
+    errors.push(`Unknown req expression in "${tag}" (${location}).`);
+  };
+
+  const validateDo = (tag, location) => {
+    const body = tag.startsWith('do:') ? tag.slice(3).trim() : tag.slice(2).trim();
+    if (!body) {
+      errors.push(`Empty consequence tag (${location}).`);
+      return;
+    }
+
+    if (!tag.startsWith('do:')) {
+      // Body form (rare in this repo). We only validate the leading kind.
+      const parts = body.split(/\s+/).filter(Boolean);
+      const kind = parts[0];
+      if (!kind) {
+        errors.push(`Malformed consequence tag "${tag}" (${location}).`);
+        return;
+      }
+      if (kind === 'faction' && parts[1] && !allowedFactions.has(parts[1])) {
+        errors.push(`Unknown do faction "${parts[1]}" (${location}).`);
+      }
+      if (kind === 'skill' && parts[1] && !allowedSkills.has(parts[1])) {
+        errors.push(`Unknown do skill "${parts[1]}" (${location}).`);
+      }
+      if ((kind === 'companion' || kind === 'approval') && parts[1] && !allowedCompanions.has(parts[1])) {
+        errors.push(`Unknown do companion "${parts[1]}" (${location}).`);
+      }
+      if (kind === 'quest' && parts[1] && !allowedQuestIds.has(parts[1])) {
+        errors.push(`Unknown do quest "${parts[1]}" (${location}).`);
+      }
+      if (kind === 'codex' && parts[1] && !allowedCodexIds.has(parts[1])) {
+        errors.push(`Unknown do codex id "${parts[1]}" (${location}).`);
+      }
+      if (kind === 'scene' && parts[1] && !allowedScenes.has(parts[1])) {
+        errors.push(`Unknown do scene id "${parts[1]}" (${location}).`);
+      }
+      return;
+    }
+
+    const opMatch = matchOperator(body, ['=', '+']);
+    const parsed = opMatch ?? matchTrailingMinus(body);
+    if (!parsed) {
+      errors.push(`Malformed consequence expression "${tag}" (${location}).`);
+      return;
+    }
+
+    const { left, operator, right } = parsed;
+    const value = parseScalar(right);
+
+    if (left === 'morality') {
+      if (typeof value !== 'number') errors.push(`do morality expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left === 'hp') {
+      if (typeof value !== 'number') errors.push(`do hp expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left === 'skillPoints') {
+      if (typeof value !== 'number') errors.push(`do skillPoints expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left.startsWith('faction.')) {
+      const faction = left.slice('faction.'.length);
+      if (!allowedFactions.has(faction)) {
+        errors.push(`Unknown do faction "${faction}" (${location}).`);
+      }
+      if (typeof value !== 'number') errors.push(`do faction expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left.startsWith('skill.')) {
+      const skill = left.slice('skill.'.length);
+      if (!allowedSkills.has(skill)) {
+        errors.push(`Unknown do skill "${skill}" (${location}).`);
+      }
+      if (typeof value !== 'number') errors.push(`do skill expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left.startsWith('flag.')) {
+      return;
+    }
+
+    if (left.startsWith('codex.')) {
+      const id = left.slice('codex.'.length);
+      if (!allowedCodexIds.has(id)) {
+        errors.push(`Unknown do codex id "${id}" (${location}).`);
+      }
+      if (typeof value !== 'boolean') errors.push(`do codex expects boolean value (${location}).`);
+      return;
+    }
+
+    if (left.startsWith('scene.')) {
+      const id = left.slice('scene.'.length);
+      if (!allowedScenes.has(id)) {
+        errors.push(`Unknown do scene id "${id}" (${location}).`);
+      }
+      return;
+    }
+
+    if (left.startsWith('quest.')) {
+      const id = left.slice('quest.'.length);
+      if (!allowedQuestIds.has(id)) {
+        errors.push(`Unknown do quest id "${id}" (${location}).`);
+      }
+      if (operator !== '=') {
+        errors.push(`do quest must use '=' (${location}).`);
+        return;
+      }
+      if (typeof value !== 'string') {
+        errors.push(`do quest expects string "start:stage" / "advance:stage" / "complete" (${location}).`);
+        return;
+      }
+      const raw = value.trim();
+      const action = raw.split(':')[0]?.trim().toLowerCase();
+      if (action !== 'start' && action !== 'advance' && action !== 'complete') {
+        errors.push(`do quest action must be start|advance|complete (${location}).`);
+      }
+      return;
+    }
+
+    if (left.startsWith('companion.')) {
+      const id = left.slice('companion.'.length);
+      if (!allowedCompanions.has(id)) {
+        errors.push(`Unknown do companion id "${id}" (${location}).`);
+      }
+      if (operator !== '=' && operator !== '+' && operator !== '-') {
+        errors.push(`do companion operator must be =|+|- (${location}).`);
+      }
+      return;
+    }
+
+    if (left.startsWith('approval.')) {
+      const id = left.slice('approval.'.length);
+      if (!allowedCompanions.has(id)) {
+        errors.push(`Unknown do approval id "${id}" (${location}).`);
+      }
+      if (typeof value !== 'number') errors.push(`do approval expects numeric value (${location}).`);
+      return;
+    }
+
+    errors.push(`Unknown do expression in "${tag}" (${location}).`);
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (!/^\s*[\*\+]\s*(?:\{[^}]+\}\s*)?\[/.test(line)) continue;
+
+    const tags = extractInlineInkTags(line);
+    for (const tag of tags) {
+      if (tag.startsWith('choiceId:')) continue;
+      if (tag.startsWith('type:')) continue;
+      if (tag.startsWith('nextScene:')) {
+        const target = tag.slice('nextScene:'.length).trim();
+        validateNextScene(target, allowedScenes, errors, `Ink ${fileLabel}:${i + 1}`);
+        continue;
+      }
+      if (tag.startsWith('req:') || tag.startsWith('req ')) {
+        validateReq(tag, `Ink ${fileLabel}:${i + 1}`);
+        continue;
+      }
+      if (tag.startsWith('do:') || tag.startsWith('do ')) {
+        validateDo(tag, `Ink ${fileLabel}:${i + 1}`);
+      }
     }
   }
 }
@@ -466,9 +840,16 @@ async function validateEmbervale() {
     }
   }
 
-  // Validate Ink #nextScene tags against known scene ids.
-  // Also validate #interject:<companionId> tags to avoid typos.
-  const nextSceneTag = /#nextScene:([A-Za-z0-9_-]+)/g;
+  const questIdsTsText = await fs.readFile(EMBERVALE_QUEST_IDS_TS, 'utf-8');
+  const allowedQuestIds = extractIdValuesFromTsConstObject(questIdsTsText);
+
+  const codexIdsTsText = await fs.readFile(EMBERVALE_CODEX_IDS_TS, 'utf-8');
+  const allowedCodexIds = extractIdValuesFromTsConstObject(codexIdsTsText);
+
+  const allowedFactions = new Set(['emberguard', 'scaledchoir', 'voidwalkers']);
+  const allowedSkills = new Set(['combat', 'charm', 'insight', 'stealth', 'arcana']);
+
+  // Validate Ink tags for typos and invalid ids.
   const interjectTag = /#interject:([A-Za-z]+)(?:\s*(?:>=|<=|==|!=|>|=)\s*-?\d+(?:\.\d+)?)?/g;
   const allowedCompanions = new Set(['kael', 'lyra', 'thorn']);
   const globalInkChoiceIds = new Map();
@@ -481,25 +862,28 @@ async function validateEmbervale() {
 
     validateInkChoiceIdsInSource(source, label, errors, globalInkChoiceIds);
 
-    nextSceneTag.lastIndex = 0;
+    validateInkTagSyntaxInSource(source, label, errors, {
+      allowedScenes: allowedNextScenes,
+      allowedQuestIds,
+      allowedCodexIds,
+      allowedFactions,
+      allowedCompanions,
+      allowedSkills,
+    });
+
     interjectTag.lastIndex = 0;
 
     let match;
-    while ((match = nextSceneTag.exec(source))) {
-      const target = match[1];
-      validateNextScene(target, allowedNextScenes, errors, `Ink ${path.relative(PROJECT_ROOT, filePath)}`);
-    }
-
     while ((match = interjectTag.exec(source))) {
       const id = match[1].toLowerCase();
       if (!allowedCompanions.has(id)) {
         errors.push(
-          `Unknown companion id in interject tag "${match[0]}" (Ink ${path.relative(PROJECT_ROOT, filePath)}). Expected one of: ${Array.from(allowedCompanions).join(', ')}.`,
+          `Unknown companion id in interject tag "${match[0]}" (Ink ${label}). Expected one of: ${Array.from(allowedCompanions).join(', ')}.`,
         );
       }
     }
 
-    await validateInkNoDeadEnds(source, path.relative(PROJECT_ROOT, filePath), errors);
+    await validateInkNoDeadEnds(source, label, errors);
   }
 
   if (errors.length > 0) {
