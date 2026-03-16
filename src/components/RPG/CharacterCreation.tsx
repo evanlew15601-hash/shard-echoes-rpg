@@ -77,11 +77,18 @@ export function CharacterCreation() {
     // Apply background bonus
     const bonus = GameHelpers.getBackgroundBonus(state.background);
     if (bonus.faction) {
-      dispatch({ 
-        type: 'ADJUST_FACTION', 
-        faction: bonus.faction as any, 
-        value: bonus.bonus || 0 
-      });
+      const faction = bonus.faction;
+      if (
+        faction === 'emberguard' ||
+        faction === 'scaledchoir' ||
+        faction === 'voidwalkers'
+      ) {
+        dispatch({
+          type: 'ADJUST_FACTION',
+          faction,
+          value: bonus.bonus || 0
+        });
+      }
     }
     if (bonus.morality) {
       dispatch({ type: 'ADJUST_MORALITY', value: bonus.morality });

@@ -39,13 +39,13 @@ Your hands find your satchel by instinct. The leather is scorched, the strap hal
 
 A courier’s work is mostly footsteps and silence. This silence feels… wrong. Too wide.
 
-* [Check your satchel for the delivery.] #choiceId:ev_ep1_wake_check_satchel
+* [Check your satchel for the delivery.] # choiceId:ev_ep1_wake_check_satchel
   -> prologue_packet
 
-* [Search the ground for signs of what happened.] #choiceId:ev_ep1_wake_search_ground
+* [Search the ground for signs of what happened.] # choiceId:ev_ep1_wake_search_ground
   -> prologue_signs
 
-* [Call out—see if anyone answers.] #choiceId:ev_ep1_wake_call_out
+* [Call out—see if anyone answers.] # choiceId:ev_ep1_wake_call_out
   -> prologue_call
 
 === prologue_signs ===
@@ -95,14 +95,14 @@ Mandate: **Deliver sealed. Witness receipt.**
 
 Your throat tightens. The words *Deliver sealed* feel like a hand on the back of your neck.
 
-* [Keep the packet sealed. Whatever happened, the mandate stands.] #choiceId:ev_ep1_packet_keep_sealed #do:morality+2 #do:faction.scaledchoir+1 #do:flag.packetSealed=true
+* [Keep the packet sealed. Whatever happened, the mandate stands.] # choiceId:ev_ep1_packet_keep_sealed # do:morality+2 # do:faction.scaledchoir+1 # do:flag.packetSealed=true
   -> kael_arrives
 
-* [Slip a fingernail under the wax. You deserve to know what you’re carrying.] #choiceId:ev_ep1_packet_open #do:morality-2 #do:flag.openedPacket=true
+* [Slip a fingernail under the wax. You deserve to know what you’re carrying.] # choiceId:ev_ep1_packet_open # do:morality-2 # do:flag.openedPacket=true
   ~ opened_packet = true
   -> packet_opened
 
-* {skill_insight >= 10} [Study the seal and bindings first—look for tampering without breaking it.] #choiceId:ev_ep1_packet_insight_check #req:skill.insight>=10 #do:skill.insight+1
+* {skill_insight >= 10} [Study the seal and bindings first—look for tampering without breaking it.] # choiceId:ev_ep1_packet_insight_check # req:skill.insight>=10 # do:skill.insight+1
   -> packet_insight
 
 === packet_insight ===
@@ -158,16 +158,16 @@ His gaze returns to the seal—broken or unbroken, he notices the state of it li
 
 “Who are you,” Kael says, “and whose mandate is that?”
 
-* [Tell him you’re a courier under Concord Hall mandate, bound for Thornwall Charter Station.] #choiceId:ev_ep1_kael_truth #do:faction.scaledchoir+1 #do:faction.emberguard+1 #do:approval.kael+1
+* [Tell him you’re a courier under Concord Hall mandate, bound for Thornwall Charter Station.] # choiceId:ev_ep1_kael_truth # do:faction.scaledchoir+1 # do:faction.emberguard+1 # do:approval.kael+1
   -> kael_frames
 
-* [Lie: say you found the packet in the ash and were bringing it somewhere safe.] #choiceId:ev_ep1_kael_lie #do:morality-1 #do:flag.liedToKael=true #do:approval.kael-2
+* [Lie: say you found the packet in the ash and were bringing it somewhere safe.] # choiceId:ev_ep1_kael_lie # do:morality-1 # do:flag.liedToKael=true # do:approval.kael-2
   -> kael_lie
 
-* [Refuse. Mandate or not, you don’t answer to a stranger with a bow.] #choiceId:ev_ep1_kael_refuse #do:morality-1 #do:faction.emberguard-1 #do:approval.kael-1
+* [Refuse. Mandate or not, you don’t answer to a stranger with a bow.] # choiceId:ev_ep1_kael_refuse # do:morality-1 # do:faction.emberguard-1 # do:approval.kael-1
   -> kael_refuse
 
-* {bg == "FallenNoble"} [Recite the Concord Hall courier clause—word for word.] #choiceId:ev_ep1_kael_concord_clause #req:bg=FallenNoble #do:faction.scaledchoir+1 #do:skill.charm+1 #do:approval.kael+2
+* {bg == "FallenNoble"} [Recite the Concord Hall courier clause—word for word.] # choiceId:ev_ep1_kael_concord_clause # req:bg=FallenNoble # do:faction.scaledchoir+1 # do:skill.charm+1 # do:approval.kael+2
   ~ spoke_concord_clause = true
   -> kael_clause
 
@@ -235,17 +235,17 @@ He nods at your satchel.
 
 “Whatever you’re carrying, it’s part of that contest.”
 
-* [Ask Kael what Thornwall’s charter actually *requires* of you.] #choiceId:ev_ep1_kael_ask_charter
+* [Ask Kael what Thornwall’s charter actually *requires* of you.] # choiceId:ev_ep1_kael_ask_charter
   -> charter_terms
 
-* [Ask what the factions are saying about the Sundering Echo.] #choiceId:ev_ep1_kael_ask_factions #do:flag.heardOfIronPact=true #do:flag.heardOfVerdantCourt=true #do:flag.heardOfEmberThrone=true #do:codex.iron-pact=true #do:codex.verdant-court=true #do:codex.ember-throne=true
+* [Ask what the factions are saying about the Sundering Echo.] # choiceId:ev_ep1_kael_ask_factions # do:flag.heardOfIronPact=true # do:flag.heardOfVerdantCourt=true # do:flag.heardOfEmberThrone=true # do:codex.iron-pact=true # do:codex.verdant-court=true # do:codex.ember-throne=true
   -> factions_debate
 
-* [Agree to go to Thornwall with him.] #choiceId:ev_ep1_kael_go_with #do:flag.promisedKael=true #do:faction.emberguard+2
+* [Agree to go to Thornwall with him.] # choiceId:ev_ep1_kael_go_with # do:flag.promisedKael=true # do:faction.emberguard+2
   ~ promised_kael = true
   -> road_to_thornwall
 
-* [Say you’ll reach Thornwall on your own. You don’t need an escort.] #choiceId:ev_ep1_kael_go_alone #do:faction.emberguard-1
+* [Say you’ll reach Thornwall on your own. You don’t need an escort.] # choiceId:ev_ep1_kael_go_alone # do:faction.emberguard-1
   -> road_to_thornwall
 
 === charter_terms ===
@@ -290,19 +290,19 @@ He looks at your satchel again.
 
 You can hear the unspoken question: *Is it yours?*
 
-* [Say you think the Iron Pact is exploiting the chaos.] #choiceId:ev_ep1_factions_blame_ironpact #do:faction.emberguard-2 #do:flag.suspectedIronPact=true
+* [Say you think the Iron Pact is exploiting the chaos.] # choiceId:ev_ep1_factions_blame_ironpact # do:faction.emberguard-2 # do:flag.suspectedIronPact=true
   ~ suspected_iron_pact = true
   -> kael_reacts_blame
 
-* [Say you’ve heard the Verdant Court had rituals near the Echo’s origin.] #choiceId:ev_ep1_factions_blame_verdant #do:faction.scaledchoir-2 #do:flag.suspectedVerdantCourt=true
+* [Say you’ve heard the Verdant Court had rituals near the Echo’s origin.] # choiceId:ev_ep1_factions_blame_verdant # do:faction.scaledchoir-2 # do:flag.suspectedVerdantCourt=true
   ~ suspected_verdant_court = true
   -> kael_reacts_blame
 
-* [Say the Ember Throne benefits from confusion. Silence is a strategy.] #choiceId:ev_ep1_factions_blame_throne #do:faction.voidwalkers-2 #do:flag.suspectedEmberThrone=true
+* [Say the Ember Throne benefits from confusion. Silence is a strategy.] # choiceId:ev_ep1_factions_blame_throne # do:faction.voidwalkers-2 # do:flag.suspectedEmberThrone=true
   ~ suspected_ember_throne = true
   -> kael_reacts_blame
 
-* [Say you don’t know. The Echo happened; the rest is politics.] #choiceId:ev_ep1_factions_no_blame #do:morality+1
+* [Say you don’t know. The Echo happened; the rest is politics.] # choiceId:ev_ep1_factions_no_blame # do:morality+1
   -> kael_reacts_blame
 
 === kael_reacts_blame ===
@@ -333,13 +333,13 @@ As you walk, the world offers small, sharp details: a burned milestone with Conc
 
 Kael talks when you ask. When you don’t, he saves his breath.
 
-* [Ask Kael what he thinks was in the packet—before he saw it.] #choiceId:ev_ep1_road_ask_packet
+* [Ask Kael what he thinks was in the packet—before he saw it.] # choiceId:ev_ep1_road_ask_packet
   -> road_packet_talk
 
-* {opened_packet} [Tell Kael you broke the seal and saw a glass-slate inside.] #choiceId:ev_ep1_road_confess_opened #req:flag.openedPacket=true #do:morality+1 #do:faction.emberguard+1 #do:approval.kael+2
+* {opened_packet} [Tell Kael you broke the seal and saw a glass-slate inside.] # choiceId:ev_ep1_road_confess_opened # req:flag.openedPacket=true # do:morality+1 # do:faction.emberguard+1 # do:approval.kael+2
   -> road_confess
 
-* [Walk in silence, focusing on the route and your own fractured memories.] #choiceId:ev_ep1_road_silence #do:flag.keptQuiet=true
+* [Walk in silence, focusing on the route and your own fractured memories.] # choiceId:ev_ep1_road_silence # do:flag.keptQuiet=true
   -> road_setpiece
 
 === road_packet_talk ===
@@ -391,17 +391,17 @@ The man looks up, eyes red-rimmed.
 
 Kael studies the cart. The break is too clean.
 
-* [Help him right the cart and drag it off the road.] #choiceId:ev_ep1_setpiece_help_cart #do:morality+2 #do:flag.helpedTraveler=true #do:approval.kael+2
+* [Help him right the cart and drag it off the road.] # choiceId:ev_ep1_setpiece_help_cart # do:morality+2 # do:flag.helpedTraveler=true # do:approval.kael+2
   ~ took_time_for_others = true
   -> setpiece_help
 
-* [Offer him water and directions, but keep moving.] #choiceId:ev_ep1_setpiece_offer_water #do:morality+1 #do:approval.kael+1
+* [Offer him water and directions, but keep moving.] # choiceId:ev_ep1_setpiece_offer_water # do:morality+1 # do:approval.kael+1
   -> setpiece_brief
 
-* [Tell him to go to Thornwall and file under charter like everyone else. You can’t risk delay.] #choiceId:ev_ep1_setpiece_keep_moving #do:morality-1 #do:faction.scaledchoir+1 #do:approval.kael-2
+* [Tell him to go to Thornwall and file under charter like everyone else. You can’t risk delay.] # choiceId:ev_ep1_setpiece_keep_moving # do:morality-1 # do:faction.scaledchoir+1 # do:approval.kael-2
   -> setpiece_leave
 
-* {skill_steel >= 40} [Use a spare stake and cord to lash a temporary wheel-rim. It won’t last, but it might roll.] #choiceId:ev_ep1_setpiece_improvise_wheel #req:skill.combat>=40 #do:morality+2
+* {skill_steel >= 40} [Use a spare stake and cord to lash a temporary wheel-rim. It won’t last, but it might roll.] # choiceId:ev_ep1_setpiece_improvise_wheel # req:skill.combat>=40 # do:morality+2
   ~ took_time_for_others = true
   -> setpiece_improvise
 
@@ -484,16 +484,16 @@ He looks at you—not unkindly.
 
 “And if you’re missing context,” Kael adds, “Thornwall is full of people who will sell you theirs.”
 
-* [Take a breath and step toward the gate with Kael.] #choiceId:ev_ep1_arrival_enter_with_kael #do:faction.emberguard+1
+* [Take a breath and step toward the gate with Kael.] # choiceId:ev_ep1_arrival_enter_with_kael # do:faction.emberguard+1
   -> thornwall_hub_intro
 
-* [Pause—touch the packet once, as if it might tell you why it chose you.] #choiceId:ev_ep1_arrival_touch_packet #do:flag.packetFeltHeavy=true
+* [Pause—touch the packet once, as if it might tell you why it chose you.] # choiceId:ev_ep1_arrival_touch_packet # do:flag.packetFeltHeavy=true
   -> thornwall_hub_intro
 
-* {bg == "Outlander"} [Mutter the Iron Pact’s oath against false crowns before entering.] #choiceId:ev_ep1_arrival_pact_oath #req:bg=Outlander #do:faction.emberguard+2 #do:flag.pactOathSpoken=true
+* {bg == "Outlander"} [Mutter the Iron Pact’s oath against false crowns before entering.] # choiceId:ev_ep1_arrival_pact_oath # req:bg=Outlander # do:faction.emberguard+2 # do:flag.pactOathSpoken=true
   -> thornwall_hub_intro
 
-* {bg == "Oracle"} [Tie the Verdant ribbon (or a scrap of green) to your satchel: a quiet warding gesture.] #choiceId:ev_ep1_arrival_court_token #req:bg=Oracle #do:faction.scaledchoir+2 #do:flag.verdantTokenShown=true
+* {bg == "Oracle"} [Tie the Verdant ribbon (or a scrap of green) to your satchel: a quiet warding gesture.] # choiceId:ev_ep1_arrival_court_token # req:bg=Oracle # do:faction.scaledchoir+2 # do:flag.verdantTokenShown=true
   -> thornwall_hub_intro
 
 === thornwall_hub_intro ===
@@ -513,11 +513,11 @@ The clerk’s eyes flick to you, then to the satchel, and then—very carefully�
 
 You open your mouth.
 
-* [Step up to the charter desk.] #choiceId:ev_ep1_arrival_step_to_desk #do:flag.visitedThornwall=true
+* [Step up to the charter desk.] # choiceId:ev_ep1_arrival_step_to_desk # do:flag.visitedThornwall=true
   -> prologue_close
 
 === prologue_close ===
-#speaker:Narrator
+# speaker:Narrator
 
 The ledger waits.
 
@@ -531,5 +531,5 @@ In a valley where routes have started lying, a stamped square of paper is the cl
 
 **THORNWALL CHARTER STATION**
 
-* [Continue inside.] #choiceId:ev_ep1_prologue_complete_continue #nextScene:thornwall-village
+* [Continue inside.] # choiceId:ev_ep1_prologue_complete_continue # nextScene:thornwall-village
   -> END

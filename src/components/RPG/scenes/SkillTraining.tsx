@@ -169,14 +169,14 @@ export function SkillTraining() {
           ])
         };
 
-      case 'training':
+      case 'training': {
         const skill = skillInfo[selectedSkill!];
         const canAdvanced = state.skillPoints >= 10;
         const canMaster = state.skillPoints >= 25;
         return {
           speaker: skill.trainer,
           background: skill.location,
-          text: `\"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources.\"`,
+          text: `"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources."`,
           choices: [
             {
               id: 'practice-basic',
@@ -202,6 +202,7 @@ export function SkillTraining() {
             }
           ]
         };
+      }
 
       case 'completion': {
         const summary =
@@ -210,7 +211,7 @@ export function SkillTraining() {
             : '';
         return {
           speaker: skillInfo[selectedSkill!].trainer,
-          text: `\"Excellent work! Your ${skillInfo[selectedSkill!].name} skills have improved significantly. ${summary} Remember to practice what you've learned in real situations. The village is always safer with capable individuals like yourself.\"`,
+          text: `"Excellent work! Your ${skillInfo[selectedSkill!].name} skills have improved significantly. ${summary} Remember to practice what you've learned in real situations. The village is always safer with capable individuals like yourself."`,
           choices: [
             {
               id: 'return-village',

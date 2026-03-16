@@ -105,7 +105,7 @@ The elder unfurls an ancient map showing the broader realm of Embervale. "Greate
         };
       }
 
-      case 'farewell':
+      case 'farewell': {
         const companionText = hasKael 
           ? '"Where you go, I follow," Kael says with determination. "We make a good team."'
           : 'You may be traveling alone, but the skills you\'ve learned will serve you well.';
@@ -121,6 +121,7 @@ The village gates open before you, revealing winding paths that lead to distant 
             { id: 'leave-thornwall', text: 'Step beyond the gates into the wider world' }
           ]
         };
+      }
 
       default:
         return { title: "Unknown", text: "Error", choices: [] };

@@ -249,7 +249,7 @@ function validateInkChoiceIdsInSource(source, fileLabel, errors, globalChoiceIds
     //  * {cond} [Text] #choiceId:my_id
     if (!/^\s*[\*\+]\s*(?:\{[^}]+\}\s*)?\[/.test(line)) continue;
 
-    const match = line.match(/#choiceId:([^\s#]+)/);
+    const match = line.match(/#\s*choiceId:([^\s#]+)/);
     if (!match) {
       errors.push(`Missing #choiceId tag (${fileLabel}:${i + 1}). Add #choiceId:<stable_id> to this choice line.`);
       continue;
@@ -1016,7 +1016,7 @@ async function validateEmbervale() {
   const allowedSkills = new Set(['combat', 'charm', 'insight', 'stealth', 'arcana']);
 
   // Validate Ink tags for typos and invalid ids.
-  const interjectTag = /#interject:([A-Za-z]+)(?:\s*(?:>=|<=|==|!=|>|=)\s*-?\d+(?:\.\d+)?)?/g;
+  const interjectTag = /#\s*interject:([A-Za-z]+)(?:\s*(?:>=|<=|==|!=|>|=)\s*-?\d+(?:\.\d+)?)?/g;
   const allowedCompanions = new Set(['kael', 'lyra', 'thorn']);
   const globalInkChoiceIds = new Map();
 

@@ -14,7 +14,7 @@ VAR kaelJoined = false
 VAR lyraJoined = false
 
 === start ===
-#speaker:Narrator
+# speaker:Narrator
 
 The road beyond Thornwall tastes different.
 
@@ -27,11 +27,11 @@ Someone in Concord Hall wrote you into a ledger.
 Now the world will decide whether the ink holds.
 
 {kaelJoined:
-  "Stay close," Kael says, not as comfort but as procedure. "The moment you leave the charter’s shadow, people start inventing reasons to stop you." #interject:kael>=0
+  "Stay close," Kael says, not as comfort but as procedure. "The moment you leave the charter’s shadow, people start inventing reasons to stop you." # interject:kael>=0
 }
 
 {lyraJoined:
-  Lyra walks like she’s listening to the ground for lies. "Routes are habits," she murmurs. "After the Echo, some habits turned predatory." #interject:lyra>=0
+  Lyra walks like she’s listening to the ground for lies. "Routes are habits," she murmurs. "After the Echo, some habits turned predatory." # interject:lyra>=0
 }
 
 Ahead, the Royal Road climbs toward the north gate.
@@ -40,5 +40,5 @@ A Concord waystone leans at the roadside, half-buried in ash. Someone has scratc
 
 You adjust your pack, feel the receipt press against your ribs, and start walking.
 
-* [Continue.] #choiceId:act1_continue #do:flag.act1Started=true #nextScene:north-gate
+* [Continue.] # choiceId:act1_continue # do:flag.act1Started=true # nextScene:north-gate
   -> END

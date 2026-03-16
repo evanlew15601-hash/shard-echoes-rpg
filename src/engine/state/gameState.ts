@@ -87,7 +87,7 @@ export interface Consequence {
     | 'skillPoints'
     | 'codex';
   target: string;
-  value: any;
+  value: unknown;
   operator?: '+' | '-' | '=';
 }
 

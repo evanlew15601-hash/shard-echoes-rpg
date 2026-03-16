@@ -84,7 +84,7 @@ export function PrologueAwakening() {
           speaker: 'Narrator',
           text: `You awaken in a field of ash and broken stone. The last thing you remember is a brilliant purple light tearing across the sky—the Sundering Echo. Your ${formattedBackground} instincts tell you something has changed fundamentally in the world. In the distance, you hear someone crying for help.
 
-In Embervale, your choices shape who you become. Some options are tied to skills or backgrounds, others to simple instinct. There is rarely only one \"right\" path.`,
+In Embervale, your choices shape who you become. Some options are tied to skills or backgrounds, others to simple instinct. There is rarely only one "right" path.`,
           choices: [
             {
               id: 'investigate',
