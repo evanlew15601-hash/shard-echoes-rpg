@@ -42,15 +42,31 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
   const lastLoggedLineRef = React.useRef<string | null>(null);
 
-  const computeStoryVersion = React.useCallback((source: string) => {
-    // 32-bit FNV-1a hash (fast, deterministic) to invalidate stale Ink saves
-    // when the compiled story JSON changes.
-    let h = 0x811c9dc5;
-    for (let i = 0; i < source.length; i += 1) {
-      h ^= source.charCodeAt(i);
-      h = Math.imul(h, 0x01000193);
+  const computeStoryVersion = React.useCallback(async (source: string) => {
+    // Hash the compiled story JSON to invalidate stale Ink saves when content changes.
+    // We prefer SHA-256 (via WebCrypto) to avoid collisions.
+    const subtle = globalThis.crypto?.subtle;
+    if (subtle) {
+      try {
+        const bytes = new TextEncoder().encode(source);
+        const digest = await subtle.digest('SHA-256', bytes);
+        const hex = Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        return hex;
+      } catch {
+        // Fall through to the non-crypto hash.
+      }
     }
-    return (h >>> 0).toString(16).padStart(8, '0');
+
+    // Fallback: 64-bit FNV-1a (best effort if WebCrypto is unavailable).
+    let h = 0xcbf29ce484222325n;
+    const prime = 0x100000001b3n;
+    for (let i = 0; i < source.length; i += 1) {
+      h ^= BigInt(source.charCodeAt(i));
+      h = (h * prime) & 0xffffffffffffffffn;
+    }
+    return h.toString(16).padStart(16, '0');
   }, []);
 
   const serializeInkPersistedState = React.useCallback(
@@ -60,18 +76,19 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
   const parseInkPersistedState = React.useCallback((raw: string) => {
     if (!raw.startsWith(INK_STATE_PREFIX)) {
-      return { storyVersion: null as string | null, stateJson: raw };
+      return { storyVersion: null as string | null, stateJson: raw, legacy: true };
     }
 
     const rest = raw.slice(INK_STATE_PREFIX.length);
     const sep = rest.indexOf('|');
     if (sep === -1) {
-      return { storyVersion: null as string | null, stateJson: raw };
+      return { storyVersion: null as string | null, stateJson: raw, legacy: true };
     }
 
     return {
       storyVersion: rest.slice(0, sep) || null,
       stateJson: rest.slice(sep + 1),
+      legacy: false,
     };
   }, []);
 
@@ -95,12 +112,9 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
           : undefined;
 
     if (typeof json === 'string') {
-      const storyJson = storyJsonRef.current;
-      const storyVersion =
-        storyVersionRef.current ?? (storyJson ? computeStoryVersion(storyJson) : null);
+      const storyVersion = storyVersionRef.current;
 
       if (storyVersion) {
-        storyVersionRef.current = storyVersion;
         dispatch({
           type: 'SET_INK_STORY_STATE',
           storyId: binding.storyId,
@@ -110,7 +124,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: json });
       }
     }
-  }, [binding, computeStoryVersion, dispatch, serializeInkPersistedState]);
+  }, [binding, dispatch, serializeInkPersistedState]);
 
   const attachStoryErrorHandler = React.useCallback((story: Story) => {
     (story as any).onError = (message: string) => {
@@ -230,10 +244,18 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       setText(nextText);
 
       const rawChoices = (story.currentChoices as any[]) ?? [];
-      if (story.canContinue === false && rawChoices.length === 0) {
+      if (story.canContinue === false && rawChoices.length === 0 && !lastLineTagInfo.nextScene) {
+        const storyId = binding?.storyId ?? 'unknown';
         const path = ((story.state as any)?.currentPathString as string | undefined) ?? 'unknown';
+
+        if (import.meta.env.DEV) {
+          throw new Error(
+            `[InkSceneBuilder] Terminal Ink state without #nextScene (${storyId} @ ${path}). Add #nextScene:<scene-id> to the terminating choice or final line.`,
+          );
+        }
+
         console.warn(
-          `[InkSceneBuilder] Terminal Ink state reached without a choice list (${binding?.storyId ?? 'unknown'} @ ${path}).`,
+          `[InkSceneBuilder] Terminal Ink state reached without a choice list (${storyId} @ ${path}).`,
         );
       }
 
@@ -279,12 +301,12 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     }
   }, [binding, dispatch, getChoiceTags, persistStoryState, sceneDefinition.config.id, state]);
 
-  const restartStory = React.useCallback(() => {
+  const restartStory = React.useCallback(async () => {
     if (!binding) return;
     const storyJson = storyJsonRef.current;
     if (!storyJson) return;
 
-    storyVersionRef.current = computeStoryVersion(storyJson);
+    storyVersionRef.current = await computeStoryVersion(storyJson);
 
     dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
 
@@ -368,7 +390,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
         const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
         storyJsonRef.current = storyJson;
-        const storyVersion = computeStoryVersion(storyJson);
+        const storyVersion = await computeStoryVersion(storyJson);
         storyVersionRef.current = storyVersion;
 
         const story = new Story(storyJson as any);
@@ -380,7 +402,10 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         if (typeof savedRaw === 'string' && savedRaw.length > 0) {
           const saved = parseInkPersistedState(savedRaw);
 
-          if (saved.storyVersion && saved.storyVersion !== storyVersion) {
+          // Unversioned/legacy saves are discarded for safety.
+          if (saved.legacy || !saved.storyVersion) {
+            dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+          } else if (saved.storyVersion !== storyVersion) {
             dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
           } else {
             const storyState = story.state as any;
@@ -524,7 +549,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     if (isLoading) return;
 
     if (choiceId === '__fallback_restart') {
-      restartStory();
+      void restartStory();
       return;
     }
 
