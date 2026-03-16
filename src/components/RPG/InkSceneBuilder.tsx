@@ -80,6 +80,12 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     const story = storyRef.current;
     if (!story) return;
 
+    // Never persist a terminal Ink runtime state.
+    if (story.canContinue === false && (((story.currentChoices as any[]) ?? []).length === 0)) {
+      dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+      return;
+    }
+
     const storyState = story.state as any;
     const json =
       typeof storyState?.toJson === 'function'
@@ -144,6 +150,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
     try {
       const outputTags: string[] = [];
+      let lastLineTags: string[] = [];
       const chunks: string[] = [];
 
       const getApproval = (companion: 'kael' | 'lyra' | 'thorn') => {
@@ -170,6 +177,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         const tags = Array.isArray(rawTags) ? rawTags.map((t) => String(t)) : [];
 
         outputTags.push(...tags);
+        lastLineTags = tags;
 
         if (!line) continue;
 
@@ -193,6 +201,27 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
       const nextText = chunks.join('\n').trim();
       const lineTagInfo = parseInkLineTags(outputTags);
+      const lastLineTagInfo = parseInkLineTags(lastLineTags);
+
+      // Support automatic transitions at story endpoints via line tags.
+      // (Useful when an Ink branch ends without presenting a choice.)
+      if (
+        lastLineTagInfo.nextScene &&
+        story.canContinue === false &&
+        (((story.currentChoices as any[]) ?? []).length === 0)
+      ) {
+        const nextScene = lastLineTagInfo.nextScene;
+
+        // `worldmap` is a phase overlay and should only be opened from a choice
+        // (so Ink doesn't reach a terminal state when the player closes it).
+        if (nextScene !== 'worldmap') {
+          dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding!.storyId, stateJson: '' });
+          dispatch({ type: 'UNLOCK_SCENE', scene: nextScene });
+          dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
+          dispatch({ type: 'SET_SCENE', scene: nextScene });
+          return true;
+        }
+      }
 
       if (lineTagInfo.speaker) setSpeaker(lineTagInfo.speaker);
       if (lineTagInfo.background) setBackground(lineTagInfo.background);
@@ -200,6 +229,13 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       setText(nextText);
 
       const rawChoices = (story.currentChoices as any[]) ?? [];
+      if (story.canContinue === false && rawChoices.length === 0) {
+        const path = ((story.state as any)?.currentPathString as string | undefined) ?? 'unknown';
+        console.warn(
+          `[InkSceneBuilder] Terminal Ink state reached without a choice list (${binding?.storyId ?? 'unknown'} @ ${path}).`,
+        );
+      }
+
       const metaMap: Record<string, InkChoiceMeta> = {};
 
       const renderedChoices = rawChoices.map((choice, idx) => {
@@ -240,7 +276,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       setChoices([]);
       return false;
     }
-  }, [binding?.storyId, getChoiceTags, persistStoryState, sceneDefinition.config.id, state]);
+  }, [binding, dispatch, getChoiceTags, persistStoryState, sceneDefinition.config.id, state]);
 
   const restartStory = React.useCallback(() => {
     if (!binding) return;

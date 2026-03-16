@@ -18,6 +18,7 @@ export interface ParsedInkChoice {
 export interface ParsedInkLineTags {
   speaker?: string;
   background?: string;
+  nextScene?: string;
   interject?: {
     companion: CompanionId;
     minApproval: number;
@@ -36,6 +37,11 @@ export function parseInkLineTags(tags: string[]): ParsedInkLineTags {
 
     if (trimmed.startsWith('background:')) {
       result.background = trimmed.slice('background:'.length).trim();
+    }
+
+    if (trimmed.startsWith('nextScene:')) {
+      const value = trimmed.slice('nextScene:'.length).trim();
+      if (value) result.nextScene = value;
     }
 
     const interject = parseInterjectTag(trimmed);

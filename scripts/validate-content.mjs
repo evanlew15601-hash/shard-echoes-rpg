@@ -144,10 +144,10 @@ function matchTrailingMinus(expr) {
 }
 
 function extractInlineInkTags(line) {
-  // Capture tags as emitted by Ink source, e.g. "#choiceId:x #do:morality+1"
+  // Capture tags as authored in Ink source, e.g. "#choiceId:x #do:morality+1".
   // Tag bodies may contain spaces; we stop at the next " #" marker.
   const out = [];
-  const re = /\s#([\s\S]*?)(?=\s#|$)/g;
+  const re = /(?:^|\s)#([\s\S]*?)(?=\s#|$)/g;
   let match;
   while ((match = re.exec(line))) {
     const tag = (match[1] ?? '').trim();
@@ -561,17 +561,29 @@ function validateInkTagSyntaxInSource(
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
-    if (!/^\s*[\*\+]\s*(?:\{[^}]+\}\s*)?\[/.test(line)) continue;
+    const trimmedLine = line.trimStart();
+    if (trimmedLine.startsWith('//')) continue;
+
+    const isChoiceLine = /^\s*[\*\+]\s*(?:\{[^}]+\}\s*)?\[/.test(line);
 
     const tags = extractInlineInkTags(line);
     for (const tag of tags) {
-      if (tag.startsWith('choiceId:')) continue;
-      if (tag.startsWith('type:')) continue;
       if (tag.startsWith('nextScene:')) {
         const target = tag.slice('nextScene:'.length).trim();
         validateNextScene(target, allowedScenes, errors, `Ink ${fileLabel}:${i + 1}`);
+
+        if (!isChoiceLine && target === 'worldmap') {
+          errors.push(`Ink nextScene:worldmap must be attached to a choice (${fileLabel}:${i + 1}).`);
+        }
+
         continue;
       }
+
+      if (!isChoiceLine) continue;
+
+      if (tag.startsWith('choiceId:')) continue;
+      if (tag.startsWith('type:')) continue;
+
       if (tag.startsWith('req:') || tag.startsWith('req ')) {
         validateReq(tag, `Ink ${fileLabel}:${i + 1}`);
         continue;
@@ -622,6 +634,37 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
     return;
   }
 
+  const applyInitialVars = (story, vars) => {
+    if (!vars) return;
+    const vs = story.variablesState ?? story.VariablesState ?? null;
+    if (!vs) return;
+
+    for (const [k, v] of Object.entries(vars)) {
+      try {
+        vs[k] = v;
+      } catch {
+        // Ignore missing variables (not all stories declare all engine vars).
+      }
+    }
+  };
+
+  const sharedVars = {
+    skill_insight: 10,
+    skill_charm: 10,
+    skill_steel: 10,
+    skill_arcana: 0,
+    registeredAtThornwall: false,
+    kaelJoined: false,
+    lyraJoined: false,
+  };
+
+  const variants = [
+    { label: 'bg=FallenNoble', vars: { ...sharedVars, bg: 'FallenNoble' } },
+    { label: 'bg=Outlander', vars: { ...sharedVars, bg: 'Outlander' } },
+    { label: 'bg=Oracle', vars: { ...sharedVars, bg: 'Oracle' } },
+    { label: 'bg=Blacksmith', vars: { ...sharedVars, bg: 'Blacksmith' } },
+  ];
+
   const maybeBootToStartKnot = (story) => {
     const choosePath = story?.ChoosePathString ?? story?.choosePathString;
     if (typeof choosePath !== 'function') return false;
@@ -653,117 +696,128 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
 
   const maxStates = 2000;
   const maxDepth = 80;
-  const visited = new Set();
 
-  const queue = [
-    {
-      stateJson: null,
-      path: [],
-      lastChoiceHadNextScene: false,
-      depth: 0,
-    },
-  ];
+  for (const variant of variants) {
+    const visited = new Set();
 
-  try {
-    while (queue.length > 0 && visited.size < maxStates) {
-      const node = queue.shift();
-      if (!node) break;
+    const queue = [
+      {
+        stateJson: null,
+        path: [],
+        lastChoiceHadNextScene: false,
+        depth: 0,
+      },
+    ];
 
-      const story = new StoryCtor(storyJson);
-      loadStateJson(story, node.stateJson);
+    try {
+      while (queue.length > 0 && visited.size < maxStates) {
+        const node = queue.shift();
+        if (!node) break;
 
-      if (!node.stateJson) {
-        maybeBootToStartKnot(story);
-      }
+        const story = new StoryCtor(storyJson);
+        loadStateJson(story, node.stateJson);
 
-      // Drain content so we reach a stable choice point.
-      while (story.canContinue) {
-        story.Continue();
-      }
+        if (!node.stateJson) {
+          applyInitialVars(story, variant.vars);
+          maybeBootToStartKnot(story);
+        }
 
-      // Some Ink files only expose content inside === start ===.
-      // If root looks terminal, try explicitly jumping to start once.
-      if (!node.stateJson && node.path.length === 0 && (story.currentChoices?.length ?? 0) === 0) {
-        if (maybeBootToStartKnot(story)) {
-          while (story.canContinue) {
-            story.Continue();
+        // Drain content so we reach a stable choice point.
+        let lastLineTags = [];
+        while (story.canContinue) {
+          story.Continue();
+          lastLineTags = story.currentTags ?? [];
+        }
+
+        // Some Ink files only expose content inside === start ===.
+        // If root looks terminal, try explicitly jumping to start once.
+        if (!node.stateJson && node.path.length === 0 && (story.currentChoices?.length ?? 0) === 0) {
+          if (maybeBootToStartKnot(story)) {
+            while (story.canContinue) {
+              story.Continue();
+              lastLineTags = story.currentTags ?? [];
+            }
           }
         }
-      }
 
-      const rawChoices = story.currentChoices ?? [];
+        const lastLineHadNextScene = choiceHasNextSceneTag(lastLineTags);
 
-      const rawChoiceIds = rawChoices.map((c, idx) =>
-        extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`),
-      );
-      const seenChoiceIds = new Set();
-      for (const id of rawChoiceIds) {
-        if (seenChoiceIds.has(id)) {
-          errors.push(
-            `Duplicate choiceId "${id}" in a single choice list (${fileLabel}). Path: ${node.path.join(' -> ') || '(start)'}`,
-          );
-          break;
-        }
-        seenChoiceIds.add(id);
-      }
+        const rawChoices = story.currentChoices ?? [];
 
-      const terminal = story.canContinue === false && rawChoices.length === 0;
-      if (terminal && !node.lastChoiceHadNextScene) {
-        errors.push(
-          `Ink terminal branch without #nextScene (${fileLabel}). Path: ${node.path.join(' -> ') || '(start)'}`,
+        const rawChoiceIds = rawChoices.map((c, idx) =>
+          extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`),
         );
-        continue;
-      }
+        const seenChoiceIds = new Set();
+        for (const id of rawChoiceIds) {
+          if (seenChoiceIds.has(id)) {
+            errors.push(
+              `Duplicate choiceId "${id}" in a single choice list (${fileLabel}, ${variant.label}). Path: ${node.path.join(' -> ') || '(start)'}`,
+            );
+            break;
+          }
+          seenChoiceIds.add(id);
+        }
 
-      const pointer = story.state?.currentPathString ?? '';
-      const choiceSig = rawChoices
-        .map((c, idx) => extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`))
-        .join('|');
-      const stateKey = `${pointer}|${choiceSig}`;
-
-      if (visited.has(stateKey)) continue;
-      visited.add(stateKey);
-
-      if (node.depth >= maxDepth) continue;
-
-      const stateAtChoicePointJson = getStateJson(story);
-
-      for (let i = 0; i < rawChoices.length; i += 1) {
-        const c = rawChoices[i];
-        const tags = c?.tags ?? [];
-        const choiceId = extractChoiceIdFromTags(tags, `choice_${i}`);
-        const nextScene = choiceHasNextSceneTag(tags);
-
-        const branch = new StoryCtor(storyJson);
-        loadStateJson(branch, stateAtChoicePointJson ?? node.stateJson);
-
-        try {
-          const chooseChoice = branch?.ChooseChoiceIndex ?? branch?.chooseChoiceIndex;
-          if (typeof chooseChoice !== 'function') continue;
-          chooseChoice.call(branch, i);
-        } catch {
+        const terminal = story.canContinue === false && rawChoices.length === 0;
+        if (terminal && !node.lastChoiceHadNextScene && !lastLineHadNextScene) {
+          errors.push(
+            `Ink terminal branch without #nextScene (${fileLabel}, ${variant.label}). Path: ${node.path.join(' -> ') || '(start)'}`,
+          );
           continue;
         }
 
-        const nextStateJson = getStateJson(branch);
-        if (!nextStateJson) continue;
+        const pointer = story.state?.currentPathString ?? '';
+        const choiceSig = rawChoices
+          .map((c, idx) => extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`))
+          .join('|');
+        const stateKey = `${pointer}|${choiceSig}`;
 
-        queue.push({
-          stateJson: nextStateJson,
-          path: [...node.path, choiceId],
-          lastChoiceHadNextScene: nextScene,
-          depth: node.depth + 1,
-        });
+        if (visited.has(stateKey)) continue;
+        visited.add(stateKey);
+
+        if (node.depth >= maxDepth) continue;
+
+        const stateAtChoicePointJson = getStateJson(story);
+
+        for (let i = 0; i < rawChoices.length; i += 1) {
+          const c = rawChoices[i];
+          const tags = c?.tags ?? [];
+          const choiceId = extractChoiceIdFromTags(tags, `choice_${i}`);
+          const nextScene = choiceHasNextSceneTag(tags);
+
+          const branch = new StoryCtor(storyJson);
+          loadStateJson(branch, stateAtChoicePointJson ?? node.stateJson);
+
+          try {
+            const chooseChoice = branch?.ChooseChoiceIndex ?? branch?.chooseChoiceIndex;
+            if (typeof chooseChoice !== 'function') continue;
+            chooseChoice.call(branch, i);
+          } catch {
+            continue;
+          }
+
+          const nextStateJson = getStateJson(branch);
+          if (!nextStateJson) continue;
+
+          queue.push({
+            stateJson: nextStateJson,
+            path: [...node.path, choiceId],
+            lastChoiceHadNextScene: nextScene,
+            depth: node.depth + 1,
+          });
+        }
       }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[validate-content] Dead-end traversal skipped (${fileLabel}, ${variant.label}): ${msg}`);
+      continue;
     }
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[validate-content] Dead-end traversal skipped (${fileLabel}): ${msg}`);
-    return;
-  }
 
-  if (visited.size >= maxStates) {
-    errors.push(`Ink validation aborted after ${maxStates} states (${fileLabel}). Possible infinite loop / overly-branchy story.`);
+    if (visited.size >= maxStates) {
+      errors.push(
+        `Ink validation aborted after ${maxStates} states (${fileLabel}, ${variant.label}). Possible infinite loop / overly-branchy story.`,
+      );
+    }
   }
 }
 
