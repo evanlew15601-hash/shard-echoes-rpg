@@ -68,13 +68,13 @@ interface DialogueChoice {
   requirement?: {
     type: 'morality' | 'faction' | 'background' | 'flag';
     target?: string;
-    value: any;
+    value: number | string | boolean;
     operator?: 'gt' | 'lt' | 'eq';
   };
   effects?: Array<{
     type: 'morality' | 'faction' | 'companion' | 'flag' | 'hp' | 'scene';
     target?: string;
-    value: any;
+    value: number | string | boolean;
   }>;
   locked?: boolean;
   disabled?: boolean;
@@ -123,24 +123,32 @@ export function DialogueSystem({
     if (!req) return true;
     
     switch (req.type) {
-      case 'morality':
+      case 'morality': {
+        if (typeof req.value !== 'number') return false;
         const op = req.operator || 'gt';
         if (op === 'gt') return state.moralityScore > req.value;
         if (op === 'lt') return state.moralityScore < req.value;
         return state.moralityScore === req.value;
-      
-      case 'faction':
+      }
+
+      case 'faction': {
+        if (!req.target) return false;
+        if (typeof req.value !== 'number') return false;
         const factionKey = `faction${req.target}` as keyof typeof state;
         const factionValue = state[factionKey] as number;
         return factionValue > req.value;
-      
-      case 'background':
+      }
+
+      case 'background': {
+        if (typeof req.value !== 'string') return false;
         return state.background === req.value;
-      
-      case 'flag':
+      }
+
+      case 'flag': {
         if (!req.target) return false;
         return state.storyFlags?.[req.target] === req.value;
-      
+      }
+
       default:
         return true;
     }

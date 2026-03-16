@@ -195,7 +195,6 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   const currentPhaseData = sceneDefinition.phases.find(
     (p) => p.id === currentPhase,
   );
-  if (!currentPhaseData) return null;
 
   // Apply phase enter consequences via the engine helper, but only once per phase
   React.useEffect(() => {
@@ -215,12 +214,17 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   }, [currentPhase, dispatch, sceneDefinition, state]);
 
   // Process text (can be function or string)
-  const text = typeof currentPhaseData.text === 'function' 
-    ? currentPhaseData.text(state)
-    : currentPhaseData.text;
+  const text =
+    !currentPhaseData
+      ? ''
+      : typeof currentPhaseData.text === 'function'
+        ? currentPhaseData.text(state)
+        : currentPhaseData.text;
 
   // Save dialogue lines to the journal (once per scene+phase).
   React.useEffect(() => {
+    if (!currentPhaseData) return;
+
     const key = `${sceneDefinition.config.id}:${currentPhase}`;
     if (loggedPhaseIdsRef.current.has(key)) return;
     loggedPhaseIdsRef.current.add(key);
@@ -248,7 +252,7 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   
   // Filter and build choices
   const availableChoices = AdvancedChoiceBuilder.filterVisibleChoices(
-    currentPhaseData.choices,
+    currentPhaseData?.choices ?? [],
     state,
   );
 
@@ -311,10 +315,10 @@ export function SceneBuilder({ sceneDefinition }: SceneBuilderProps) {
   return (
     <SceneFrame config={sceneDefinition.config}>
       <DialogueSystem
-        speaker={currentPhaseData.speaker}
+        speaker={currentPhaseData?.speaker ?? 'Narrator'}
         text={text || '...'}
         choices={displayChoices}
-        background={currentPhaseData.background}
+        background={currentPhaseData?.background}
         onChoice={handleChoice}
       />
     </SceneFrame>
