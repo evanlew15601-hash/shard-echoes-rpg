@@ -12,8 +12,8 @@ VAR kaelJoined = false
 VAR lyraJoined = false
 
 === start ===
-#speaker:Narrator
-#background:Royal Road Checkpoint
+# speaker:Narrator
+# background:Royal Road Checkpoint
 
 The barricade is not built to stop an army.
 
@@ -28,24 +28,24 @@ A soldier in grey lacquer steps into your path.
 "Receipt," they say.
 
 {kaelJoined:
-  Kael’s hand hovers near his belt—not a threat, a habit. "Present it clean," he murmurs. "They’re not looking for truth. They’re looking for something they can file." #interject:kael>=0
+  Kael’s hand hovers near his belt—not a threat, a habit. "Present it clean," he murmurs. "They’re not looking for truth. They’re looking for something they can file." # interject:kael>=0
 }
 
 {lyraJoined:
-  Lyra’s gaze flicks to the treeline. "They’re watching the road," she whispers, "but the road isn’t the only thing that moves." #interject:lyra>=0
+  Lyra’s gaze flicks to the treeline. "They’re watching the road," she whispers, "but the road isn’t the only thing that moves." # interject:lyra>=0
 }
 
-* [Hand over your receipt without speaking.] #choiceId:a1rb_present_silent #do:morality+1
+* [Hand over your receipt without speaking.] # choiceId:a1rb_present_silent # do:morality+1
   -> present
 
-* [Ask what writ they’re enforcing—and who signed it.] #choiceId:a1rb_ask_writ #do:skill.insight+1
+* [Ask what writ they’re enforcing—and who signed it.] # choiceId:a1rb_ask_writ # do:skill.insight+1
   -> present
 
-* [Smile like this is normal. Make it easy for them to say "yes".] #choiceId:a1rb_make_it_easy #do:skill.charm+1
+* [Smile like this is normal. Make it easy for them to say "yes".] # choiceId:a1rb_make_it_easy # do:skill.charm+1
   -> present
 
 === present ===
-#speaker:Narrator
+# speaker:Narrator
 
 The soldier takes the paper like it might bite.
 
@@ -65,14 +65,14 @@ The checkpoint moves with the efficiency of fear.
 
 "If it hits the line," the soldier says, "we lose the whole road."
 
-* [Step forward. If the road is going to remember you, make it remember this.] #choiceId:a1rb_step_forward #do:flag.act1RoadblockCleared=true
+* [Step forward. If the road is going to remember you, make it remember this.] # choiceId:a1rb_step_forward # do:flag.act1RoadblockCleared=true
   -> after
 
-* [Hold back. Let the patrol do their job.] #choiceId:a1rb_hold_back #do:morality-1
+* [Hold back. Let the patrol do their job.] # choiceId:a1rb_hold_back # do:morality-1
   -> after
 
 === after ===
-#speaker:Narrator
+# speaker:Narrator
 
 Steel rings. Voices sharpen. The line of travelers compresses into a single frightened organism.
 
@@ -92,5 +92,5 @@ She presses a wax-sealed chit into your palm.
 
 "Writline token," she says. "It gets you past the next check. Don’t make me regret giving it to a stranger." 
 
-* [Continue up the Royal Road.] #choiceId:a1rb_continue #do:flag.act1MandateReceived=true #nextScene:act1-crossroads
+* [Continue up the Royal Road.] # choiceId:a1rb_continue # do:flag.act1MandateReceived=true # nextScene:act1-crossroads
   -> END

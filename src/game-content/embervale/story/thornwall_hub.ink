@@ -13,7 +13,7 @@ VAR skill_steel = 10
 VAR registeredAtThornwall = false
 
 === start ===
-#speaker:Narrator
+# speaker:Narrator
 
 {registeredAtThornwall:
   -> hub_after_registry
@@ -27,13 +27,13 @@ VAR registeredAtThornwall = false
 
   A chalk line runs across the floor in front of the desk. People step over it like it might bite.
 
-  * [Submit to registry: name, route, and a brief candle test.] #choiceId:tw_hub_registry #do:flag.registeredAtThornwall=true #do:flag.metEmberguard=true #do:flag.kaelJoined=true #do:companion.kael=join #do:codex.concord=true #do:codex.emberguard=true
+  * [Submit to registry: name, route, and a brief candle test.] # choiceId:tw_hub_registry # do:flag.registeredAtThornwall=true # do:flag.metEmberguard=true # do:flag.kaelJoined=true # do:companion.kael=join # do:codex.concord=true # do:codex.emberguard=true
     ~ registeredAtThornwall = true
     -> hub_after_registry
 }
 
 === hub_after_registry ===
-#speaker:Narrator
+# speaker:Narrator
 
 The clerk asks the same questions in the same order, because order is what the Concord sells when everything else is burning.
 
@@ -51,43 +51,43 @@ The clerk stamps a square of paper and slides it to you.
 
 You turn away from the charter desk.
 
-"Keep your receipt visible," Kael says. "It stops arguments from turning sharp." #interject:kael>=0
+"Keep your receipt visible," Kael says. "It stops arguments from turning sharp." # interject:kael>=0
 
 Thornwall offers you choices the way it offers everyone: with rules attached.
 
-* [Head to the Weathered Stag inn and listen for useful names.] #choiceId:tw_hub_inn
+* [Head to the Weathered Stag inn and listen for useful names.] # choiceId:tw_hub_inn
   -> inn
 
-* [Visit the forge: steel, repairs, and the smell of honest labor.] #choiceId:tw_hub_forge
+* [Visit the forge: steel, repairs, and the smell of honest labor.] # choiceId:tw_hub_forge
   -> forge
 
-* [Speak with the gate watch. They look like they haven’t slept since the Echo.] #choiceId:tw_hub_gatewatch
+* [Speak with the gate watch. They look like they haven’t slept since the Echo.] # choiceId:tw_hub_gatewatch
   -> gatewatch
 
-* [Circle the well and listen to the rumor-litanies.] #choiceId:tw_hub_rumors #do:flag.heardThornwallRumors=true #do:flag.heardWoundrootRumors=true
+* [Circle the well and listen to the rumor-litanies.] # choiceId:tw_hub_rumors # do:flag.heardThornwallRumors=true # do:flag.heardWoundrootRumors=true
   -> rumors
 
-* [Offer help investigating the recent ward-touched attacks along the northern road.] #choiceId:tw_hub_offer_help #req:flag.villageQuestComplete!=true #nextScene:village-quest
+* [Offer help investigating the recent ward-touched attacks along the northern road.] # choiceId:tw_hub_offer_help # req:flag.villageQuestComplete!=true # nextScene:village-quest
   -> END
 
-* [Head to the training yard. If the road is changing, your body must keep up.] #choiceId:tw_hub_training #nextScene:skill-training
+* [Head to the training yard. If the road is changing, your body must keep up.] # choiceId:tw_hub_training # nextScene:skill-training
   -> END
 
-* [Check on Kael at the inn’s back tables.] #choiceId:tw_hub_companion_kael #req:flag.kaelJoined=true #nextScene:companion-kael
+* [Check on Kael at the inn’s back tables.] # choiceId:tw_hub_companion_kael # req:flag.kaelJoined=true # nextScene:companion-kael
   -> END
 
-* [Follow a forest watcher beyond the palisade.] #choiceId:tw_hub_companion_lyra #req:flag.heardThornwallRumors=true #nextScene:companion-lyra
+* [Follow a forest watcher beyond the palisade.] # choiceId:tw_hub_companion_lyra # req:flag.heardThornwallRumors=true # nextScene:companion-lyra
   -> END
 
-* [Consult a map of Thornwall Valley.] #choiceId:tw_hub_worldmap #req:flag.worldMapUnlocked=true #nextScene:worldmap
+* [Consult a map of Thornwall Valley.] # choiceId:tw_hub_worldmap # req:flag.worldMapUnlocked=true # nextScene:worldmap
   -> END
 
-* [Travel up the valley toward the Woundroot Fortress.] #choiceId:tw_hub_woundroot #req:flag.knownWoundrootLocation=true #nextScene:the-woundroot
+* [Travel up the valley toward the Woundroot Fortress.] # choiceId:tw_hub_woundroot # req:flag.knownWoundrootLocation=true # nextScene:the-woundroot
   -> END
 
 === inn ===
-#speaker:Innkeeper
-#background:Weathered Stag
+# speaker:Innkeeper
+# background:Weathered Stag
 
 The Weathered Stag is crowded with the kind of people who never admit they’re afraid.
 
@@ -99,17 +99,17 @@ They lean in, lowering their voice.
 
 “Word is the Concord’s sending another justiciar. Word is also that the last one never made it past the north gate. Pick which rumor you like and pay for it.”
 
-* [Buy a drink and ask who benefits from the fear.] #choiceId:tw_inn_ask_benefit #do:skill.insight+1
+* [Buy a drink and ask who benefits from the fear.] # choiceId:tw_inn_ask_benefit # do:skill.insight+1
   -> inn_more
 
-* [Keep it polite. Ask about safe beds and safer routes.] #choiceId:tw_inn_ask_routes #do:skill.charm+1
+* [Keep it polite. Ask about safe beds and safer routes.] # choiceId:tw_inn_ask_routes # do:skill.charm+1
   -> inn_more
 
-* [Return to the main hall.] #choiceId:tw_inn_back
+* [Return to the main hall.] # choiceId:tw_inn_back
   -> hub_after_registry
 
 === inn_more ===
-#speaker:Innkeeper
+# speaker:Innkeeper
 
 The innkeeper shrugs.
 
@@ -121,12 +121,12 @@ They smile without warmth.
 
 “I sell a place to argue where the knives stay sheathed,” they say. “Most nights.”
 
-* [Return to the main hall.] #choiceId:tw_inn_back_from_more
+* [Return to the main hall.] # choiceId:tw_inn_back_from_more
   -> hub_after_registry
 
 === forge ===
-#speaker:Blacksmith
-#background:Emberlight Forge
+# speaker:Blacksmith
+# background:Emberlight Forge
 
 Heat hits you like a memory you can trust.
 
@@ -138,17 +138,17 @@ They glance at your hands.
 
 “If you’ve got coin, I’ve got work. If you’ve got time, I’ve got worse work.”
 
-* [Offer to help for a while. Honest labor as penance.] #choiceId:tw_forge_help #do:morality+1
+* [Offer to help for a while. Honest labor as penance.] # choiceId:tw_forge_help # do:morality+1
   -> forge_more
 
-* [Ask about ward fragments and what sells in Thornwall.] #choiceId:tw_forge_fragments #do:flag.heardAboutWardFragments=true
+* [Ask about ward fragments and what sells in Thornwall.] # choiceId:tw_forge_fragments # do:flag.heardAboutWardFragments=true
   -> forge_more
 
-* [Return to the main hall.] #choiceId:tw_forge_back
+* [Return to the main hall.] # choiceId:tw_forge_back
   -> hub_after_registry
 
 === forge_more ===
-#speaker:Blacksmith
+# speaker:Blacksmith
 
 “Fragments?” the smith repeats, like it’s a dirty word.
 
@@ -158,12 +158,12 @@ They nod at the palisade.
 
 “Thornwall’s holding. Barely. If the Concord wants this place alive, they’ll send more than paper.”
 
-* [Return to the main hall.] #choiceId:tw_forge_back_from_more
+* [Return to the main hall.] # choiceId:tw_forge_back_from_more
   -> hub_after_registry
 
 === gatewatch ===
-#speaker:Emberguard Watch
-#background:Gatehouse
+# speaker:Emberguard Watch
+# background:Gatehouse
 
 The gate watch’s eyes track everyone the way a scribe tracks ink—searching for spills.
 
@@ -171,20 +171,20 @@ The gate watch’s eyes track everyone the way a scribe tracks ink—searching f
 
 “Charter says we don’t seize without cause,” they add. “Crisis says everything is cause. Welcome to Thornwall.”
 
-* [Ask about Kael and the patrol schedule.] #choiceId:tw_gatewatch_ask_kael #do:flag.metEmberguard=true
+* [Ask about Kael and the patrol schedule.] # choiceId:tw_gatewatch_ask_kael # do:flag.metEmberguard=true
   -> gatewatch_more
 
-* [Ask what “Echo sickness” looks like when it turns violent.] #choiceId:tw_gatewatch_echo_sickness #do:skill.insight+1
+* [Ask what “Echo sickness” looks like when it turns violent.] # choiceId:tw_gatewatch_echo_sickness # do:skill.insight+1
   -> gatewatch_more
 
-* [Ask about the Woundroot Fortress: where it lies, and why the ward lets some people through.] #choiceId:tw_gatewatch_ask_woundroot #do:flag.metEmberguard=true #do:flag.knownWoundrootLocation=true #do:flag.guardHelpOffered=true
+* [Ask about the Woundroot Fortress: where it lies, and why the ward lets some people through.] # choiceId:tw_gatewatch_ask_woundroot # do:flag.metEmberguard=true # do:flag.knownWoundrootLocation=true # do:flag.guardHelpOffered=true
   -> gatewatch_woundroot
 
-* [Return to the main hall.] #choiceId:tw_gatewatch_back
+* [Return to the main hall.] # choiceId:tw_gatewatch_back
   -> hub_after_registry
 
 === gatewatch_woundroot ===
-#speaker:Emberguard Watch
+# speaker:Emberguard Watch
 
 The watch’s jaw tightens.
 
@@ -196,11 +196,11 @@ They tap the spear haft twice.
 
 “If you go,” the watch says, quieter, “bring back something we can write down. Not a story. Proof.”
 
-* [Return to the main hall.] #choiceId:tw_gatewatch_back_from_woundroot
+* [Return to the main hall.] # choiceId:tw_gatewatch_back_from_woundroot
   -> hub_after_registry
 
 === gatewatch_more ===
-#speaker:Emberguard Watch
+# speaker:Emberguard Watch
 
 “Violent?” the watch repeats.
 
@@ -212,11 +212,11 @@ They look past you, scanning the room.
 
 “The crisis broke trust,” they add. “The Echo broke routes. Thornwall’s trying to keep both from killing people.”
 
-* [Return to the main hall.] #choiceId:tw_gatewatch_back_from_more
+* [Return to the main hall.] # choiceId:tw_gatewatch_back_from_more
   -> hub_after_registry
 
 === rumors ===
-#speaker:Narrator
+# speaker:Narrator
 
 The well is where people come to trade certainty for company.
 
@@ -232,14 +232,14 @@ A woman with cracked lips notices your registry receipt and tilts her head.
 
 “Looking for the Woundroot?” she asks. “Everyone is, once the stories get in them.”
 
-* [Ask her to point it out—on a map, on the road, however Thornwall remembers places now.] #choiceId:tw_rumors_ask_woundroot #do:flag.knownWoundrootLocation=true
+* [Ask her to point it out—on a map, on the road, however Thornwall remembers places now.] # choiceId:tw_rumors_ask_woundroot # do:flag.knownWoundrootLocation=true
   -> rumors_woundroot
 
-* [Return to the main hall.] #choiceId:tw_rumors_back
+* [Return to the main hall.] # choiceId:tw_rumors_back
   -> hub_after_registry
 
 === rumors_woundroot ===
-#speaker:Narrator
+# speaker:Narrator
 
 She draws it in the dust with a stick: a crooked line for the road, a triangle for the ridge, a mark like a broken crown where the trees thicken.
 
@@ -247,5 +247,5 @@ She draws it in the dust with a stick: a crooked line for the road, a triangle f
 
 You commit the shapes to memory. Whether memory will hold is another argument.
 
-* [Return to the main hall.] #choiceId:tw_rumors_back_from_woundroot
+* [Return to the main hall.] # choiceId:tw_rumors_back_from_woundroot
   -> hub_after_registry

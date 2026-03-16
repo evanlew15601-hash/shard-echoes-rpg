@@ -10,8 +10,8 @@ VAR skill_charm = 10
 VAR skill_steel = 10
 
 === start ===
-#speaker:Narrator
-#background:Thornwall Gate
+# speaker:Narrator
+# background:Thornwall Gate
 
 Morning in Thornwall arrives like a clerk: late, unimpressed, and carrying a list.
 
@@ -27,18 +27,18 @@ Ink lines. Old routes. Notes in the margins—some in a hand you don’t recogni
 
 "This isn’t permission," Meren says. "It’s a warning dressed as a gift." 
 
-* [Accept the map and step beyond the gate.] #choiceId:te_accept_map #do:flag.tutorial-completed=true #do:flag.tutorialCompleted=true #do:flag.worldMapUnlocked=true
+* [Accept the map and step beyond the gate.] # choiceId:te_accept_map # do:flag.tutorial-completed=true # do:flag.tutorialCompleted=true # do:flag.worldMapUnlocked=true
   -> te_departure
 
-* [Ask what rumors Meren is afraid to write down.] #choiceId:te_ask_rumors #do:skill.insight+1
+* [Ask what rumors Meren is afraid to write down.] # choiceId:te_ask_rumors # do:skill.insight+1
   -> te_rumors
 
-* [Return inside. You’re not ready to leave Thornwall yet.] #choiceId:te_return #nextScene:thornwall-village
+* [Return inside. You’re not ready to leave Thornwall yet.] # choiceId:te_return # nextScene:thornwall-village
   -> END
 
 === te_departure ===
-#speaker:Narrator
-#background:Thornwall Gate
+# speaker:Narrator
+# background:Thornwall Gate
 
 The gate creaks open.
 
@@ -48,14 +48,14 @@ Behind you, Thornwall’s arguments keep breathing. Ahead, the road waits—wide
 
 You fold the map and feel the weight of it settle into your pack like a promise you didn’t ask for.
 
-**END OF PROLOGUE**
+END OF PROLOGUE
 
-* [Begin Act I.] #choiceId:te_begin_act1 #do:flag.act1Started=true #nextScene:act1-opening
+* [Begin Act I.] # choiceId:te_begin_act1 # do:flag.act1Started=true # nextScene:act1-opening
   -> END
 
 === te_rumors ===
-#speaker:Elder Meren
-#background:Thornwall Gate
+# speaker:Elder Meren
+# background:Thornwall Gate
 
 Meren’s smile is thin.
 
@@ -67,5 +67,5 @@ Meren taps the map case.
 
 "If you want to survive," Meren adds, "decide what you will let become record. Decide what you will refuse." 
 
-* [Accept the map and leave.] #choiceId:te_accept_after_rumors #do:flag.tutorial-completed=true #do:flag.tutorialCompleted=true #do:flag.worldMapUnlocked=true
+* [Accept the map and leave.] # choiceId:te_accept_after_rumors # do:flag.tutorial-completed=true # do:flag.tutorialCompleted=true # do:flag.worldMapUnlocked=true
   -> te_departure
