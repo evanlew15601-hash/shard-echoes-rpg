@@ -23,12 +23,15 @@ interface InkChoiceMeta {
   nextScene?: string;
 }
 
+const INK_STATE_PREFIX = 'INKSTATEv1|';
+
 export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   const { state, dispatch } = useGame();
 
   const binding = sceneDefinition.ink;
   const storyRef = React.useRef<Story | null>(null);
   const storyJsonRef = React.useRef<string | null>(null);
+  const storyVersionRef = React.useRef<string | null>(null);
   const choiceMetaRef = React.useRef<Record<string, InkChoiceMeta>>({});
 
   const [speaker, setSpeaker] = React.useState('Narrator');
@@ -38,6 +41,39 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   const [isLoading, setIsLoading] = React.useState(true);
 
   const lastLoggedLineRef = React.useRef<string | null>(null);
+
+  const computeStoryVersion = React.useCallback((source: string) => {
+    // 32-bit FNV-1a hash (fast, deterministic) to invalidate stale Ink saves
+    // when the compiled story JSON changes.
+    let h = 0x811c9dc5;
+    for (let i = 0; i < source.length; i += 1) {
+      h ^= source.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }, []);
+
+  const serializeInkPersistedState = React.useCallback(
+    (storyVersion: string, stateJson: string) => `${INK_STATE_PREFIX}${storyVersion}|${stateJson}`,
+    [],
+  );
+
+  const parseInkPersistedState = React.useCallback((raw: string) => {
+    if (!raw.startsWith(INK_STATE_PREFIX)) {
+      return { storyVersion: null as string | null, stateJson: raw };
+    }
+
+    const rest = raw.slice(INK_STATE_PREFIX.length);
+    const sep = rest.indexOf('|');
+    if (sep === -1) {
+      return { storyVersion: null as string | null, stateJson: raw };
+    }
+
+    return {
+      storyVersion: rest.slice(0, sep) || null,
+      stateJson: rest.slice(sep + 1),
+    };
+  }, []);
 
   const persistStoryState = React.useCallback(() => {
     if (!binding) return;
@@ -53,9 +89,22 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
           : undefined;
 
     if (typeof json === 'string') {
-      dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: json });
+      const storyJson = storyJsonRef.current;
+      const storyVersion =
+        storyVersionRef.current ?? (storyJson ? computeStoryVersion(storyJson) : null);
+
+      if (storyVersion) {
+        storyVersionRef.current = storyVersion;
+        dispatch({
+          type: 'SET_INK_STORY_STATE',
+          storyId: binding.storyId,
+          stateJson: serializeInkPersistedState(storyVersion, json),
+        });
+      } else {
+        dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: json });
+      }
     }
-  }, [binding, dispatch]);
+  }, [binding, computeStoryVersion, dispatch, serializeInkPersistedState]);
 
   const attachStoryErrorHandler = React.useCallback((story: Story) => {
     (story as any).onError = (message: string) => {
@@ -155,13 +204,9 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
       const renderedChoices = rawChoices.map((choice, idx) => {
         const tags = getChoiceTags(choice);
-        const inkPath =
-          (choice?.pathStringOnChoice as string | undefined) ??
-          ((story.state as any)?.currentPathString as string | undefined) ??
-          'unknown';
-
         const parsed = parseInkChoiceTags(tags, `choice_${idx}`);
-        const choiceKey = `${sceneDefinition.config.id}:${inkPath}:${parsed.choiceId}`;
+        const storyId = binding?.storyId ?? 'unknown';
+        const choiceKey = `ink:${storyId}:${parsed.choiceId}`;
 
         metaMap[parsed.choiceId] = {
           index: idx,
@@ -195,12 +240,14 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       setChoices([]);
       return false;
     }
-  }, [getChoiceTags, persistStoryState, sceneDefinition.config.id, state]);
+  }, [binding?.storyId, getChoiceTags, persistStoryState, sceneDefinition.config.id, state]);
 
   const restartStory = React.useCallback(() => {
     if (!binding) return;
     const storyJson = storyJsonRef.current;
     if (!storyJson) return;
+
+    storyVersionRef.current = computeStoryVersion(storyJson);
 
     dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
 
@@ -225,7 +272,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     lastLoggedLineRef.current = null;
 
     advanceToContent();
-  }, [advanceToContent, attachStoryErrorHandler, binding, dispatch, hydrateStoryVariables, state.background, state.skills.arcana, state.skills.charm, state.skills.combat, state.skills.insight, state.storyFlags.registeredAtThornwall]);
+  }, [advanceToContent, attachStoryErrorHandler, binding, computeStoryVersion, dispatch, hydrateStoryVariables, state.background, state.skills.arcana, state.skills.charm, state.skills.combat, state.skills.insight, state.storyFlags.registeredAtThornwall]);
 
   function hydrateStoryVariables(story: Story) {
     // Bridge engine state into Ink variables so Ink-side conditionals can
@@ -284,27 +331,35 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
         const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
         storyJsonRef.current = storyJson;
+        const storyVersion = computeStoryVersion(storyJson);
+        storyVersionRef.current = storyVersion;
 
         const story = new Story(storyJson as any);
         attachStoryErrorHandler(story);
 
         let loadedFromSave = false;
 
-        const savedState = state.inkStoryState?.[binding.storyId];
-        if (typeof savedState === 'string' && savedState.length > 0) {
-          const storyState = story.state as any;
-          try {
-            if (typeof storyState?.LoadJson === 'function') {
-              storyState.LoadJson(savedState);
-              loadedFromSave = true;
-            } else if (typeof storyState?.loadJson === 'function') {
-              storyState.loadJson(savedState);
-              loadedFromSave = true;
-            }
-          } catch (err) {
-            const message = err instanceof Error ? err.message : String(err);
-            console.warn(`[InkSceneBuilder] Failed to restore Ink state for ${binding.storyId}: ${message}`);
+        const savedRaw = state.inkStoryState?.[binding.storyId];
+        if (typeof savedRaw === 'string' && savedRaw.length > 0) {
+          const saved = parseInkPersistedState(savedRaw);
+
+          if (saved.storyVersion && saved.storyVersion !== storyVersion) {
             dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+          } else {
+            const storyState = story.state as any;
+            try {
+              if (typeof storyState?.LoadJson === 'function') {
+                storyState.LoadJson(saved.stateJson);
+                loadedFromSave = true;
+              } else if (typeof storyState?.loadJson === 'function') {
+                storyState.loadJson(saved.stateJson);
+                loadedFromSave = true;
+              }
+            } catch (err) {
+              const message = err instanceof Error ? err.message : String(err);
+              console.warn(`[InkSceneBuilder] Failed to restore Ink state for ${binding.storyId}: ${message}`);
+              dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+            }
           }
         }
 
@@ -503,14 +558,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
       if (parsed.choiceId !== choiceId) continue;
 
-      const inkPath =
-        (choice?.pathStringOnChoice as string | undefined) ??
-        ((story.state as any)?.currentPathString as string | undefined) ??
-        'unknown';
+      const storyId = binding.storyId;
 
       resolvedIndex = idx;
       resolvedParsed = parsed;
-      resolvedChoiceKey = `${sceneDefinition.config.id}:${inkPath}:${parsed.choiceId}`;
+      resolvedChoiceKey = `ink:${storyId}:${parsed.choiceId}`;
       break;
     }
 
@@ -523,14 +575,9 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         const tags = choice ? getChoiceTags(choice) : [];
         const parsed = parseInkChoiceTags(tags, choiceId);
 
-        const inkPath =
-          (choice?.pathStringOnChoice as string | undefined) ??
-          ((story.state as any)?.currentPathString as string | undefined) ??
-          'unknown';
-
         resolvedIndex = meta.index;
         resolvedParsed = parsed;
-        resolvedChoiceKey = meta.choiceKey || `${sceneDefinition.config.id}:${inkPath}:${choiceId}`;
+        resolvedChoiceKey = meta.choiceKey || `ink:${binding.storyId}:${choiceId}`;
       }
     }
 

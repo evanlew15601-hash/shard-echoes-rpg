@@ -164,6 +164,51 @@ function choiceHasNextSceneTag(tags) {
   return false;
 }
 
+const ALLOWED_SHARED_INK_CHOICE_IDS = new Set([]);
+
+function validateInkChoiceIdsInSource(source, fileLabel, errors, globalChoiceIds) {
+  const lines = source.split(/\r?\n/);
+  const localChoiceIds = new Set();
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+
+    // Our convention: every choice line includes a stable #choiceId:<id> tag.
+    // Examples:
+    //  * [Text] #choiceId:my_id
+    //  * {cond} [Text] #choiceId:my_id
+    if (!/^\s*[\*\+]\s*(?:\{[^}]+\}\s*)?\[/.test(line)) continue;
+
+    const match = line.match(/#choiceId:([^\s#]+)/);
+    if (!match) {
+      errors.push(`Missing #choiceId tag (${fileLabel}:${i + 1}). Add #choiceId:<stable_id> to this choice line.`);
+      continue;
+    }
+
+    const choiceId = match[1].trim();
+    if (!choiceId) {
+      errors.push(`Empty #choiceId tag (${fileLabel}:${i + 1}).`);
+      continue;
+    }
+
+    if (localChoiceIds.has(choiceId) && !ALLOWED_SHARED_INK_CHOICE_IDS.has(choiceId)) {
+      errors.push(
+        `Duplicate #choiceId "${choiceId}" within file (${fileLabel}:${i + 1}). Choice ids must be unique within a story file.`,
+      );
+    }
+    localChoiceIds.add(choiceId);
+
+    const prev = globalChoiceIds.get(choiceId);
+    if (prev && prev !== fileLabel && !ALLOWED_SHARED_INK_CHOICE_IDS.has(choiceId)) {
+      errors.push(
+        `Duplicate #choiceId "${choiceId}" across files (${fileLabel}:${i + 1}); previously declared in ${prev}. Choice ids should be globally unique.`,
+      );
+    } else if (!prev) {
+      globalChoiceIds.set(choiceId, fileLabel);
+    }
+  }
+}
+
 async function validateInkNoDeadEnds(source, fileLabel, errors) {
   const Compiler = await getInkCompiler();
   const StoryCtor = await getInkStoryCtor();
@@ -273,6 +318,21 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
       }
 
       const rawChoices = story.currentChoices ?? [];
+
+      const rawChoiceIds = rawChoices.map((c, idx) =>
+        extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`),
+      );
+      const seenChoiceIds = new Set();
+      for (const id of rawChoiceIds) {
+        if (seenChoiceIds.has(id)) {
+          errors.push(
+            `Duplicate choiceId "${id}" in a single choice list (${fileLabel}). Path: ${node.path.join(' -> ') || '(start)'}`,
+          );
+          break;
+        }
+        seenChoiceIds.add(id);
+      }
+
       const terminal = story.canContinue === false && rawChoices.length === 0;
       if (terminal && !node.lastChoiceHadNextScene) {
         errors.push(
@@ -411,11 +471,18 @@ async function validateEmbervale() {
   const nextSceneTag = /#nextScene:([A-Za-z0-9_-]+)/g;
   const interjectTag = /#interject:([A-Za-z]+)(?:\s*(?:>=|<=|==|!=|>|=)\s*-?\d+(?:\.\d+)?)?/g;
   const allowedCompanions = new Set(['kael', 'lyra', 'thorn']);
+  const globalInkChoiceIds = new Map();
 
   for await (const filePath of walk(EMBERVALE_STORY_DIR)) {
     if (!filePath.endsWith('.ink')) continue;
 
     const source = await fs.readFile(filePath, 'utf-8');
+    const label = path.relative(PROJECT_ROOT, filePath);
+
+    validateInkChoiceIdsInSource(source, label, errors, globalInkChoiceIds);
+
+    nextSceneTag.lastIndex = 0;
+    interjectTag.lastIndex = 0;
 
     let match;
     while ((match = nextSceneTag.exec(source))) {
