@@ -6,6 +6,7 @@
   "scripts": {
     "compile:ink": "node scripts/compile-ink.mjs",
     "validate:content": "node scripts/validate-content.mjs",
+    "test": "npm run validate:content",
     "dev": "npm run validate:content && vite",
     "build": "npm run validate:content && vite build",
     "build:dev": "npm run validate:content && vite build --mode development",

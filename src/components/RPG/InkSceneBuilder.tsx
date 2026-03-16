@@ -23,12 +23,15 @@ interface InkChoiceMeta {
   nextScene?: string;
 }
 
+const INK_STATE_PREFIX = 'INKSTATEv1|';
+
 export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   const { state, dispatch } = useGame();
 
   const binding = sceneDefinition.ink;
   const storyRef = React.useRef<Story | null>(null);
   const storyJsonRef = React.useRef<string | null>(null);
+  const storyVersionRef = React.useRef<string | null>(null);
   const choiceMetaRef = React.useRef<Record<string, InkChoiceMeta>>({});
 
   const [speaker, setSpeaker] = React.useState('Narrator');
@@ -39,10 +42,66 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
   const lastLoggedLineRef = React.useRef<string | null>(null);
 
+  const computeStoryVersion = React.useCallback(async (source: string) => {
+    // Hash the compiled story JSON to invalidate stale Ink saves when content changes.
+    // We prefer SHA-256 (via WebCrypto) to avoid collisions.
+    const subtle = globalThis.crypto?.subtle;
+    if (subtle) {
+      try {
+        const bytes = new TextEncoder().encode(source);
+        const digest = await subtle.digest('SHA-256', bytes);
+        const hex = Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        return hex;
+      } catch {
+        // Fall through to the non-crypto hash.
+      }
+    }
+
+    // Fallback: 64-bit FNV-1a (best effort if WebCrypto is unavailable).
+    let h = 0xcbf29ce484222325n;
+    const prime = 0x100000001b3n;
+    for (let i = 0; i < source.length; i += 1) {
+      h ^= BigInt(source.charCodeAt(i));
+      h = (h * prime) & 0xffffffffffffffffn;
+    }
+    return h.toString(16).padStart(16, '0');
+  }, []);
+
+  const serializeInkPersistedState = React.useCallback(
+    (storyVersion: string, stateJson: string) => `${INK_STATE_PREFIX}${storyVersion}|${stateJson}`,
+    [],
+  );
+
+  const parseInkPersistedState = React.useCallback((raw: string) => {
+    if (!raw.startsWith(INK_STATE_PREFIX)) {
+      return { storyVersion: null as string | null, stateJson: raw, legacy: true };
+    }
+
+    const rest = raw.slice(INK_STATE_PREFIX.length);
+    const sep = rest.indexOf('|');
+    if (sep === -1) {
+      return { storyVersion: null as string | null, stateJson: raw, legacy: true };
+    }
+
+    return {
+      storyVersion: rest.slice(0, sep) || null,
+      stateJson: rest.slice(sep + 1),
+      legacy: false,
+    };
+  }, []);
+
   const persistStoryState = React.useCallback(() => {
     if (!binding) return;
     const story = storyRef.current;
     if (!story) return;
+
+    // Never persist a terminal Ink runtime state.
+    if (story.canContinue === false && (((story.currentChoices as any[]) ?? []).length === 0)) {
+      dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+      return;
+    }
 
     const storyState = story.state as any;
     const json =
@@ -53,16 +112,59 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
           : undefined;
 
     if (typeof json === 'string') {
-      dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: json });
-    }
-  }, [binding, dispatch]);
+      const storyVersion = storyVersionRef.current;
 
-  const advanceToContent = React.useCallback(() => {
+      if (storyVersion) {
+        dispatch({
+          type: 'SET_INK_STORY_STATE',
+          storyId: binding.storyId,
+          stateJson: serializeInkPersistedState(storyVersion, json),
+        });
+      } else {
+        dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: json });
+      }
+    }
+  }, [binding, dispatch, serializeInkPersistedState]);
+
+  const attachStoryErrorHandler = React.useCallback((story: Story) => {
+    (story as any).onError = (message: string) => {
+      console.error(
+        `[InkSceneBuilder] Ink runtime error (${binding?.storyId ?? 'unknown'}): ${message}`,
+      );
+    };
+  }, [binding?.storyId]);
+
+  const getChoiceTags = React.useCallback((choice: any): string[] => {
+    const raw = choice?.tags ?? choice?.Tags ?? choice?._tags;
+
+    const normalizeTag = (tag: any) => {
+      if (typeof tag === 'string') return tag;
+      if (tag && typeof tag === 'object') {
+        const maybeText = (tag as any).text ?? (tag as any).value ?? (tag as any).name;
+        if (typeof maybeText === 'string') return maybeText;
+      }
+      return String(tag);
+    };
+
+    if (Array.isArray(raw)) return raw.map(normalizeTag);
+
+    if (typeof raw === 'string') {
+      return raw
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+    }
+
+    return [];
+  }, []);
+
+  const advanceToContent = React.useCallback((): boolean => {
     const story = storyRef.current;
-    if (!story) return;
+    if (!story) return false;
 
     try {
       const outputTags: string[] = [];
+      let lastLineTags: string[] = [];
       const chunks: string[] = [];
 
       const getApproval = (companion: 'kael' | 'lyra' | 'thorn') => {
@@ -85,9 +187,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
       while (story.canContinue) {
         const line = story.Continue();
-        const tags = (story.currentTags as string[] | undefined) ?? [];
+        const rawTags = (story.currentTags as any[] | undefined) ?? [];
+        const tags = Array.isArray(rawTags) ? rawTags.map((t) => String(t)) : [];
 
         outputTags.push(...tags);
+        lastLineTags = tags;
 
         if (!line) continue;
 
@@ -111,6 +215,28 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
       const nextText = chunks.join('\n').trim();
       const lineTagInfo = parseInkLineTags(outputTags);
+      const lastLineTagInfo = parseInkLineTags(lastLineTags);
+
+      // Support automatic transitions at story endpoints via line tags.
+      // (Useful when an Ink branch ends without presenting a choice.)
+      if (
+        binding &&
+        lastLineTagInfo.nextScene &&
+        story.canContinue === false &&
+        (((story.currentChoices as any[]) ?? []).length === 0)
+      ) {
+        const nextScene = lastLineTagInfo.nextScene;
+
+        // `worldmap` is a phase overlay and should only be opened from a choice
+        // (so Ink doesn't reach a terminal state when the player closes it).
+        if (nextScene !== 'worldmap') {
+          dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+          dispatch({ type: 'UNLOCK_SCENE', scene: nextScene });
+          dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
+          dispatch({ type: 'SET_SCENE', scene: nextScene });
+          return true;
+        }
+      }
 
       if (lineTagInfo.speaker) setSpeaker(lineTagInfo.speaker);
       if (lineTagInfo.background) setBackground(lineTagInfo.background);
@@ -118,17 +244,28 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       setText(nextText);
 
       const rawChoices = (story.currentChoices as any[]) ?? [];
+      if (story.canContinue === false && rawChoices.length === 0 && !lastLineTagInfo.nextScene) {
+        const storyId = binding?.storyId ?? 'unknown';
+        const path = ((story.state as any)?.currentPathString as string | undefined) ?? 'unknown';
+
+        if (import.meta.env.DEV) {
+          throw new Error(
+            `[InkSceneBuilder] Terminal Ink state without #nextScene (${storyId} @ ${path}). Add #nextScene:<scene-id> to the terminating choice or final line.`,
+          );
+        }
+
+        console.warn(
+          `[InkSceneBuilder] Terminal Ink state reached without a choice list (${storyId} @ ${path}).`,
+        );
+      }
+
       const metaMap: Record<string, InkChoiceMeta> = {};
 
       const renderedChoices = rawChoices.map((choice, idx) => {
-        const tags = (choice?.tags as string[] | undefined) ?? [];
-        const inkPath =
-          (choice?.pathStringOnChoice as string | undefined) ??
-          ((story.state as any)?.currentPathString as string | undefined) ??
-          'unknown';
-
+        const tags = getChoiceTags(choice);
         const parsed = parseInkChoiceTags(tags, `choice_${idx}`);
-        const choiceKey = `${sceneDefinition.config.id}:${inkPath}:${parsed.choiceId}`;
+        const storyId = binding?.storyId ?? 'unknown';
+        const choiceKey = `ink:${storyId}:${parsed.choiceId}`;
 
         metaMap[parsed.choiceId] = {
           index: idx,
@@ -152,24 +289,34 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       setChoices(renderedChoices);
 
       persistStoryState();
+      return true;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error(`[InkSceneBuilder] Failed to advance story: ${message}`);
+
+      if (import.meta.env.DEV) {
+        throw err;
+      }
+
       storyRef.current = null;
       choiceMetaRef.current = {};
       setText(`Error loading story content: ${message}`);
       setChoices([]);
+      return false;
     }
-  }, [persistStoryState, sceneDefinition.config.id, state]);
+  }, [binding, dispatch, getChoiceTags, persistStoryState, sceneDefinition.config.id, state]);
 
-  const restartStory = React.useCallback(() => {
+  const restartStory = React.useCallback(async () => {
     if (!binding) return;
     const storyJson = storyJsonRef.current;
     if (!storyJson) return;
 
+    storyVersionRef.current = await computeStoryVersion(storyJson);
+
     dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
 
     const story = new Story(storyJson as any);
+    attachStoryErrorHandler(story);
 
     if (binding.start) {
       try {
@@ -189,7 +336,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     lastLoggedLineRef.current = null;
 
     advanceToContent();
-  }, [advanceToContent, binding, dispatch, hydrateStoryVariables, state.background, state.skills.arcana, state.skills.charm, state.skills.combat, state.skills.insight, state.storyFlags.registeredAtThornwall]);
+  }, [advanceToContent, attachStoryErrorHandler, binding, computeStoryVersion, dispatch, hydrateStoryVariables, state.background, state.skills.arcana, state.skills.charm, state.skills.combat, state.skills.insight, state.storyFlags.registeredAtThornwall]);
 
   function hydrateStoryVariables(story: Story) {
     // Bridge engine state into Ink variables so Ink-side conditionals can
@@ -248,26 +395,38 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
         const storyJson = typeof content === 'string' ? content : JSON.stringify(content);
         storyJsonRef.current = storyJson;
+        const storyVersion = await computeStoryVersion(storyJson);
+        storyVersionRef.current = storyVersion;
 
         const story = new Story(storyJson as any);
+        attachStoryErrorHandler(story);
 
         let loadedFromSave = false;
 
-        const savedState = state.inkStoryState?.[binding.storyId];
-        if (typeof savedState === 'string' && savedState.length > 0) {
-          const storyState = story.state as any;
-          try {
-            if (typeof storyState?.LoadJson === 'function') {
-              storyState.LoadJson(savedState);
-              loadedFromSave = true;
-            } else if (typeof storyState?.loadJson === 'function') {
-              storyState.loadJson(savedState);
-              loadedFromSave = true;
-            }
-          } catch (err) {
-            const message = err instanceof Error ? err.message : String(err);
-            console.warn(`[InkSceneBuilder] Failed to restore Ink state for ${binding.storyId}: ${message}`);
+        const savedRaw = state.inkStoryState?.[binding.storyId];
+        if (typeof savedRaw === 'string' && savedRaw.length > 0) {
+          const saved = parseInkPersistedState(savedRaw);
+
+          // Unversioned/legacy saves are discarded for safety.
+          if (saved.legacy || !saved.storyVersion) {
             dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+          } else if (saved.storyVersion !== storyVersion) {
+            dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+          } else {
+            const storyState = story.state as any;
+            try {
+              if (typeof storyState?.LoadJson === 'function') {
+                storyState.LoadJson(saved.stateJson);
+                loadedFromSave = true;
+              } else if (typeof storyState?.loadJson === 'function') {
+                storyState.loadJson(saved.stateJson);
+                loadedFromSave = true;
+              }
+            } catch (err) {
+              const message = err instanceof Error ? err.message : String(err);
+              console.warn(`[InkSceneBuilder] Failed to restore Ink state for ${binding.storyId}: ${message}`);
+              dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+            }
           }
         }
 
@@ -286,7 +445,9 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
                 stateJson: '',
               });
               loadedFromSave = false;
-              return new Story(storyJson as any);
+              const freshStory = new Story(storyJson as any);
+              attachStoryErrorHandler(freshStory);
+              return freshStory;
             })()
           : story;
 
@@ -305,12 +466,48 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         hydrateStoryVariables(hydratedStory);
 
         storyRef.current = hydratedStory;
-        advanceToContent();
+        const advanced = advanceToContent();
+
+        if (!advanced && loadedFromSave) {
+          dispatch({
+            type: 'SET_INK_STORY_STATE',
+            storyId: binding.storyId,
+            stateJson: '',
+          });
+
+          const freshStory = new Story(storyJson as any);
+          attachStoryErrorHandler(freshStory);
+
+          if (binding.start) {
+            try {
+              const choosePath = (freshStory as any).ChoosePathString;
+              if (typeof choosePath === 'function') {
+                choosePath.call(freshStory, binding.start);
+              }
+            } catch (err) {
+              const message = err instanceof Error ? err.message : String(err);
+              console.warn(`[InkSceneBuilder] Failed to choose Ink start path "${binding.start}" for ${binding.storyId}: ${message}`);
+            }
+          }
+
+          hydrateStoryVariables(freshStory);
+
+          storyRef.current = freshStory;
+          choiceMetaRef.current = {};
+          lastLoggedLineRef.current = null;
+          advanceToContent();
+        }
+
         setIsLoading(false);
       } catch (err) {
         if (cancelled) return;
         const message = err instanceof Error ? err.message : String(err);
         console.error(`[InkSceneBuilder] Failed to load story ${binding.storyId}: ${message}`);
+
+        if (import.meta.env.DEV) {
+          throw err;
+        }
+
         storyRef.current = null;
         setText(`Error loading story: ${message}`);
         setChoices([]);
@@ -362,7 +559,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     if (isLoading) return;
 
     if (choiceId === '__fallback_restart') {
-      restartStory();
+      void restartStory();
       return;
     }
 
@@ -420,42 +617,81 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       ],
     });
 
-    const meta = choiceMetaRef.current[choiceId];
-    if (!meta) return;
+    const currentChoices = (story.currentChoices as any[]) ?? [];
 
-    const hasChosenBefore = state.selectedChoiceIds.includes(meta.choiceKey);
+    let resolvedIndex: number | null = null;
+    let resolvedParsed: ReturnType<typeof parseInkChoiceTags> | null = null;
+    let resolvedChoiceKey: string | null = null;
 
-    if (!hasChosenBefore && meta.consequences.length > 0) {
+    for (let idx = 0; idx < currentChoices.length; idx += 1) {
+      const choice = currentChoices[idx];
+      const tags = getChoiceTags(choice);
+      const parsed = parseInkChoiceTags(tags, `choice_${idx}`);
+
+      if (parsed.choiceId !== choiceId) continue;
+
+      const storyId = binding.storyId;
+
+      resolvedIndex = idx;
+      resolvedParsed = parsed;
+      resolvedChoiceKey = `ink:${storyId}:${parsed.choiceId}`;
+      break;
+    }
+
+    // Fallback to the render-time meta map if we somehow couldn't resolve the
+    // live Ink choice list.
+    if (resolvedIndex === null) {
+      const meta = choiceMetaRef.current[choiceId];
+      if (meta) {
+        const choice = currentChoices[meta.index];
+        const tags = choice ? getChoiceTags(choice) : [];
+        const parsed = parseInkChoiceTags(tags, choiceId);
+
+        resolvedIndex = meta.index;
+        resolvedParsed = parsed;
+        resolvedChoiceKey = meta.choiceKey || `ink:${binding.storyId}:${choiceId}`;
+      }
+    }
+
+    if (resolvedIndex === null || !resolvedParsed || !resolvedChoiceKey) return;
+
+    const hasChosenBefore = state.selectedChoiceIds.includes(resolvedChoiceKey);
+
+    if (!hasChosenBefore && resolvedParsed.consequences.length > 0) {
       dispatch({
         type: 'APPLY_CONSEQUENCES',
-        consequences: meta.consequences,
+        consequences: resolvedParsed.consequences,
       });
     }
 
     if (!hasChosenBefore) {
-      dispatch({ type: 'RECORD_CHOICE', choiceId: meta.choiceKey });
+      dispatch({ type: 'RECORD_CHOICE', choiceId: resolvedChoiceKey });
     }
+
+    const nextScene = resolvedParsed.nextScene;
 
     // worldmap is a game phase overlay; opening it should not advance Ink to a
     // terminal state (which would look like a dead end when the player closes
     // the map and returns to this scene).
-    if (meta.nextScene === 'worldmap') {
+    if (nextScene === 'worldmap') {
       dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
       return;
     }
 
-    story.ChooseChoiceIndex(meta.index);
-    advanceToContent();
-
-    if (meta.nextScene) {
-      // Don't persist terminal Ink state; when a player returns to this scene
-      // later, restart from a sensible entry point.
+    // If this choice is an engine-level scene transition, do not advance Ink at
+    // all. (Many transition stubs end in -> END and can throw if we try to
+    // Continue() or persist a terminal state.)
+    if (nextScene) {
       dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
 
-      dispatch({ type: 'UNLOCK_SCENE', scene: meta.nextScene });
+      dispatch({ type: 'UNLOCK_SCENE', scene: nextScene });
       dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
-      dispatch({ type: 'SET_SCENE', scene: meta.nextScene });
+      dispatch({ type: 'SET_SCENE', scene: nextScene });
+      return;
     }
+
+    story.ChooseChoiceIndex(resolvedIndex);
+    advanceToContent();
   };
 
   const hasEnabledChoice = choices.some((choice) => !choice.disabled);

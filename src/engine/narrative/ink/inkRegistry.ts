@@ -49,9 +49,9 @@ for (const [path, loader] of Object.entries(compiledStoryModules)) {
   storyCompiledImports[base] = loader;
 }
 
-const loadedStories: Partial<Record<InkStoryId, unknown>> = {};
+const loadedStories: Partial<Record<InkStoryId, string>> = {};
 
-async function compileInkSource(source: string, filename: string): Promise<unknown | null> {
+async function compileInkSource(source: string, filename: string): Promise<string | null> {
   try {
     const CompilerCtor = await getCompiler();
     if (!CompilerCtor) {
@@ -84,7 +84,16 @@ async function compileInkSource(source: string, filename: string): Promise<unkno
       return null;
     }
 
-    return JSON.parse(json);
+    // Validate and return the compiler's canonical JSON string; this is what inkjs
+    // expects and it's stable for versioning / save invalidation.
+    try {
+      JSON.parse(json);
+    } catch {
+      console.warn('[inkRegistry] Compiler returned invalid JSON.');
+      return null;
+    }
+
+    return json;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.warn(`[inkRegistry] Failed to compile ${filename}: ${message}`);
@@ -94,9 +103,12 @@ async function compileInkSource(source: string, filename: string): Promise<unkno
 
 export async function getInkStoryContent(
   storyId: string,
-): Promise<unknown | undefined> {
+): Promise<string | undefined> {
   const id = storyId as InkStoryId;
-  if (loadedStories[id] !== undefined) return loadedStories[id];
+
+  // In development, avoid caching compiled results so Ink edits are picked up
+  // without requiring a full reload.
+  if (!import.meta.env?.DEV && loadedStories[id] !== undefined) return loadedStories[id];
 
   // Prefer runtime compilation from raw .ink source
   const sourceLoader = storySourceImports[id];
@@ -113,8 +125,17 @@ export async function getInkStoryContent(
   const compiledLoader = storyCompiledImports[id];
   if (compiledLoader) {
     const fallback = await compiledLoader();
-    loadedStories[id] = fallback;
-    return fallback;
+    const json = typeof fallback === 'string' ? fallback : JSON.stringify(fallback);
+
+    try {
+      JSON.parse(json);
+    } catch {
+      console.warn(`[inkRegistry] Precompiled story JSON is invalid (${id}).`);
+      return undefined;
+    }
+
+    loadedStories[id] = json;
+    return json;
   }
 
   return undefined;
