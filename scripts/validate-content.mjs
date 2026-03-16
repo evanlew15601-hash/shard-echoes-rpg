@@ -206,9 +206,18 @@ async function getInkStoryCtor() {
   return ink?.Story ?? ink?.default?.Story ?? null;
 }
 
+function normalizeInkTag(tag) {
+  if (typeof tag === 'string') return tag;
+  if (tag && typeof tag === 'object') {
+    const maybeText = tag.text ?? tag.value ?? tag.name;
+    if (typeof maybeText === 'string') return maybeText;
+  }
+  return String(tag);
+}
+
 function extractChoiceIdFromTags(tags, fallback) {
   for (const t of tags ?? []) {
-    const trimmed = String(t).trim();
+    const trimmed = normalizeInkTag(t).trim();
     if (trimmed.startsWith('choiceId:')) {
       const v = trimmed.slice('choiceId:'.length).trim();
       if (v) return v;
@@ -219,7 +228,7 @@ function extractChoiceIdFromTags(tags, fallback) {
 
 function choiceHasNextSceneTag(tags) {
   for (const t of tags ?? []) {
-    const trimmed = String(t).trim();
+    const trimmed = normalizeInkTag(t).trim();
     if (trimmed.startsWith('nextScene:')) return true;
   }
   return false;
@@ -648,6 +657,21 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
     }
   };
 
+  const getRuntimeChoiceTags = (choice) => {
+    const raw = choice?.tags ?? choice?.Tags ?? choice?._tags;
+
+    if (Array.isArray(raw)) return raw;
+
+    if (typeof raw === 'string') {
+      return raw
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+    }
+
+    return [];
+  };
+
   const sharedVars = {
     skill_insight: 10,
     skill_charm: 10,
@@ -812,7 +836,8 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
         let lastLineTags = [];
         while (story.canContinue) {
           story.Continue();
-          lastLineTags = story.currentTags ?? [];
+          const rawTags = story.currentTags ?? story.CurrentTags ?? [];
+          lastLineTags = Array.isArray(rawTags) ? rawTags : [];
         }
 
         // Some Ink files only expose content inside === start ===.
@@ -821,7 +846,8 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
           if (maybeBootToStartKnot(story)) {
             while (story.canContinue) {
               story.Continue();
-              lastLineTags = story.currentTags ?? [];
+              const rawTags = story.currentTags ?? story.CurrentTags ?? [];
+              lastLineTags = Array.isArray(rawTags) ? rawTags : [];
             }
           }
         }
@@ -831,7 +857,7 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
         const rawChoices = story.currentChoices ?? [];
 
         const rawChoiceIds = rawChoices.map((c, idx) =>
-          extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`),
+          extractChoiceIdFromTags(getRuntimeChoiceTags(c), `choice_${idx}`),
         );
         const seenChoiceIds = new Set();
         for (const id of rawChoiceIds) {
@@ -854,7 +880,7 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
 
         const pointer = story.state?.currentPathString ?? '';
         const choiceSig = rawChoices
-          .map((c, idx) => extractChoiceIdFromTags(c?.tags ?? [], `choice_${idx}`))
+          .map((c, idx) => extractChoiceIdFromTags(getRuntimeChoiceTags(c), `choice_${idx}`))
           .join('|');
         const stateKey = `${pointer}|${choiceSig}`;
 
@@ -867,7 +893,7 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
 
         for (let i = 0; i < rawChoices.length; i += 1) {
           const c = rawChoices[i];
-          const tags = c?.tags ?? [];
+          const tags = getRuntimeChoiceTags(c);
           const choiceId = extractChoiceIdFromTags(tags, `choice_${i}`);
           const nextScene = choiceHasNextSceneTag(tags);
 

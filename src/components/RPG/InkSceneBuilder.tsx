@@ -293,6 +293,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error(`[InkSceneBuilder] Failed to advance story: ${message}`);
+
+      if (import.meta.env.DEV) {
+        throw err;
+      }
+
       storyRef.current = null;
       choiceMetaRef.current = {};
       setText(`Error loading story content: ${message}`);
@@ -498,6 +503,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         if (cancelled) return;
         const message = err instanceof Error ? err.message : String(err);
         console.error(`[InkSceneBuilder] Failed to load story ${binding.storyId}: ${message}`);
+
+        if (import.meta.env.DEV) {
+          throw err;
+        }
+
         storyRef.current = null;
         setText(`Error loading story: ${message}`);
         setChoices([]);
