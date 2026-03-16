@@ -206,6 +206,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       // Support automatic transitions at story endpoints via line tags.
       // (Useful when an Ink branch ends without presenting a choice.)
       if (
+        binding &&
         lastLineTagInfo.nextScene &&
         story.canContinue === false &&
         (((story.currentChoices as any[]) ?? []).length === 0)
@@ -215,7 +216,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
         // `worldmap` is a phase overlay and should only be opened from a choice
         // (so Ink doesn't reach a terminal state when the player closes it).
         if (nextScene !== 'worldmap') {
-          dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding!.storyId, stateJson: '' });
+          dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
           dispatch({ type: 'UNLOCK_SCENE', scene: nextScene });
           dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
           dispatch({ type: 'SET_SCENE', scene: nextScene });

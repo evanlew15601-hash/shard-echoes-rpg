@@ -658,12 +658,33 @@ async function validateInkNoDeadEnds(source, fileLabel, errors) {
     lyraJoined: false,
   };
 
-  const variants = [
+  const declaredBoolVars = [];
+  const varBoolRe = /^\s*VAR\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(true|false)\b/gm;
+  let vb;
+  while ((vb = varBoolRe.exec(source))) {
+    declaredBoolVars.push({ name: vb[1], value: vb[2] === 'true' });
+  }
+
+  // Keep the traversal bounded; boolean variants can explode combinatorially.
+  const boolVariants = declaredBoolVars.slice(0, 10);
+
+  const baseVariants = [
     { label: 'bg=FallenNoble', vars: { ...sharedVars, bg: 'FallenNoble' } },
     { label: 'bg=Outlander', vars: { ...sharedVars, bg: 'Outlander' } },
     { label: 'bg=Oracle', vars: { ...sharedVars, bg: 'Oracle' } },
     { label: 'bg=Blacksmith', vars: { ...sharedVars, bg: 'Blacksmith' } },
   ];
+
+  const variants = [];
+  for (const base of baseVariants) {
+    variants.push(base);
+    for (const v of boolVariants) {
+      variants.push({
+        label: `${base.label}, ${v.name}=${String(!v.value)}`,
+        vars: { ...base.vars, [v.name]: !v.value },
+      });
+    }
+  }
 
   const maybeBootToStartKnot = (story) => {
     const choosePath = story?.ChoosePathString ?? story?.choosePathString;
