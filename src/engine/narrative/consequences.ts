@@ -7,6 +7,14 @@ import {
 } from '@/engine/state/gameState';
 import { startQuest, advanceQuestStage, completeQuest } from '@/engine/narrative/quests';
 
+function isStoryFlagValue(value: unknown): value is string | number | boolean {
+  return (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  );
+}
+
 /**
  * Apply a list of narrative consequences to the given GameState, returning
  * a new, updated state. This centralises the logic that was previously
@@ -115,7 +123,7 @@ export function applyConsequences(
             ...newState.storyFlags,
             [consequence.target]: currentNumeric + delta,
           };
-        } else {
+        } else if (isStoryFlagValue(value)) {
           newState.storyFlags = {
             ...newState.storyFlags,
             [consequence.target]: value,
