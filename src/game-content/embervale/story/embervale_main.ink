@@ -468,9 +468,9 @@ By late afternoon the valley tightens. You smell smoke that isn’t new and hear
 
 Thornwall rises ahead: not stone walls, but a high palisade reinforced with iron strapping and thorn bundles bound into the gaps. The gatehouse bears a carved plaque—weathered, but legible.
 
-**THORNWALL CHARTER STATION**
+THORNWALL CHARTER STATION
 
-**IN THE NAME OF THE CONCORD, WE KEEP THE ROAD**
+IN THE NAME OF THE CONCORD, WE KEEP THE ROAD
 
 A banner hangs beneath it: scales stitched in silver thread, crowned in gold.
 
@@ -529,7 +529,11 @@ When the clerk stamps your receipt and slides it across the desk, the sound is s
 
 In a valley where routes have started lying, a stamped square of paper is the closest thing to *truth* anyone still trusts.
 
-**THORNWALL CHARTER STATION**
+THORNWALL CHARTER STATION
 
-* [Continue inside.] # choiceId:ev_ep1_prologue_complete_continue # nextScene:thornwall-village
-  -> END
+* [Continue inside.] # choiceId:ev_ep1_prologue_complete_continue
+  -> prologue_enter_thornwall
+
+=== prologue_enter_thornwall ===
+# nextScene:thornwall-village
+-> END
