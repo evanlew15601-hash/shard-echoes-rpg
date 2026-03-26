@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useGame } from './GameProvider';
-import { MapPin, Lock, Star, X } from 'lucide-react';
+import { MapPin, Lock, Star, X, Users, Compass } from 'lucide-react';
 import worldMapImage from '@/assets/world-map.jpg';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
 
@@ -11,121 +11,127 @@ interface MapLocation {
   id: string;
   name: string;
   description: string;
-  position: { x: number; y: number }; // Percentage positions
-  unlocked: boolean;
-  completed?: boolean;
+  position: { x: number; y: number };
   type: 'main' | 'side' | 'faction' | 'companion';
+  /** Optional story flags that auto-unlock this location when any is true */
+  unlockFlags?: string[];
 }
 
-// Starter Region: Thornwall Valley - A remote frontier settlement
+// Locations no longer carry a static `unlocked` boolean — unlock state
+// is derived entirely from GameState (unlockedScenes + story flags).
 const mapLocations: MapLocation[] = [
-  // === MAIN STORY PATH (Tutorial Progression) ===
+  // === MAIN STORY PATH ===
   {
     id: 'prologue-awakening',
     name: 'The Crash Site',
     description: 'Where you awakened from the mysterious carriage wreck. Shattered wood and strange crystals litter the forest path.',
-    position: { x: 45, y: 75 }, // South entrance - where you came from
-    unlocked: true,
-    type: 'main'
+    position: { x: 45, y: 75 },
+    type: 'main',
   },
   {
     id: 'the-woundroot',
     name: 'The Woundroot Fortress',
     description: 'A fortified containment built around the wound where reality bleeds. Ancient walls and magical wards protect—or imprison—something within.',
-    position: { x: 20, y: 40 }, // Northwest fortress position
-    unlocked: true,
-    type: 'main'
+    position: { x: 20, y: 40 },
+    type: 'main',
+    unlockFlags: ['knownWoundrootLocation'],
   },
   {
     id: 'emberforge-ruins',
     name: 'Old Thornwall Keep',
     description: 'Crumbling watchtower ruins from when this valley had strategic importance. Now home to bandits and worse.',
-    position: { x: 70, y: 40 }, // Northeast overlook, accessible via mountain trail
-    unlocked: false,
-    type: 'main'
+    position: { x: 70, y: 40 },
+    type: 'main',
   },
 
-  // === TOWN & SETTLEMENTS ===
+  // === TOWN ===
   {
     id: 'thornwall-village',
     name: 'Thornwall Village',
     description: 'A modest frontier settlement. Trading post, inn, and blacksmith serve travelers heading to the capital.',
-    position: { x: 50, y: 50 }, // Central hub - everything connects here
-    unlocked: true,
-    type: 'main'
-  },
-  {
-    id: 'millers-farm',
-    name: "Miller's Homestead",
-    description: 'Small farming compound by the creek. The family has lived here for three generations.',
-    position: { x: 35, y: 40 }, // West of town, along the water
-    unlocked: false,
-    type: 'side'
+    position: { x: 50, y: 50 },
+    type: 'main',
   },
 
-  // === TRAINING & TUTORIAL AREAS ===
+  // === TRAINING & SIDE ===
   {
     id: 'skill-training',
     name: 'Village Training Grounds',
     description: 'Where local militia practice and travelers hone their skills before venturing into dangerous territory.',
-    position: { x: 55, y: 45 }, // Just northeast of village
-    unlocked: false,
-    type: 'side'
+    position: { x: 55, y: 45 },
+    type: 'side',
   },
   {
     id: 'hermit-cave',
     name: "Sage Aldric's Cave",
     description: 'A wise hermit who teaches about shard magic and the old ways. His cave overlooks the entire valley.',
-    position: { x: 25, y: 25 }, // High northwest position - secluded
-    unlocked: false,
-    type: 'side'
+    position: { x: 25, y: 25 },
+    type: 'side',
   },
 
-  // === COMPANION INTRODUCTIONS ===
+  // === COMPANIONS ===
   {
     id: 'companion-kael',
     name: 'The Wounded Knight',
     description: 'Kael recovers at the village inn, haunted by memories of his fallen order.',
-    position: { x: 48, y: 52 }, // Very close to village center
-    unlocked: false,
-    type: 'companion'
+    position: { x: 48, y: 52 },
+    type: 'companion',
+    unlockFlags: ['kaelJoined'],
   },
   {
     id: 'companion-lyra',
     name: 'Forest Watcher',
     description: 'Lyra tends to the sacred grove, protecting ancient secrets from those who would exploit them.',
-    position: { x: 28, y: 58 }, // Near the grove, but separate encounter
-    unlocked: false,
-    type: 'companion'
+    position: { x: 28, y: 58 },
+    type: 'companion',
+    unlockFlags: ['lyraJoined', 'lyraMet', 'heardThornwallRumors'],
   },
 
-  // === DANGER ZONES (Late Tutorial) ===
+  // === QUESTS ===
+  {
+    id: 'village-quest',
+    name: 'Northern Road Investigation',
+    description: 'Ward-touched attacks threaten the road. Captain Aldara needs help.',
+    position: { x: 60, y: 30 },
+    type: 'side',
+    unlockFlags: ['registeredAtThornwall'],
+  },
+
+  // === DANGER / LATE TUTORIAL ===
   {
     id: 'bandit-camp',
     name: 'Thornbriar Bandits',
     description: 'Outlaws who prey on merchant caravans. Their camp blocks the main road north.',
-    position: { x: 65, y: 25 }, // North mountain pass - blocking progress
-    unlocked: false,
-    type: 'side'
+    position: { x: 65, y: 25 },
+    type: 'side',
   },
   {
     id: 'crystal-caverns',
     name: 'Whispering Caverns',
     description: 'Natural cave system where shards grow wild. Beautiful but dangerous for the untrained.',
-    position: { x: 40, y: 30 }, // Central-north, mountain access
-    unlocked: false,
-    type: 'faction'
+    position: { x: 40, y: 30 },
+    type: 'faction',
   },
 
-  // === FUTURE EXPANSION HINTS ===
+  // === EXPANSION ===
   {
     id: 'north-gate',
     name: 'Royal Road North',
     description: 'The main highway leading to the capital. Currently blocked by increased bandit activity.',
-    position: { x: 50, y: 15 }, // Top center - clear "this leads to bigger world"
-    unlocked: false,
-    type: 'main'
-  }
+    position: { x: 50, y: 15 },
+    type: 'main',
+    unlockFlags: ['tutorial-completed', 'tutorialCompleted'],
+  },
+
+  // === ACT 1 ===
+  {
+    id: 'tutorial-ending',
+    name: 'Thornwall Gate',
+    description: 'The palisade gate where Elder Meren offers you a map and a warning dressed as a gift.',
+    position: { x: 52, y: 60 },
+    type: 'main',
+    unlockFlags: ['villageQuestComplete'],
+  },
 ];
 
 export function WorldMap() {
@@ -139,12 +145,32 @@ export function WorldMap() {
     return !!getEmbervaleSceneComponent(sceneId);
   }, []);
 
+  /** Determine if a location should be considered unlocked based on game state */
+  const isLocationUnlocked = React.useCallback(
+    (location: MapLocation): boolean => {
+      if (!worldMapUnlocked) return false;
+
+      // Always-accessible starter locations
+      const starterScenes = ['prologue-awakening', 'thornwall-village'];
+      if (starterScenes.includes(location.id)) return true;
+
+      // Explicitly unlocked via engine
+      if (state.unlockedScenes.includes(location.id)) return true;
+
+      // Unlocked via story flags
+      if (location.unlockFlags?.some((f) => state.storyFlags[f] === true)) return true;
+
+      return false;
+    },
+    [worldMapUnlocked, state.unlockedScenes, state.storyFlags],
+  );
+
   const closeMap = () => {
     if (worldMapUnlocked && !state.storyFlags['seenMapTutorial']) {
       dispatch({
         type: 'SET_STORY_FLAG',
         flag: 'seenMapTutorial',
-        value: true
+        value: true,
       });
     }
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
@@ -161,18 +187,17 @@ export function WorldMap() {
   const getLocationIcon = (type: MapLocation['type']) => {
     switch (type) {
       case 'main': return Star;
-      case 'side': return MapPin;
-      case 'faction': return MapPin;
-      case 'companion': return MapPin;
+      case 'companion': return Users;
+      case 'faction': return Compass;
+      case 'side':
       default: return MapPin;
     }
   };
 
-  const getLocationColor = (location: MapLocation) => {
-    if (!location.unlocked) return 'text-muted-foreground';
-    if (location.completed) return 'text-accent';
-    
-    switch (location.type) {
+  const getLocationColor = (type: MapLocation['type'], unlocked: boolean, completed: boolean) => {
+    if (!unlocked) return 'text-muted-foreground';
+    if (completed) return 'text-accent';
+    switch (type) {
       case 'main': return 'text-primary';
       case 'side': return 'text-secondary';
       case 'faction': return 'text-tertiary';
@@ -183,30 +208,25 @@ export function WorldMap() {
 
   const getMarkerTypeClass = (type: MapLocation['type']) => {
     switch (type) {
-      case 'main':
-        return 'map-marker--main';
-      case 'side':
-        return 'map-marker--side';
-      case 'faction':
-        return 'map-marker--faction';
-      case 'companion':
-        return 'map-marker--companion';
-      default:
-        return '';
+      case 'main': return 'map-marker--main';
+      case 'side': return 'map-marker--side';
+      case 'faction': return 'map-marker--faction';
+      case 'companion': return 'map-marker--companion';
+      default: return '';
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm">
       <div className="game-screen">
-        
+
         {/* Map Background */}
-        <div 
+        <div
           className="game-background bg-cover bg-center opacity-35"
           style={{ backgroundImage: `url(${worldMapImage})` }}
         />
         <div className="game-vignette" />
-        
+
         {/* Header */}
         <div className="absolute top-4 left-4 right-4 z-10">
           <Card className="map-frame">
@@ -239,26 +259,10 @@ export function WorldMap() {
           {mapLocations.map((location) => {
             const Icon = getLocationIcon(location.type);
             const isCurrentLocation = state.currentScene === location.id;
-            const isUnlockedFromState = state.unlockedScenes.includes(location.id);
             const isCompleted = state.completedScenes.includes(location.id);
-
-            // Special-case the north gate: it becomes available once the tutorial
-            // is completed, even if it wasn't explicitly unlocked as a scene.
-            const northGateUnlockedByStory =
-              location.id === 'north-gate' &&
-              state.storyFlags['tutorial-completed'] === true;
-
-            const isUnlocked =
-              worldMapUnlocked &&
-              (location.unlocked || isUnlockedFromState || northGateUnlockedByStory) &&
-              isImplementedScene(location.id);
-
+            const isUnlocked = isLocationUnlocked(location) && isImplementedScene(location.id);
             const isClickable = isUnlocked && !isCurrentLocation;
-            const colorClass = getLocationColor({
-              ...location,
-              unlocked: isUnlocked,
-              completed: isCompleted
-            });
+            const colorClass = getLocationColor(location.type, isUnlocked, isCompleted);
             const markerTypeClass = getMarkerTypeClass(location.type);
 
             return (
@@ -269,12 +273,12 @@ export function WorldMap() {
                 }`}
                 style={{
                   left: `${location.position.x}%`,
-                  top: `${location.position.y}%`
+                  top: `${location.position.y}%`,
                 }}
                 onClick={() => isClickable && travelToLocation(location.id)}
                 disabled={!isClickable}
               >
-                {/* Location Pin with Special Grove Effects */}
+                {/* Location Pin */}
                 <div className={`map-marker ${markerTypeClass} ${isUnlocked ? 'animate-float' : ''}`}>
                   <div
                     className={`
@@ -295,7 +299,7 @@ export function WorldMap() {
                     )}
                   </div>
 
-                  {/* Special Woundroot Visual Effects */}
+                  {/* Woundroot visual effects */}
                   {location.id === 'the-woundroot' && isUnlocked && (
                     <>
                       <div className="absolute -inset-3 rounded-full bg-destructive/15 animate-pulse opacity-70" />
@@ -307,17 +311,17 @@ export function WorldMap() {
                     </>
                   )}
 
-                  {/* Pulse Effect for Current Location */}
+                  {/* Current location pulse */}
                   {isCurrentLocation && (
                     <div className="absolute inset-0 rounded-full border-2 border-primary animate-ping opacity-30" />
                   )}
                 </div>
 
-                {/* Location Info Card */}
+                {/* Tooltip card */}
                 <Card
                   className={`
                   map-tooltip
-                  absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 w-48 
+                  absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 w-48
                   opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none
                   ${!isUnlocked ? 'hidden' : ''}
                 `}
@@ -365,11 +369,11 @@ export function WorldMap() {
                 <span className="text-muted-foreground">Side Quest</span>
               </div>
               <div className="flex items-center gap-2">
-                <MapPin className="w-3 h-3 text-tertiary" />
+                <Compass className="w-3 h-3 text-tertiary" />
                 <span className="text-muted-foreground">Special Location</span>
               </div>
               <div className="flex items-center gap-2">
-                <MapPin className="w-3 h-3 text-accent" />
+                <Users className="w-3 h-3 text-accent" />
                 <span className="text-muted-foreground">Companion</span>
               </div>
               <div className="flex items-center gap-2">
