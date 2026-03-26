@@ -15,6 +15,7 @@ import { EmberforgeRuins } from './scenes/EmberforgeRuins';
 import { HermitCave } from './scenes/HermitCave';
 import { NorthGate } from './scenes/NorthGate';
 import { UISettingsProvider } from './UISettingsContext';
+import { GameNotifications } from './GameNotifications';
 import { createSaveGame } from '@/engine/save/saveManager';
 import { LocalStorageSaveManager } from '@/save/localStorageSaveManager';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
@@ -225,7 +226,12 @@ function GameWithSave() {
     return () => clearTimeout(timeout);
   }, [state]);
 
-  return <GameRenderer />;
+  return (
+    <>
+      <GameNotifications />
+      <GameRenderer />
+    </>
+  );
 }
 
 export function RPGGame() {
