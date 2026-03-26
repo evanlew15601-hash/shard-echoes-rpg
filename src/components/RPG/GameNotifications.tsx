@@ -120,14 +120,11 @@ export function GameNotifications() {
  * Try to resolve a human-readable quest name. We do a lazy import to
  * avoid a hard dependency on the content layer from the UI component.
  */
+// Inline import so we don't pull content-layer at module scope
+import { embervaleQuests } from '@/game-content/embervale/quests/quests';
+
 function questLabel(questId: string): string {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { embervaleQuests } = require('@/game-content/embervale/quests/quests');
-    const def = embervaleQuests[questId];
-    if (def?.name) return def.name;
-  } catch {
-    // fallback
-  }
+  const def = embervaleQuests[questId as keyof typeof embervaleQuests];
+  if (def?.name) return def.name;
   return questId.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
