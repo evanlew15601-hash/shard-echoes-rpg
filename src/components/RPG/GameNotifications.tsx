@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'sonner';
 import { useGame } from './GameProvider';
 import type { GameState } from '@/engine/state/gameState';
+import { embervaleQuests } from '@/game-content/embervale/quests/quests';
 
 /**
  * Watches game state changes and fires toast notifications for
@@ -116,12 +117,6 @@ export function GameNotifications() {
   return null;
 }
 
-/**
- * Try to resolve a human-readable quest name. We do a lazy import to
- * avoid a hard dependency on the content layer from the UI component.
- */
-// Inline import so we don't pull content-layer at module scope
-import { embervaleQuests } from '@/game-content/embervale/quests/quests';
 
 function questLabel(questId: string): string {
   const def = embervaleQuests[questId as keyof typeof embervaleQuests];
