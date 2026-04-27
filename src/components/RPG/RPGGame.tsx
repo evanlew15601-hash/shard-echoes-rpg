@@ -186,11 +186,26 @@ function GameWithSave() {
       dispatch({ type: 'SET_MAIN_QUEST_PATH', path: derivedPath });
     }
 
+    // Thornwall registration officially recruits Kael — he escorted the
+    // courier to the gate and is seconded to the station. Mirror the flag
+    // here so the recruit happens regardless of whether the player went
+    // through the Ink hub or the React-rendered Thornwall scene.
+    if (
+      storyFlags.registeredAtThornwall === true &&
+      storyFlags.kaelJoined !== true
+    ) {
+      dispatch({ type: 'SET_STORY_FLAG', flag: 'kaelJoined', value: true });
+    }
+
     // Ensure companions are in the active party if the narrative says they joined.
     // Avoid auto-injecting companions if the party is already full; the player can
     // manage composition via Party Management.
     if (activeCompanions.length < MAX_ACTIVE_COMPANIONS) {
-      if (storyFlags.kaelJoined === true && !activeCompanions.includes('kael')) {
+      if (
+        (storyFlags.kaelJoined === true ||
+          storyFlags.registeredAtThornwall === true) &&
+        !activeCompanions.includes('kael')
+      ) {
         dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
       }
       if (storyFlags.lyraJoined === true && !activeCompanions.includes('lyra')) {
