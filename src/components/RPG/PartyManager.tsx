@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Users, X } from 'lucide-react';
+import { Users, X, Sword, Lock, CheckCircle2 } from 'lucide-react';
 
 interface PartyManagerProps {
   onClose: () => void;
