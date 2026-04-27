@@ -67,19 +67,31 @@ export function PartyManager({ onClose }: PartyManagerProps) {
 
   const canAddMore = state.activeCompanions.length < maxActiveCompanions;
 
+  const benchedFlag = (id: CompanionId) => `${id}Benched` as const;
+
   const addToParty = (id: CompanionId) => {
     if (!canAddMore) {
       const toRemove = state.activeCompanions[0];
       if (toRemove) {
         dispatch({ type: 'REMOVE_COMPANION', companion: toRemove });
+        // Bench the companion we displaced so the bridge effect doesn't re-add them.
+        dispatch({
+          type: 'SET_STORY_FLAG',
+          flag: benchedFlag(toRemove),
+          value: true,
+        });
       }
     }
 
     dispatch({ type: 'ADD_COMPANION', companion: id });
+    // Clear any prior bench flag so the player's choice persists across scenes.
+    dispatch({ type: 'SET_STORY_FLAG', flag: benchedFlag(id), value: false });
   };
 
   const removeFromParty = (id: CompanionId) => {
     dispatch({ type: 'REMOVE_COMPANION', companion: id });
+    // Persist the benching decision so traveling/reloading doesn't auto-readd.
+    dispatch({ type: 'SET_STORY_FLAG', flag: benchedFlag(id), value: true });
   };
 
   return (
@@ -151,7 +163,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                   if (kaelActive) {
                     removeFromParty('kael');
                   } else if (!partyFull) {
-                    dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+                    addToParty('kael');
                   }
                 };
 

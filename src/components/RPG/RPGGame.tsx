@@ -197,21 +197,33 @@ function GameWithSave() {
       dispatch({ type: 'SET_STORY_FLAG', flag: 'kaelJoined', value: true });
     }
 
-    // Ensure companions are in the active party if the narrative says they joined.
-    // Avoid auto-injecting companions if the party is already full; the player can
-    // manage composition via Party Management.
+    // Ensure companions are in the active party on FIRST recruitment only.
+    // Once the player has explicitly benched a companion (tracked via a
+    // <id>Benched story flag), respect that decision across scene changes,
+    // world-map travel, and save reloads — do not silently re-add them.
     if (activeCompanions.length < MAX_ACTIVE_COMPANIONS) {
+      const kaelRecruited =
+        storyFlags.kaelJoined === true ||
+        storyFlags.registeredAtThornwall === true;
       if (
-        (storyFlags.kaelJoined === true ||
-          storyFlags.registeredAtThornwall === true) &&
-        !activeCompanions.includes('kael')
+        kaelRecruited &&
+        !activeCompanions.includes('kael') &&
+        storyFlags.kaelBenched !== true
       ) {
         dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
       }
-      if (storyFlags.lyraJoined === true && !activeCompanions.includes('lyra')) {
+      if (
+        storyFlags.lyraJoined === true &&
+        !activeCompanions.includes('lyra') &&
+        storyFlags.lyraBenched !== true
+      ) {
         dispatch({ type: 'ADD_COMPANION', companion: 'lyra' });
       }
-      if (storyFlags.thornJoined === true && !activeCompanions.includes('thorn')) {
+      if (
+        storyFlags.thornJoined === true &&
+        !activeCompanions.includes('thorn') &&
+        storyFlags.thornBenched !== true
+      ) {
         dispatch({ type: 'ADD_COMPANION', companion: 'thorn' });
       }
     }
