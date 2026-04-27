@@ -163,7 +163,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                   if (kaelActive) {
                     removeFromParty('kael');
                   } else if (!partyFull) {
-                    dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+                    addToParty('kael');
                   }
                 };
 
