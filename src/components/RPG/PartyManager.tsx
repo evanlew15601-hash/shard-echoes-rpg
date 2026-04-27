@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Users, X } from 'lucide-react';
+import { Users, X, Sword, Lock, CheckCircle2 } from 'lucide-react';
 
 interface PartyManagerProps {
   onClose: () => void;
@@ -120,6 +120,84 @@ export function PartyManager({ onClose }: PartyManagerProps) {
                 </Button>
               </div>
 
+              {/* Kael party slot indicator — reflects registration + party state in real time */}
+              {(() => {
+                const kaelJoined = state.storyFlags.kaelJoined === true;
+                const kaelActive = state.activeCompanions.includes('kael');
+                const partyFull =
+                  state.activeCompanions.length >= maxActiveCompanions;
+                const canSelect = kaelJoined && (kaelActive || !partyFull);
+
+                let statusLabel: string;
+                let StatusIcon = Lock;
+                let statusTone = 'text-muted-foreground';
+                if (!kaelJoined) {
+                  statusLabel = 'Not yet joined';
+                } else if (kaelActive) {
+                  statusLabel = 'In active party';
+                  StatusIcon = CheckCircle2;
+                  statusTone = 'text-primary';
+                } else if (partyFull) {
+                  statusLabel = 'Party full';
+                  StatusIcon = Lock;
+                } else {
+                  statusLabel = 'Available to deploy';
+                  StatusIcon = Sword;
+                  statusTone = 'text-accent';
+                }
+
+                const onToggle = () => {
+                  if (!kaelJoined) return;
+                  if (kaelActive) {
+                    removeFromParty('kael');
+                  } else if (!partyFull) {
+                    dispatch({ type: 'ADD_COMPANION', companion: 'kael' });
+                  }
+                };
+
+                return (
+                  <Card
+                    className={`p-3 md:p-4 bg-background/60 border ${
+                      kaelActive
+                        ? 'border-primary/40'
+                        : kaelJoined
+                          ? 'border-accent/30'
+                          : 'border-border/40 opacity-70'
+                    }`}
+                    aria-label="Kael party slot"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex h-9 w-9 items-center justify-center rounded-md bg-card/70 ${statusTone}`}
+                        aria-hidden="true"
+                      >
+                        <StatusIcon className="h-4 w-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium">Kael</span>
+                          <Badge variant="secondary" className="text-[10px]">
+                            Emberguard Scout
+                          </Badge>
+                        </div>
+                        <p className={`text-[11px] ${statusTone}`}>
+                          {statusLabel}
+                        </p>
+                      </div>
+                      <Button
+                        variant={kaelActive ? 'outline' : 'dialogue'}
+                        size="sm"
+                        className="text-[10px]"
+                        onClick={onToggle}
+                        disabled={!canSelect}
+                        aria-disabled={!canSelect}
+                      >
+                        {kaelActive ? 'Remove' : 'Deploy'}
+                      </Button>
+                    </div>
+                  </Card>
+                );
+              })()}
               {knownCompanions.length === 0 ? (
                 <p className="body-ui text-muted-foreground">
                   You have not yet recruited any companions. Help those you meet
