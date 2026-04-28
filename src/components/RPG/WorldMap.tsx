@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useGame } from './GameProvider';
-import { MapPin, Lock, Star, X, Users, Compass } from 'lucide-react';
+import { MapPin, Lock, Star, X, Users, Compass, ArrowLeft } from 'lucide-react';
 import worldMapImage from '@/assets/world-map.jpg';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
 
@@ -251,9 +251,20 @@ export function WorldMap() {
                   </p>
                 )}
               </div>
-              <Button variant="outline" size="icon" onClick={closeMap}>
-                <X className="w-4 h-4" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="dialogue"
+                  onClick={closeMap}
+                  className="gap-2"
+                  title="Return to the scene you came from"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Scene
+                </Button>
+                <Button variant="outline" size="icon" onClick={closeMap}>
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           </Card>
         </div>
