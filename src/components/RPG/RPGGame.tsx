@@ -197,6 +197,19 @@ function GameWithSave() {
       dispatch({ type: 'SET_STORY_FLAG', flag: 'kaelJoined', value: true });
     }
 
+    // Once the player has reached Thornwall and registered (or completed the
+    // tutorial), formally unlock free travel via the world map. This makes
+    // the map button appear in the HUD and exposes overland navigation.
+    const shouldUnlockMap =
+      storyFlags.registeredAtThornwall === true ||
+      storyFlags.kaelJoined === true ||
+      storyFlags.tutorialCompleted === true ||
+      storyFlags['tutorial-completed'] === true ||
+      storyFlags.n === true;
+    if (shouldUnlockMap && storyFlags.worldMapUnlocked !== true) {
+      dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
+    }
+
     // Ensure companions are in the active party on FIRST recruitment only.
     // Once the player has explicitly benched a companion (tracked via a
     // <id>Benched story flag), respect that decision across scene changes,
