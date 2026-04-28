@@ -95,7 +95,7 @@ export function PartyManager({ onClose }: PartyManagerProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center">
       <div className="game-screen atmospheric-background floating-particles">
         <div className="game-background">
           <div className="absolute inset-0 bg-gradient-to-b from-primary/15 via-background/25 to-background/95" />
