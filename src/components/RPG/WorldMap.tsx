@@ -221,7 +221,7 @@ export function WorldMap() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[60] bg-background/95 backdrop-blur-sm">
       <div className="game-screen">
 
         {/* Map Background */}
