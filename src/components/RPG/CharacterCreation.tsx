@@ -5,18 +5,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useGame, GameHelpers } from './GameProvider';
-import portrait01 from '@/assets/portraits/portrait-01.svg';
-import portrait02 from '@/assets/portraits/portrait-02.svg';
-import portrait03 from '@/assets/portraits/portrait-03.svg';
-import portrait04 from '@/assets/portraits/portrait-04.svg';
-import portrait05 from '@/assets/portraits/portrait-05.svg';
-import portrait06 from '@/assets/portraits/portrait-06.svg';
-import portrait07 from '@/assets/portraits/portrait-07.svg';
-import portrait08 from '@/assets/portraits/portrait-08.svg';
-import portrait09 from '@/assets/portraits/portrait-09.svg';
-import portrait10 from '@/assets/portraits/portrait-10.svg';
-import portrait11 from '@/assets/portraits/portrait-11.svg';
-import portrait12 from '@/assets/portraits/portrait-12.svg';
+import portrait01 from '@/assets/portraits/portrait-01.jpg';
+import portrait02 from '@/assets/portraits/portrait-02.jpg';
+import portrait03 from '@/assets/portraits/portrait-03.jpg';
+import portrait04 from '@/assets/portraits/portrait-04.jpg';
+import portrait05 from '@/assets/portraits/portrait-05.jpg';
+import portrait06 from '@/assets/portraits/portrait-06.jpg';
+import portrait07 from '@/assets/portraits/portrait-07.jpg';
+import portrait08 from '@/assets/portraits/portrait-08.jpg';
+import portrait09 from '@/assets/portraits/portrait-09.jpg';
+import portrait10 from '@/assets/portraits/portrait-10.jpg';
+import portrait11 from '@/assets/portraits/portrait-11.jpg';
+import portrait12 from '@/assets/portraits/portrait-12.jpg';
 
 // Individual high-quality portrait options
 const portraitOptions = [

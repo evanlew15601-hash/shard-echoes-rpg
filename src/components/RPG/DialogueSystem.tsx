@@ -4,8 +4,8 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useGame } from './GameProvider';
 import { Sword, Eye, Heart, Zap, Lock, AlertTriangle } from 'lucide-react';
-import kaelPortrait from '@/assets/portraits/kael.svg';
-import lyraPortrait from '@/assets/portraits/lyra.svg';
+import kaelPortrait from '@/assets/portraits/kael.jpg';
+import lyraPortrait from '@/assets/portraits/lyra.jpg';
 import { getChoiceLockReasons } from '@/engine/narrative/choiceLocking';
 import type { ChoiceRequirement } from '@/engine/state/gameState';
 
