@@ -597,6 +597,22 @@ export function GameUI() {
           </div>
         </div>
       </div>
+
+      {/* Prominent travel CTA — guides the player to open the World Map
+          after they finish making choices in the current scene. */}
+      {worldMapUnlocked && state.gamePhase === 'gameplay' && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto">
+          <Button
+            variant="dialogue"
+            size="lg"
+            onClick={openWorldMap}
+            className="shadow-mystical gap-2 px-6 py-5 text-sm md:text-base font-semibold border border-primary/40 animate-float"
+          >
+            <Map className="w-5 h-5" />
+            Open World Map
+          </Button>
+        </div>
+      )}
     </>
   );
 }
