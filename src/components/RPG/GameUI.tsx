@@ -87,7 +87,11 @@ export function GameUI() {
 
   const worldMapUnlocked =
     state.storyFlags.worldMapUnlocked === true ||
-    state.storyFlags['tutorial-completed'] === true;
+    state.storyFlags['tutorial-completed'] === true ||
+    state.storyFlags.tutorialCompleted === true ||
+    state.storyFlags.registeredAtThornwall === true ||
+    state.storyFlags.kaelJoined === true ||
+    state.storyFlags.n === true;
 
   const companionChatAvailable =
     state.gamePhase === 'gameplay' &&
