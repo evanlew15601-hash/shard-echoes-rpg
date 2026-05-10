@@ -575,7 +575,7 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
     if (choiceId === '__fallback_thornwall') {
       dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
-      dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
       return;
     }
 
