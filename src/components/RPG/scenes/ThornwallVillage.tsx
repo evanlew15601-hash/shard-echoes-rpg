@@ -70,10 +70,10 @@ export function ThornwallVillage() {
           setScenePhase('rumors');
         } else if (choiceId === 'visit-training') {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'skill-training' });
-          dispatch({ type: 'SET_SCENE', scene: 'skill-training' });
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         } else if (choiceId === 'travel-woundroot') {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'the-woundroot' });
-          dispatch({ type: 'SET_SCENE', scene: 'the-woundroot' });
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         } else if (choiceId === 'start-village-quest') {
           const questAlreadyComplete =
             state.storyFlags.villageQuestComplete === true ||
@@ -82,7 +82,7 @@ export function ThornwallVillage() {
 
           if (!questAlreadyComplete) {
             dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
-            dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
+            dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
           }
         } else if (choiceId === 'open-world-map') {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
@@ -251,14 +251,14 @@ export function ThornwallVillage() {
             },
             {
               id: 'visit-training',
-              text: 'Head to the village training grounds.',
+              text: 'Mark the village training grounds on your map.',
               type: 'default' as const
             },
             ...(canTravelToWoundroot
               ? [
                   {
                     id: 'travel-woundroot',
-                    text: 'Travel up the valley to the Woundroot Fortress.',
+                    text: 'Mark the Woundroot Fortress on your map.',
                     type: 'default' as const
                   }
                 ]
@@ -272,7 +272,7 @@ export function ThornwallVillage() {
               ? [
                   {
                     id: 'start-village-quest',
-                    text: 'Offer your help to investigate recent shard creature attacks.',
+                    text: 'Mark the northern road investigation on your map.',
                     type: 'default' as const
                   }
                 ]
