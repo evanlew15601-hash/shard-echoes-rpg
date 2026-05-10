@@ -116,7 +116,7 @@ export function SkillTraining() {
           questId: questIds.TRAINING_GROUNDS,
         });
         // Do not mark the training grounds as a completed scene so it remains revisitable.
-        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
       }
     }
   };
