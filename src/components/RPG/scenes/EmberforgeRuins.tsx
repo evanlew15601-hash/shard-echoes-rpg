@@ -111,7 +111,7 @@ Lyra scans the ruined battlements with a scout's eye. "Too many blind spots," sh
         }
 
         if (choiceId === 'return-village') {
-          return { consequences: [], nextScene: 'thornwall-village' };
+          return { consequences: [], nextScene: 'worldmap' };
         }
 
         return { consequences: [] };
@@ -284,7 +284,7 @@ The flames seem to burn brighter as you prepare to leave, as if acknowledging yo
           ];
           return {
             consequences,
-            nextScene: 'thornwall-village'
+            nextScene: 'worldmap'
           };
         }
         return { consequences: [] };
