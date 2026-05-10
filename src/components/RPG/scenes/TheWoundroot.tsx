@@ -127,7 +127,7 @@ export function TheWoundroot() {
           setScenePhase('combat');
         } else if (choiceId === 'flee-woundroot') {
           dispatch({ type: 'ADJUST_MORALITY', value: -10 });
-          dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
           return;
         }
         break;
