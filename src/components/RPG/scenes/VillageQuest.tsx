@@ -61,7 +61,7 @@ export function VillageQuest() {
           setQuestPhase('investigation');
         } else if (choiceId === 'decline-quest') {
           dispatch({ type: 'ADJUST_MORALITY', value: -5 });
-          dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
           return;
         }
         break;
