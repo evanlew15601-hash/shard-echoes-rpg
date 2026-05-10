@@ -127,7 +127,7 @@ export function TheWoundroot() {
           setScenePhase('combat');
         } else if (choiceId === 'flee-woundroot') {
           dispatch({ type: 'ADJUST_MORALITY', value: -10 });
-          dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
           return;
         }
         break;
@@ -172,10 +172,10 @@ export function TheWoundroot() {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'hermit-cave' });
         }
 
-        // Complete the scene and move to village quest
+        // Complete the scene and let the player choose travel via the world map
         dispatch({ type: 'COMPLETE_SCENE', scene: 'the-woundroot' });
         dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
-        dispatch({ type: 'SET_SCENE', scene: 'village-quest' });
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         break;
     }
   };
@@ -552,7 +552,7 @@ export function TheWoundroot() {
           }
           if (choiceId === '__fallback_thornwall') {
             dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
-            dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+            dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
             return;
           }
           handleChoice(choiceId);

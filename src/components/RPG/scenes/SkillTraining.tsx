@@ -87,7 +87,7 @@ export function SkillTraining() {
         setSelectedSkill(skill);
         setTrainingPhase('training');
       } else if (choiceId === 'return-village') {
-        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
       }
     } else if (trainingPhase === 'training') {
       if (choiceId === 'practice-basic') {
@@ -116,7 +116,7 @@ export function SkillTraining() {
           questId: questIds.TRAINING_GROUNDS,
         });
         // Do not mark the training grounds as a completed scene so it remains revisitable.
-        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
       }
     }
   };
@@ -392,7 +392,7 @@ export function SkillTraining() {
           }
           if (choiceId === '__fallback_thornwall') {
             dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
-            dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+            dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
             return;
           }
           handleChoice(choiceId);

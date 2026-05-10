@@ -45,7 +45,7 @@ This must be the dwelling of the hermit the villagers spoke of—the one who kno
           return { consequences: [], nextPhase: 'meeting' };
         }
         if (choiceId === 'return-village') {
-          return { consequences: [], nextScene: 'thornwall-village' };
+          return { consequences: [], nextScene: 'worldmap' };
         }
         return { consequences: [] };
       }
@@ -110,7 +110,7 @@ He inclines his head to Lyra. "A watcher of the groves as well. Good. The land n
           const consequences = [
             SceneUtils.createConsequence('flag', 'met-hermit', true)
           ];
-          return { consequences, nextScene: 'thornwall-village' };
+          return { consequences, nextScene: 'worldmap' };
         }
         return { consequences: [] };
       }
@@ -260,7 +260,7 @@ Lyra breathes in the cold mountain air. "The valley keeps sending us guides," sh
           const consequences = [
             SceneUtils.createConsequence('flag', 'hermitQuestComplete', true)
           ];
-          return { consequences, nextScene: 'thornwall-village' };
+          return { consequences, nextScene: 'worldmap' };
         }
         return { consequences: [] };
       }
