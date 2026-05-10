@@ -59,7 +59,7 @@ export function PrologueAwakening() {
         // Always unlock the next main area
         dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
         dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
-        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         break;
 
       case 'departure':
@@ -67,7 +67,7 @@ export function PrologueAwakening() {
           // You chose to ignore the cries, but the valley still pulls you toward Thornwall
           dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
           dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
-          dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
         }
         break;
     }
