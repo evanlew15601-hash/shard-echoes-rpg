@@ -134,6 +134,18 @@ const mapLocations: MapLocation[] = [
   },
 ];
 
+const legacySceneIds = new Set([
+  'prologue-awakening',
+  'the-woundroot',
+  'thornwall-village',
+  'village-quest',
+  'skill-training',
+  'tutorial-ending',
+  'emberforge-ruins',
+  'hermit-cave',
+  'north-gate',
+]);
+
 export function WorldMap() {
   const { state, dispatch } = useGame();
 
@@ -146,20 +158,22 @@ export function WorldMap() {
     state.storyFlags.n === true;
 
   const isImplementedScene = React.useCallback((sceneId: string) => {
-    return !!getEmbervaleSceneComponent(sceneId);
+    return legacySceneIds.has(sceneId) || !!getEmbervaleSceneComponent(sceneId);
   }, []);
 
   /** Determine if a location should be considered unlocked based on game state */
   const isLocationUnlocked = React.useCallback(
     (location: MapLocation): boolean => {
-      if (!worldMapUnlocked) return false;
-
-      // Always-accessible starter locations
-      const starterScenes = ['prologue-awakening', 'thornwall-village'];
-      if (starterScenes.includes(location.id)) return true;
+      if (state.currentScene === location.id) return true;
 
       // Explicitly unlocked via engine
       if (state.unlockedScenes.includes(location.id)) return true;
+
+      if (!worldMapUnlocked) return false;
+
+      // Safe revisits once the wider map has opened
+      const starterScenes = ['prologue-awakening', 'thornwall-village'];
+      if (starterScenes.includes(location.id)) return true;
 
       // Unlocked via story flags
       if (location.unlockFlags?.some((f) => state.storyFlags[f] === true)) return true;
@@ -181,7 +195,8 @@ export function WorldMap() {
   };
 
   const travelToLocation = (locationId: string) => {
-    if (!worldMapUnlocked) return;
+    const location = mapLocations.find((item) => item.id === locationId);
+    if (!location || !isLocationUnlocked(location)) return;
     if (!isImplementedScene(locationId)) return;
     dispatch({ type: 'UNLOCK_SCENE', scene: locationId });
     dispatch({ type: 'SET_SCENE', scene: locationId });

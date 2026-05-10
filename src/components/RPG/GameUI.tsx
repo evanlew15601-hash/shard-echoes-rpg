@@ -85,13 +85,7 @@ export function GameUI() {
       ? 'hud-theme-voidwalker'
       : '';
 
-  const worldMapUnlocked =
-    state.storyFlags.worldMapUnlocked === true ||
-    state.storyFlags['tutorial-completed'] === true ||
-    state.storyFlags.tutorialCompleted === true ||
-    state.storyFlags.registeredAtThornwall === true ||
-    state.storyFlags.kaelJoined === true ||
-    state.storyFlags.n === true;
+  const canOpenWorldMap = state.gamePhase === 'gameplay';
 
   const companionChatAvailable =
     state.gamePhase === 'gameplay' &&
@@ -340,7 +334,7 @@ export function GameUI() {
   };
 
   const openWorldMap = () => {
-    if (!worldMapUnlocked) return;
+    if (!canOpenWorldMap) return;
     dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
   };
 
@@ -427,15 +421,15 @@ export function GameUI() {
           {/* Actions + Factions */}
           <div className="flex flex-col md:flex-row md:items-start gap-2 w-full md:w-auto md:justify-end pointer-events-none">
             {/* Action Buttons */}
-            <div className="flex gap-2 pointer-events-auto justify-end">
-              {worldMapUnlocked && (
+            <div className="flex flex-wrap gap-2 pointer-events-auto justify-end">
+              {canOpenWorldMap && (
                 <Button
-                  variant="dialogue"
-                  size="icon"
+                  variant="golden"
                   onClick={openWorldMap}
-                  className="shadow-deep"
+                  className="shadow-mystical px-3 md:px-4 font-semibold"
                 >
                   <Map className="w-4 h-4" />
+                  <span>World Map</span>
                 </Button>
               )}
               <Button
@@ -598,21 +592,6 @@ export function GameUI() {
         </div>
       </div>
 
-      {/* Prominent travel CTA — guides the player to open the World Map
-          after they finish making choices in the current scene. */}
-      {worldMapUnlocked && state.gamePhase === 'gameplay' && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto">
-          <Button
-            variant="dialogue"
-            size="lg"
-            onClick={openWorldMap}
-            className="shadow-mystical gap-2 px-6 py-5 text-sm md:text-base font-semibold border border-primary/40 animate-float"
-          >
-            <Map className="w-5 h-5" />
-            Open World Map
-          </Button>
-        </div>
-      )}
     </>
   );
 }
