@@ -152,6 +152,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const stateAny = action.state as any;
 
+      const incomingWorld = stateAny.worldState as Partial<WorldState> | undefined;
+      const normalizedWorld: WorldState = incomingWorld
+        ? {
+            day: clamp(incomingWorld.day, 1, Number.MAX_SAFE_INTEGER, initialWorldState.day),
+            clockMinutes: clamp(incomingWorld.clockMinutes, 0, 1439, initialWorldState.clockMinutes),
+            weather: (incomingWorld.weather ?? initialWorldState.weather) as Weather,
+            tension: clamp(incomingWorld.tension, 0, 100, initialWorldState.tension),
+          }
+        : initialWorldState;
+
       return {
         ...action.state,
         activeCompanions: unique.slice(0, MAX_ACTIVE_COMPANIONS),
@@ -160,6 +170,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         companionThornApproval: clamp(stateAny.companionThornApproval, -100, 100, 0),
         dialogueLog: Array.isArray(stateAny.dialogueLog) ? stateAny.dialogueLog : [],
         dialogueLogSeq: clamp(stateAny.dialogueLogSeq, 0, Number.MAX_SAFE_INTEGER, 0),
+        worldState: normalizedWorld,
       };
     }
 
