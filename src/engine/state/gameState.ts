@@ -195,6 +195,9 @@ export interface GameState {
   // Quest System (engine-level skeleton)
   quests: QuestState;
 
+  // World ambience (time-of-day, weather, narrative tension)
+  worldState: WorldState;
+
   // Game State
   gameStarted: boolean;
   gamePhase: 'menu' | 'character-creation' | 'gameplay' | 'worldmap' | 'inventory' | 'skills' | 'gameover';
