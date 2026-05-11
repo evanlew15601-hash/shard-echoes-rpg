@@ -468,6 +468,41 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'COMPLETE_QUEST':
       return completeQuest(state, action.questId);
 
+    case 'APPLY_TRAVEL': {
+      const world = state.worldState ?? initialWorldState;
+      const { day, clockMinutes } = advanceTime(world, action.travelMinutes);
+      const nextHp = Math.max(0, Math.min(state.maxHp, state.hp - Math.max(0, action.fatigue)));
+      const died =
+        nextHp === 0 &&
+        state.hp > 0 &&
+        (state.gamePhase === 'gameplay' || state.gamePhase === 'worldmap');
+      return {
+        ...state,
+        hp: nextHp,
+        gamePhase: died ? 'gameover' : state.gamePhase,
+        worldState: {
+          day,
+          clockMinutes,
+          weather: action.weather,
+          tension: clampWorld(world.tension + action.tensionDelta, 0, 100),
+        },
+      };
+    }
+
+    case 'SET_WEATHER':
+      return {
+        ...state,
+        worldState: { ...(state.worldState ?? initialWorldState), weather: action.weather },
+      };
+
+    case 'ADJUST_TENSION': {
+      const world = state.worldState ?? initialWorldState;
+      return {
+        ...state,
+        worldState: { ...world, tension: clampWorld(world.tension + action.value, 0, 100) },
+      };
+    }
+
     default:
       return state;
   }
