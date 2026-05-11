@@ -5,6 +5,7 @@ import { GameProvider, useGame } from '@/components/RPG/GameProvider';
 import { WorldMap } from '@/components/RPG/WorldMap';
 import { initialState, type GameState } from '@/engine/state/gameState';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
+import { getTravelProfile } from '@/engine/world/travelProfiles';
 
 // Pairs of [marker name shown in tooltip, expected destination scene id].
 // Source of truth: mapLocations in WorldMap.tsx.
