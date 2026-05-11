@@ -6,6 +6,9 @@ import { useGame } from './GameProvider';
 import { MapPin, Lock, Star, X, Users, Compass, ArrowLeft } from 'lucide-react';
 import worldMapImage from '@/assets/world-map.jpg';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
+import { TravelConfirmDialog } from './TravelConfirmDialog';
+import { getTravelProfile } from '@/engine/world/travelProfiles';
+import { initialWorldState } from '@/engine/world/worldState';
 
 interface MapLocation {
   id: string;
