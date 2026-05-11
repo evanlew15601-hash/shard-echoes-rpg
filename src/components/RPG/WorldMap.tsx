@@ -442,6 +442,20 @@ export function WorldMap() {
           </div>
         </Card>
       </div>
+
+      {pendingLocation && (
+        <TravelConfirmDialog
+          open={pendingTravelId !== null}
+          destinationId={pendingLocation.id}
+          destinationName={pendingLocation.name}
+          destinationDescription={pendingLocation.description}
+          profile={getTravelProfile(pendingLocation.id)}
+          world={state.worldState ?? initialWorldState}
+          currentHp={state.hp}
+          onConfirm={confirmTravel}
+          onCancel={cancelTravel}
+        />
+      )}
     </div>
   );
 }
