@@ -5,6 +5,13 @@ import {
   MAX_ACTIVE_COMPANIONS,
   isCompanionId,
 } from './gameState';
+import {
+  advanceTime,
+  clamp as clampWorld,
+  initialWorldState,
+  type Weather,
+  type WorldState,
+} from '@/engine/world/worldState';
 import { applyConsequences } from '@/engine/narrative/consequences';
 import {
   startQuest,
