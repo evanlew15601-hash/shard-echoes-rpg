@@ -72,7 +72,16 @@ export type GameAction =
   | { type: 'CLEAR_DIALOGUE_LOG' }
   | { type: 'START_QUEST'; questId: string; initialStageId?: string | null }
   | { type: 'ADVANCE_QUEST_STAGE'; questId: string; stageId: string }
-  | { type: 'COMPLETE_QUEST'; questId: string };
+  | { type: 'COMPLETE_QUEST'; questId: string }
+  | {
+      type: 'APPLY_TRAVEL';
+      travelMinutes: number;
+      fatigue: number;
+      weather: Weather;
+      tensionDelta: number;
+    }
+  | { type: 'SET_WEATHER'; weather: Weather }
+  | { type: 'ADJUST_TENSION'; value: number };
 
 function appendDialogueLog(state: GameState, entries: DialogueLogEntryInput[]): GameState {
   if (entries.length === 0) return state;
