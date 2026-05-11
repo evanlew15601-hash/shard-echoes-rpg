@@ -287,6 +287,7 @@ export const initialState: GameState = {
   // Game State
   gameStarted: false,
   gamePhase: 'menu',
+  worldState: initialWorldState,
 };
 
 // Helper functions for common operations
