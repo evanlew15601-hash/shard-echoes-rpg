@@ -28,7 +28,7 @@ function makeSeededState(): GameState {
     gameStarted: true,
     gamePhase: 'worldmap',
     // Park the player somewhere that is NOT the destination so we can detect movement.
-    currentScene: 'thornwall-village',
+    currentScene: '__test_origin__',
     unlockedScenes: TRAVEL_CASES.map((c) => c.sceneId),
     storyFlags: {
       ...initialState.storyFlags,
