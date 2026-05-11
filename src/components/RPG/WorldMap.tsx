@@ -197,14 +197,39 @@ export function WorldMap() {
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
   };
 
-  const travelToLocation = (locationId: string) => {
+  const [pendingTravelId, setPendingTravelId] = React.useState<string | null>(null);
+
+  const requestTravel = (locationId: string) => {
     const location = mapLocations.find((item) => item.id === locationId);
     if (!location || !isLocationUnlocked(location)) return;
     if (!isImplementedScene(locationId)) return;
+    if (locationId === state.currentScene) return;
+    setPendingTravelId(locationId);
+  };
+
+  const cancelTravel = () => setPendingTravelId(null);
+
+  const confirmTravel = () => {
+    const locationId = pendingTravelId;
+    if (!locationId) return;
+    const profile = getTravelProfile(locationId);
+    dispatch({
+      type: 'APPLY_TRAVEL',
+      travelMinutes: profile.travelMinutes,
+      fatigue: profile.fatigue,
+      weather: profile.weatherBias[0] ?? 'clear',
+      tensionDelta: profile.tensionDelta,
+    });
     dispatch({ type: 'UNLOCK_SCENE', scene: locationId });
     dispatch({ type: 'SET_SCENE', scene: locationId });
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
+    setPendingTravelId(null);
   };
+
+  const pendingLocation =
+    pendingTravelId != null
+      ? mapLocations.find((item) => item.id === pendingTravelId) ?? null
+      : null;
 
   const getLocationIcon = (type: MapLocation['type']) => {
     switch (type) {
