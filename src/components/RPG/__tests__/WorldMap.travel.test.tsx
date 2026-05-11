@@ -5,6 +5,7 @@ import { GameProvider, useGame } from '@/components/RPG/GameProvider';
 import { WorldMap } from '@/components/RPG/WorldMap';
 import { initialState, type GameState } from '@/engine/state/gameState';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
+import { getTravelProfile } from '@/engine/world/travelProfiles';
 
 // Pairs of [marker name shown in tooltip, expected destination scene id].
 // Source of truth: mapLocations in WorldMap.tsx.
@@ -106,19 +107,64 @@ describe('WorldMap travel transitions', () => {
   });
 
   for (const c of TRAVEL_CASES) {
-    it(`travels to ${c.sceneId} via "${c.name}" marker and resumes gameplay`, () => {
+    it(`opens travel confirm and travels to ${c.sceneId} via "${c.name}" marker`, async () => {
       renderWorldMap();
       // Sanity: state was seeded.
       expect(captured.state.gamePhase).toBe('worldmap');
       expect(captured.state.currentScene).not.toBe(c.sceneId);
 
+      const profile = getTravelProfile(c.sceneId);
+      const beforeWorld = captured.state.worldState!;
+      const beforeHp = captured.state.hp;
+
       clickMarker(c.name);
 
+      // Confirmation modal should appear, but state should NOT change yet.
+      const confirmBtn = await screen.findByRole('button', { name: /confirm travel/i });
+      expect(captured.state.currentScene).not.toBe(c.sceneId);
+      expect(captured.state.gamePhase).toBe('worldmap');
+
+      act(() => {
+        fireEvent.click(confirmBtn);
+      });
+
+      // Scene transition.
       expect(captured.state.currentScene).toBe(c.sceneId);
       expect(captured.state.gamePhase).toBe('gameplay');
       expect(captured.state.unlockedScenes).toContain(c.sceneId);
+
+      // Travel-time effects applied.
+      const afterWorld = captured.state.worldState!;
+      const expectedTotal = beforeWorld.clockMinutes + profile.travelMinutes;
+      expect(afterWorld.clockMinutes).toBe(expectedTotal % 1440);
+      expect(afterWorld.day).toBe(beforeWorld.day + Math.floor(expectedTotal / 1440));
+      expect(afterWorld.weather).toBe(profile.weatherBias[0] ?? 'clear');
+      expect(afterWorld.tension).toBe(
+        Math.max(0, Math.min(100, beforeWorld.tension + profile.tensionDelta)),
+      );
+      expect(captured.state.hp).toBe(Math.max(0, beforeHp - profile.fatigue));
     });
   }
+
+  it('cancel button leaves world state and currentScene untouched', async () => {
+    renderWorldMap();
+    const before = {
+      currentScene: captured.state.currentScene,
+      worldState: captured.state.worldState,
+      hp: captured.state.hp,
+    };
+
+    clickMarker('Thornwall Village');
+    const cancelBtn = await screen.findByRole('button', { name: /^cancel$/i });
+    act(() => {
+      fireEvent.click(cancelBtn);
+    });
+
+    expect(captured.state.currentScene).toBe(before.currentScene);
+    expect(captured.state.worldState).toEqual(before.worldState);
+    expect(captured.state.hp).toBe(before.hp);
+    expect(captured.state.gamePhase).toBe('worldmap');
+  });
 
   it('"Back to Scene" button closes map without changing currentScene', () => {
     renderWorldMap();

@@ -6,6 +6,9 @@ import { useGame } from './GameProvider';
 import { MapPin, Lock, Star, X, Users, Compass, ArrowLeft } from 'lucide-react';
 import worldMapImage from '@/assets/world-map.jpg';
 import { getEmbervaleSceneComponent } from '@/game-content/embervale/scenes/registry';
+import { TravelConfirmDialog } from './TravelConfirmDialog';
+import { getTravelProfile } from '@/engine/world/travelProfiles';
+import { initialWorldState } from '@/engine/world/worldState';
 
 interface MapLocation {
   id: string;
@@ -194,14 +197,39 @@ export function WorldMap() {
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
   };
 
-  const travelToLocation = (locationId: string) => {
+  const [pendingTravelId, setPendingTravelId] = React.useState<string | null>(null);
+
+  const requestTravel = (locationId: string) => {
     const location = mapLocations.find((item) => item.id === locationId);
     if (!location || !isLocationUnlocked(location)) return;
     if (!isImplementedScene(locationId)) return;
+    if (locationId === state.currentScene) return;
+    setPendingTravelId(locationId);
+  };
+
+  const cancelTravel = () => setPendingTravelId(null);
+
+  const confirmTravel = () => {
+    const locationId = pendingTravelId;
+    if (!locationId) return;
+    const profile = getTravelProfile(locationId);
+    dispatch({
+      type: 'APPLY_TRAVEL',
+      travelMinutes: profile.travelMinutes,
+      fatigue: profile.fatigue,
+      weather: profile.weatherBias[0] ?? 'clear',
+      tensionDelta: profile.tensionDelta,
+    });
     dispatch({ type: 'UNLOCK_SCENE', scene: locationId });
     dispatch({ type: 'SET_SCENE', scene: locationId });
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
+    setPendingTravelId(null);
   };
+
+  const pendingLocation =
+    pendingTravelId != null
+      ? mapLocations.find((item) => item.id === pendingTravelId) ?? null
+      : null;
 
   const getLocationIcon = (type: MapLocation['type']) => {
     switch (type) {
@@ -305,7 +333,7 @@ export function WorldMap() {
                   left: `${location.position.x}%`,
                   top: `${location.position.y}%`,
                 }}
-                onClick={() => isClickable && travelToLocation(location.id)}
+                onClick={() => isClickable && requestTravel(location.id)}
                 disabled={!isClickable}
               >
                 {/* Location Pin */}
@@ -414,6 +442,20 @@ export function WorldMap() {
           </div>
         </Card>
       </div>
+
+      {pendingLocation && (
+        <TravelConfirmDialog
+          open={pendingTravelId !== null}
+          destinationId={pendingLocation.id}
+          destinationName={pendingLocation.name}
+          destinationDescription={pendingLocation.description}
+          profile={getTravelProfile(pendingLocation.id)}
+          world={state.worldState ?? initialWorldState}
+          currentHp={state.hp}
+          onConfirm={confirmTravel}
+          onCancel={cancelTravel}
+        />
+      )}
     </div>
   );
 }

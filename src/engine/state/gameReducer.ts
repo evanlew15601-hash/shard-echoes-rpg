@@ -5,6 +5,13 @@ import {
   MAX_ACTIVE_COMPANIONS,
   isCompanionId,
 } from './gameState';
+import {
+  advanceTime,
+  clamp as clampWorld,
+  initialWorldState,
+  type Weather,
+  type WorldState,
+} from '@/engine/world/worldState';
 import { applyConsequences } from '@/engine/narrative/consequences';
 import {
   startQuest,
@@ -65,7 +72,16 @@ export type GameAction =
   | { type: 'CLEAR_DIALOGUE_LOG' }
   | { type: 'START_QUEST'; questId: string; initialStageId?: string | null }
   | { type: 'ADVANCE_QUEST_STAGE'; questId: string; stageId: string }
-  | { type: 'COMPLETE_QUEST'; questId: string };
+  | { type: 'COMPLETE_QUEST'; questId: string }
+  | {
+      type: 'APPLY_TRAVEL';
+      travelMinutes: number;
+      fatigue: number;
+      weather: Weather;
+      tensionDelta: number;
+    }
+  | { type: 'SET_WEATHER'; weather: Weather }
+  | { type: 'ADJUST_TENSION'; value: number };
 
 function appendDialogueLog(state: GameState, entries: DialogueLogEntryInput[]): GameState {
   if (entries.length === 0) return state;
@@ -136,6 +152,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const stateAny = action.state as any;
 
+      const incomingWorld = stateAny.worldState as Partial<WorldState> | undefined;
+      const normalizedWorld: WorldState = incomingWorld
+        ? {
+            day: clamp(incomingWorld.day, 1, Number.MAX_SAFE_INTEGER, initialWorldState.day),
+            clockMinutes: clamp(incomingWorld.clockMinutes, 0, 1439, initialWorldState.clockMinutes),
+            weather: (incomingWorld.weather ?? initialWorldState.weather) as Weather,
+            tension: clamp(incomingWorld.tension, 0, 100, initialWorldState.tension),
+          }
+        : initialWorldState;
+
       return {
         ...action.state,
         activeCompanions: unique.slice(0, MAX_ACTIVE_COMPANIONS),
@@ -144,6 +170,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         companionThornApproval: clamp(stateAny.companionThornApproval, -100, 100, 0),
         dialogueLog: Array.isArray(stateAny.dialogueLog) ? stateAny.dialogueLog : [],
         dialogueLogSeq: clamp(stateAny.dialogueLogSeq, 0, Number.MAX_SAFE_INTEGER, 0),
+        worldState: normalizedWorld,
       };
     }
 
@@ -440,6 +467,41 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'COMPLETE_QUEST':
       return completeQuest(state, action.questId);
+
+    case 'APPLY_TRAVEL': {
+      const world = state.worldState ?? initialWorldState;
+      const { day, clockMinutes } = advanceTime(world, action.travelMinutes);
+      const nextHp = Math.max(0, Math.min(state.maxHp, state.hp - Math.max(0, action.fatigue)));
+      const died =
+        nextHp === 0 &&
+        state.hp > 0 &&
+        (state.gamePhase === 'gameplay' || state.gamePhase === 'worldmap');
+      return {
+        ...state,
+        hp: nextHp,
+        gamePhase: died ? 'gameover' : state.gamePhase,
+        worldState: {
+          day,
+          clockMinutes,
+          weather: action.weather,
+          tension: clampWorld(world.tension + action.tensionDelta, 0, 100),
+        },
+      };
+    }
+
+    case 'SET_WEATHER':
+      return {
+        ...state,
+        worldState: { ...(state.worldState ?? initialWorldState), weather: action.weather },
+      };
+
+    case 'ADJUST_TENSION': {
+      const world = state.worldState ?? initialWorldState;
+      return {
+        ...state,
+        worldState: { ...world, tension: clampWorld(world.tension + action.value, 0, 100) },
+      };
+    }
 
     default:
       return state;
