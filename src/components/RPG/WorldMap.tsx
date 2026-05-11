@@ -333,7 +333,7 @@ export function WorldMap() {
                   left: `${location.position.x}%`,
                   top: `${location.position.y}%`,
                 }}
-                onClick={() => isClickable && travelToLocation(location.id)}
+                onClick={() => isClickable && requestTravel(location.id)}
                 disabled={!isClickable}
               >
                 {/* Location Pin */}
