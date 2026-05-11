@@ -1,6 +1,8 @@
 // Core RPG game state types and initial values.
 // Extracted from GameProvider so the engine can own the authoritative model.
 
+import { initialWorldState, type WorldState } from '@/engine/world/worldState';
+export type { WorldState } from '@/engine/world/worldState';
 export interface Equipment {
   id: string;
   name: string;
