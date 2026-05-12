@@ -368,11 +368,6 @@ export function SkillTraining() {
               !(state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true),
           },
           {
-            id: '__fallback_thornwall',
-            text: 'Return to Thornwall Charter Station.',
-            type: 'default' as const,
-          },
-          {
             id: '__fallback_menu',
             text: 'Return to the main menu.',
             type: 'default' as const,
