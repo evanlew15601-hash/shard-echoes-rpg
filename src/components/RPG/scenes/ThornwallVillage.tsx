@@ -68,13 +68,15 @@ export function ThornwallVillage() {
           setScenePhase('guard-post');
         } else if (choiceId === 'ask-rumors') {
           setScenePhase('rumors');
-        } else if (choiceId === 'visit-training') {
+        } else if (choiceId === 'mark-training') {
+          // Reveal the location on the map. The player travels via the World Map.
           dispatch({ type: 'UNLOCK_SCENE', scene: 'skill-training' });
-          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
-        } else if (choiceId === 'travel-woundroot') {
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
+        } else if (choiceId === 'mark-woundroot') {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'the-woundroot' });
-          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
-        } else if (choiceId === 'start-village-quest') {
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'knownWoundrootLocation', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
+        } else if (choiceId === 'mark-village-quest') {
           const questAlreadyComplete =
             state.storyFlags.villageQuestComplete === true ||
             state.storyFlags['village-quest-completed'] === true ||
@@ -82,7 +84,7 @@ export function ThornwallVillage() {
 
           if (!questAlreadyComplete) {
             dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });
-            dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+            dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
           }
         } else if (choiceId === 'open-world-map') {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
