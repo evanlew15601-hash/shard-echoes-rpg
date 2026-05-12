@@ -56,18 +56,20 @@ export function PrologueAwakening() {
           dispatch({ type: 'SET_MAIN_QUEST_PATH', path: 'scaledchoir' });
         }
         
-        // Always unlock the next main area
+        // Always travel directly to Thornwall — the world map is not yet
+        // available during the prologue.
         dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
         dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
-        dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+        dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+        dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
         break;
 
       case 'departure':
         if (choiceId === 'head-to-village') {
-          // You chose to ignore the cries, but the valley still pulls you toward Thornwall
           dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
           dispatch({ type: 'COMPLETE_SCENE', scene: 'prologue-awakening' });
-          dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+          dispatch({ type: 'SET_SCENE', scene: 'thornwall-village' });
+          dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
         }
         break;
     }

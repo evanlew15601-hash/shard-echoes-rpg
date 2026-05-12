@@ -85,7 +85,17 @@ export function GameUI() {
       ? 'hud-theme-voidwalker'
       : '';
 
-  const canOpenWorldMap = state.gamePhase === 'gameplay';
+  // The world map only becomes available once the player reaches Thornwall.
+  // Before that (e.g. during the prologue), travel is purely narrative.
+  const worldMapAvailable =
+    state.storyFlags.worldMapUnlocked === true ||
+    state.storyFlags['tutorial-completed'] === true ||
+    state.storyFlags.tutorialCompleted === true ||
+    state.storyFlags.registeredAtThornwall === true ||
+    state.unlockedScenes.includes('thornwall-village') ||
+    state.completedScenes.includes('thornwall-village') ||
+    state.currentScene === 'thornwall-village';
+  const canOpenWorldMap = state.gamePhase === 'gameplay' && worldMapAvailable;
 
   const companionChatAvailable =
     state.gamePhase === 'gameplay' &&
