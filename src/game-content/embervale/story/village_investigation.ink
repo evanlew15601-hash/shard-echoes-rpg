@@ -53,7 +53,7 @@ If Aldara wants this to matter, you’ll need at least **two** pieces of evidenc
 * [Return to Aldara with evidence that agrees.] # choiceId:vi_return_with_evidence # req:flag.villageQuestEvidenceCount>=2 # do:quest.village-investigation=advance:discovery
   -> discovery
 
-* [Return to Thornwall’s main hall.] # choiceId:vi_back_to_thornwall # nextScene:thornwall-village
+* [Step away and open your map of Thornwall Valley.] # choiceId:vi_back_to_thornwall # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === discovery ===
