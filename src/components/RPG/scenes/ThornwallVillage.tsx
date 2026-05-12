@@ -52,9 +52,12 @@ export function ThornwallVillage() {
       case 'arrival':
         if (choiceId === 'enter-village') {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+          // Reaching Thornwall is what unlocks fast-travel via the world map.
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
           setScenePhase('exploration');
         } else if (choiceId === 'inspect-gates') {
           dispatch({ type: 'ADJUST_SKILL', skill: 'insight', value: 5 });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'worldMapUnlocked', value: true });
           setScenePhase('exploration');
         }
         break;
