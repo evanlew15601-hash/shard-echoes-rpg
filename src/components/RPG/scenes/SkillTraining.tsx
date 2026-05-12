@@ -163,7 +163,7 @@ export function SkillTraining() {
           })).concat([
             {
               id: 'return-village',
-              text: 'Return to the village.',
+              text: 'Open the world map.',
               type: 'default' as const
             }
           ])
