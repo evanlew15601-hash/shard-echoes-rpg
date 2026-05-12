@@ -39,7 +39,7 @@ When he notices you, he lifts his chin—acknowledgment first, gratitude second.
 * [Tell him you’re not interested in politics. You just want the road to behave again.] # choiceId:ck_no_politics # do:morality+1
   -> kael_no_politics
 
-* [Leave him to his rest and return to Thornwall’s main hall.] # choiceId:ck_back_to_thornwall # nextScene:thornwall-village
+* [Leave him to his rest. Open your map.] # choiceId:ck_back_to_thornwall # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === kael_after ===
@@ -138,5 +138,5 @@ A crude sketch of Thornwall’s valley routes. Two marks are circled.
 
 "If you get a chance," Kael says, "find out which of those routes the ward-lattice forgot first. That’ll tell us who’s lying about the Echo."
 
-* [Take the sketch and return to Thornwall’s main hall.] # choiceId:ck_take_sketch # do:flag.kaelGaveRouteSketch=true # do:codex.concord-hall=true # nextScene:thornwall-village
+* [Take the sketch and open your map.] # choiceId:ck_take_sketch # do:flag.kaelGaveRouteSketch=true # do:codex.concord-hall=true # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
