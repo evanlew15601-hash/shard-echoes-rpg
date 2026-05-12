@@ -215,7 +215,7 @@ export function SkillTraining() {
           choices: [
             {
               id: 'return-village',
-              text: 'Return to the village with new skills.',
+              text: 'Open the world map.',
               type: 'default' as const
             }
           ]
