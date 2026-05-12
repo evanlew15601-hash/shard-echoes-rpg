@@ -30,7 +30,7 @@ She doesn’t offer a handshake. She offers a ledger slate—empty, waiting.
 * [Ask what the charter station will pay for admissible proof.] # choiceId:vi_negotiate # do:skill.charm+1 # do:flag.negotiatedPayment=true # do:quest.village-investigation=start:investigation
   -> investigation
 
-* [Decline. You’re not here to become Thornwall’s instrument.] # choiceId:vi_decline # do:morality-1 # nextScene:thornwall-village
+* [Decline. Open your map and choose where to go instead.] # choiceId:vi_decline # do:morality-1 # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === investigation ===
