@@ -32,7 +32,7 @@ She doesn’t threaten you. She simply exists in a way that makes threat unneces
 * [Say you’re looking for someone who understands wards.] # choiceId:cl_ask_wards
   -> lyra_wards
 
-* [Leave. Thornwall has enough arguments without starting one with the forest.] # choiceId:cl_leave # nextScene:thornwall-village
+* [Leave the grove and open your map.] # choiceId:cl_leave # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === lyra_receipt ===
@@ -149,7 +149,7 @@ Lyra nods once.
 * [Ask if she’ll walk back with you—just to talk.] # choiceId:cl_invite_walk # do:companion.lyra=join # do:flag.lyraJoined=true
   -> lyra_joined
 
-* [Thank her and return to Thornwall.] # choiceId:cl_return_without_join # nextScene:thornwall-village
+* [Thank her and open your map to head back.] # choiceId:cl_return_without_join # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === lyra_offer ===
@@ -165,7 +165,7 @@ Lyra stands.
 * [Ask her to travel with you.] # choiceId:cl_ask_join # do:companion.lyra=join # do:flag.lyraJoined=true # do:approval.lyra+3
   -> lyra_joined
 
-* [Say you work alone—for now.] # choiceId:cl_decline_join # do:flag.lyraDeclined=true # nextScene:thornwall-village
+* [Say you work alone—for now. Open your map.] # choiceId:cl_decline_join # do:flag.lyraDeclined=true # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === lyra_joined ===
@@ -175,5 +175,5 @@ Lyra doesn’t smile. She simply steps into place at your side, like a shadow re
 
 "We go back through the gate," she says. "I want to see who watches you when they think you’re not looking." 
 
-* [Return to Thornwall with Lyra.] # choiceId:cl_return_with_lyra # do:codex.verdant-court=true # nextScene:thornwall-village
+* [Set out with Lyra. Open your map.] # choiceId:cl_return_with_lyra # do:codex.verdant-court=true # do:scene.thornwall-village=true # nextScene:worldmap
   -> END

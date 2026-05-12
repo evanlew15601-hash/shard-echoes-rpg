@@ -101,7 +101,7 @@ Lyra scans the ruined battlements with a scout's eye. "Too many blind spots," sh
         },
         {
           id: 'return-village',
-          text: 'Leave the ruins for now and return to Thornwall Village.',
+          text: 'Leave the ruins. Open the world map.',
           type: 'default'
         }
       ],
@@ -264,7 +264,7 @@ The flames seem to burn brighter as you prepare to leave, as if acknowledging yo
       choices: [
         {
           id: 'continue',
-          text: 'Leave the Emberforge Ruins and return to Thornwall Village.',
+          text: 'Leave the Emberforge Ruins. Open the world map.',
           type: 'default'
         }
       ],

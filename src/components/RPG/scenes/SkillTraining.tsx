@@ -163,7 +163,7 @@ export function SkillTraining() {
           })).concat([
             {
               id: 'return-village',
-              text: 'Return to the village.',
+              text: 'Open the world map.',
               type: 'default' as const
             }
           ])
@@ -215,7 +215,7 @@ export function SkillTraining() {
           choices: [
             {
               id: 'return-village',
-              text: 'Return to the village with new skills.',
+              text: 'Open the world map.',
               type: 'default' as const
             }
           ]
@@ -366,11 +366,6 @@ export function SkillTraining() {
             type: 'default' as const,
             disabled:
               !(state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true),
-          },
-          {
-            id: '__fallback_thornwall',
-            text: 'Return to Thornwall Charter Station.',
-            type: 'default' as const,
           },
           {
             id: '__fallback_menu',

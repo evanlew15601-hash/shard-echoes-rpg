@@ -33,7 +33,7 @@ Ink lines. Old routes. Notes in the margins—some in a hand you don’t recogni
 * [Ask what rumors Meren is afraid to write down.] # choiceId:te_ask_rumors # do:skill.insight+1
   -> te_rumors
 
-* [Return inside. You’re not ready to leave Thornwall yet.] # choiceId:te_return # nextScene:thornwall-village
+* [Step away from the gate. Open your map.] # choiceId:te_return # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === te_departure ===

@@ -67,22 +67,22 @@ Thornwall offers you choices the way it offers everyone: with rules attached.
 * [Circle the well and listen to the rumor-litanies.] # choiceId:tw_hub_rumors # do:flag.heardThornwallRumors=true # do:flag.heardWoundrootRumors=true
   -> rumors
 
-* [Offer help investigating the recent ward-touched attacks along the northern road.] # choiceId:tw_hub_offer_help # req:flag.villageQuestComplete!=true # nextScene:village-quest
-  -> END
+* [Offer to investigate the ward-touched attacks. Mark the northern road on your map.] # choiceId:tw_hub_offer_help # req:flag.villageQuestComplete!=true # req:flag.villageQuestAccepted!=true # do:flag.villageQuestAccepted=true # do:flag.worldMapUnlocked=true # do:scene.village-quest=true
+  -> hub_after_registry
 
-* [Head to the training yard. If the road is changing, your body must keep up.] # choiceId:tw_hub_training # nextScene:skill-training
-  -> END
+* [Decide your body must keep up with the road. Mark the training yard on your map.] # choiceId:tw_hub_training # req:flag.trainingMarked!=true # do:flag.trainingMarked=true # do:flag.worldMapUnlocked=true # do:scene.skill-training=true
+  -> hub_after_registry
 
-* [Check on Kael at the inn’s back tables.] # choiceId:tw_hub_companion_kael # req:flag.kaelJoined=true # nextScene:companion-kael
-  -> END
+* [Resolve to check on Kael. Mark the Weathered Stag on your map.] # choiceId:tw_hub_companion_kael # req:flag.kaelJoined=true # req:flag.kaelMarked!=true # do:flag.kaelMarked=true # do:flag.worldMapUnlocked=true # do:scene.companion-kael=true
+  -> hub_after_registry
 
-* [Follow a forest watcher beyond the palisade.] # choiceId:tw_hub_companion_lyra # req:flag.heardThornwallRumors=true # nextScene:companion-lyra
-  -> END
+* [Resolve to follow the forest watcher. Mark the grove beyond the palisade on your map.] # choiceId:tw_hub_companion_lyra # req:flag.heardThornwallRumors=true # req:flag.lyraMarked!=true # do:flag.lyraMarked=true # do:flag.worldMapUnlocked=true # do:scene.companion-lyra=true
+  -> hub_after_registry
 
-* [Consult a map of Thornwall Valley.] # choiceId:tw_hub_worldmap # req:flag.worldMapUnlocked=true # nextScene:worldmap
-  -> END
+* [Mark the Woundroot Fortress on your map.] # choiceId:tw_hub_woundroot # req:flag.knownWoundrootLocation=true # req:flag.woundrootMarked!=true # do:flag.woundrootMarked=true # do:flag.worldMapUnlocked=true # do:scene.the-woundroot=true
+  -> hub_after_registry
 
-* [Travel up the valley toward the Woundroot Fortress.] # choiceId:tw_hub_woundroot # req:flag.knownWoundrootLocation=true # nextScene:the-woundroot
+* [Open your map of Thornwall Valley to travel.] # choiceId:tw_hub_worldmap # req:flag.worldMapUnlocked=true # nextScene:worldmap
   -> END
 
 === inn ===

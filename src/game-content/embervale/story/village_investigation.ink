@@ -30,7 +30,7 @@ She doesn’t offer a handshake. She offers a ledger slate—empty, waiting.
 * [Ask what the charter station will pay for admissible proof.] # choiceId:vi_negotiate # do:skill.charm+1 # do:flag.negotiatedPayment=true # do:quest.village-investigation=start:investigation
   -> investigation
 
-* [Decline. You’re not here to become Thornwall’s instrument.] # choiceId:vi_decline # do:morality-1 # nextScene:thornwall-village
+* [Decline. Open your map and choose where to go instead.] # choiceId:vi_decline # do:morality-1 # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === investigation ===
@@ -53,7 +53,7 @@ If Aldara wants this to matter, you’ll need at least **two** pieces of evidenc
 * [Return to Aldara with evidence that agrees.] # choiceId:vi_return_with_evidence # req:flag.villageQuestEvidenceCount>=2 # do:quest.village-investigation=advance:discovery
   -> discovery
 
-* [Return to Thornwall’s main hall.] # choiceId:vi_back_to_thornwall # nextScene:thornwall-village
+* [Step away and open your map of Thornwall Valley.] # choiceId:vi_back_to_thornwall # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
 
 === discovery ===
@@ -114,5 +114,5 @@ She slides a stamped chit across the table.
 
 "Your receipt," she says. "Not for being brave. For making Thornwall more governable than it deserves to be." 
 
-* [Take the receipt and prepare to leave Thornwall.] # choiceId:vi_depart # do:flag.villageQuestComplete=true # do:flag.village-quest-completed=true # do:skillPoints+3 # do:quest.village-investigation=complete # nextScene:tutorial-ending
+* [Take the receipt and open your map to choose what comes next.] # choiceId:vi_depart # do:flag.villageQuestComplete=true # do:flag.village-quest-completed=true # do:skillPoints+3 # do:quest.village-investigation=complete # do:scene.tutorial-ending=true # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
