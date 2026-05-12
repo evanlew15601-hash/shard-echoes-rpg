@@ -36,7 +36,7 @@ This must be the dwelling of the hermit the villagers spoke of—the one who kno
         },
         {
           id: 'return-village',
-          text: 'Turn back and return to Thornwall Village.',
+          text: 'Turn back. Open the world map.',
           type: 'default'
         }
       ],
