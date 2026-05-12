@@ -252,15 +252,15 @@ export function ThornwallVillage() {
               type: 'default' as const
             },
             {
-              id: 'visit-training',
-              text: 'Mark the village training grounds on your map.',
+              id: 'mark-training',
+              text: 'Note the village training grounds on your map.',
               type: 'default' as const
             },
             ...(canTravelToWoundroot
               ? [
                   {
-                    id: 'travel-woundroot',
-                    text: 'Mark the Woundroot Fortress on your map.',
+                    id: 'mark-woundroot',
+                    text: 'Note the Woundroot Fortress on your map.',
                     type: 'default' as const
                   }
                 ]
@@ -273,8 +273,8 @@ export function ThornwallVillage() {
             ...(!villageQuestComplete
               ? [
                   {
-                    id: 'start-village-quest',
-                    text: 'Mark the northern road investigation on your map.',
+                    id: 'mark-village-quest',
+                    text: 'Note the northern road investigation on your map.',
                     type: 'default' as const
                   }
                 ]
@@ -283,7 +283,7 @@ export function ThornwallVillage() {
               ? [
                   {
                     id: 'open-world-map',
-                    text: 'Consult your map of Thornwall Valley.',
+                    text: 'Open your map of Thornwall Valley to travel.',
                     type: 'default' as const
                   }
                 ]
