@@ -534,8 +534,8 @@ export function TheWoundroot() {
         text={sceneContent.text}
         choices={sceneContent.choices.length > 0 ? sceneContent.choices : [
           {
-            id: '__fallback_thornwall',
-            text: 'Return to Thornwall Charter Station.',
+            id: '__fallback_worldmap',
+            text: 'Open the world map.',
             type: 'default' as const,
           },
           {
@@ -550,7 +550,7 @@ export function TheWoundroot() {
             dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
             return;
           }
-          if (choiceId === '__fallback_thornwall') {
+          if (choiceId === '__fallback_worldmap') {
             dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
             dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
             return;
