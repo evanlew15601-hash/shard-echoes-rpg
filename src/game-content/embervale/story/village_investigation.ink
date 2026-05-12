@@ -114,5 +114,5 @@ She slides a stamped chit across the table.
 
 "Your receipt," she says. "Not for being brave. For making Thornwall more governable than it deserves to be." 
 
-* [Take the receipt and prepare to leave Thornwall.] # choiceId:vi_depart # do:flag.villageQuestComplete=true # do:flag.village-quest-completed=true # do:skillPoints+3 # do:quest.village-investigation=complete # nextScene:tutorial-ending
+* [Take the receipt and open your map to choose what comes next.] # choiceId:vi_depart # do:flag.villageQuestComplete=true # do:flag.village-quest-completed=true # do:skillPoints+3 # do:quest.village-investigation=complete # do:scene.tutorial-ending=true # do:scene.thornwall-village=true # nextScene:worldmap
   -> END
