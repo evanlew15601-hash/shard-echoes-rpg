@@ -12,6 +12,9 @@ async function getCompiler(): Promise<any> {
 export type InkStoryId =
   | 'embervale_main'
   | 'thornwall_hub'
+  | 'thornwall_inn'
+  | 'thornwall_forge'
+  | 'thornwall_gatewatch'
   | 'companion_kael'
   | 'companion_lyra'
   | 'village_investigation'
@@ -22,6 +25,9 @@ export type InkStoryId =
 const storySourceImports: Record<InkStoryId, () => Promise<string>> = {
   embervale_main: () => import('@/game-content/embervale/story/embervale_main.ink?raw').then((m) => m.default),
   thornwall_hub: () => import('@/game-content/embervale/story/thornwall_hub.ink?raw').then((m) => m.default),
+  thornwall_inn: () => import('@/game-content/embervale/story/thornwall_inn.ink?raw').then((m) => m.default),
+  thornwall_forge: () => import('@/game-content/embervale/story/thornwall_forge.ink?raw').then((m) => m.default),
+  thornwall_gatewatch: () => import('@/game-content/embervale/story/thornwall_gatewatch.ink?raw').then((m) => m.default),
   companion_kael: () => import('@/game-content/embervale/story/companion_kael.ink?raw').then((m) => m.default),
   companion_lyra: () => import('@/game-content/embervale/story/companion_lyra.ink?raw').then((m) => m.default),
   village_investigation: () => import('@/game-content/embervale/story/village_investigation.ink?raw').then((m) => m.default),

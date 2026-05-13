@@ -62,6 +62,21 @@ const CompanionLyraYaml: React.ComponentType = () =>
     sceneId: sceneIds.COMPANION_LYRA,
   });
 
+const ThornwallInnYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.THORNWALL_INN,
+  });
+
+const ThornwallForgeYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.THORNWALL_FORGE,
+  });
+
+const ThornwallGatewatchYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.THORNWALL_GATEWATCH,
+  });
+
 export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   // YAML-driven scenes
   [sceneIds.PROLOGUE_AWAKENING]: PrologueAwakeningYaml,
@@ -74,6 +89,9 @@ export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   [sceneIds.ACT1_CROSSROADS]: Act1CrossroadsYaml,
   [sceneIds.COMPANION_KAEL]: CompanionKaelYaml,
   [sceneIds.COMPANION_LYRA]: CompanionLyraYaml,
+  [sceneIds.THORNWALL_INN]: ThornwallInnYaml,
+  [sceneIds.THORNWALL_FORGE]: ThornwallForgeYaml,
+  [sceneIds.THORNWALL_GATEWATCH]: ThornwallGatewatchYaml,
 
   // Existing TSX scenes that are not yet migrated to YAML
   [sceneIds.THE_WOUNDROOT]: TheWoundroot,

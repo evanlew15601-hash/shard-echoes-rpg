@@ -91,6 +91,57 @@ scenes:
       storyId: companion_lyra
       start: start
 
+  - id: thornwall-inn
+    config:
+      title: The Weathered Stag
+      backgroundImage: thornwall-village
+      atmosphereType: peaceful
+      description: >
+        A crowded inn where rumors and receipts trade hands faster than coin.
+      lore: >
+        The Stag is the kind of room where everyone agrees the knives stay sheathed — most nights.
+      statusIndicators:
+        - label: Rumor
+          color: bg-primary
+          animation: animate-glow-pulse
+    ink:
+      storyId: thornwall_inn
+      start: start
+
+  - id: thornwall-forge
+    config:
+      title: Emberlight Forge
+      backgroundImage: thornwall-village
+      atmosphereType: peaceful
+      description: >
+        Bronson’s forge — honest steel and the cost of keeping it that way.
+      lore: >
+        After the Echo, even hinges and wheels are political; the smith fixes what the Concord forgets.
+      statusIndicators:
+        - label: Trade
+          color: bg-primary
+          animation: ''
+    ink:
+      storyId: thornwall_forge
+      start: start
+
+  - id: thornwall-gatewatch
+    config:
+      title: Thornwall Gate Watch
+      backgroundImage: thornwall-village
+      atmosphereType: peaceful
+      description: >
+        The guard post by the palisade gate, where the Emberguard rations both passage and information.
+      lore: >
+        Charter says they don’t seize without cause. Crisis says everything is cause.
+      statusIndicators:
+        - label: Watch
+          color: bg-accent
+          animation: ''
+    ink:
+      storyId: thornwall_gatewatch
+      start: start
+
   - id: village-quest
     config:
       title: Village Investigation

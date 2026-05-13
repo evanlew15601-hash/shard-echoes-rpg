@@ -55,6 +55,30 @@ const mapLocations: MapLocation[] = [
     position: { x: 50, y: 50 },
     type: 'main',
   },
+  {
+    id: 'thornwall-inn',
+    name: 'The Weathered Stag',
+    description: 'Thornwall’s inn. Drinks, beds, and rumors from anyone willing to trade for them.',
+    position: { x: 46, y: 54 },
+    type: 'side',
+    unlockFlags: ['innMarked', 'registeredAtThornwall'],
+  },
+  {
+    id: 'thornwall-forge',
+    name: 'Emberlight Forge',
+    description: 'Bronson’s forge — repairs, gear, and a hot bar of iron when the world stops making sense.',
+    position: { x: 54, y: 54 },
+    type: 'side',
+    unlockFlags: ['forgeMarked', 'registeredAtThornwall'],
+  },
+  {
+    id: 'thornwall-gatewatch',
+    name: 'Gate Watch Post',
+    description: 'The Emberguard post by the palisade gate. Patrol news, charter politics, and a wary welcome.',
+    position: { x: 50, y: 58 },
+    type: 'faction',
+    unlockFlags: ['gatewatchMarked', 'registeredAtThornwall'],
+  },
 
   // === TRAINING & SIDE ===
   {

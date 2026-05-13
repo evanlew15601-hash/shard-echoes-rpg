@@ -82,6 +82,27 @@ export const travelProfiles: Record<string, TravelProfile> = {
     tensionDelta: 0,
     routeDescription: 'A short walk to the palisade gate.',
   },
+  'thornwall-inn': {
+    travelMinutes: 10,
+    fatigue: 0,
+    weatherBias: ['clear'],
+    tensionDelta: -3,
+    routeDescription: 'Across the square to the Weathered Stag.',
+  },
+  'thornwall-forge': {
+    travelMinutes: 10,
+    fatigue: 0,
+    weatherBias: ['clear'],
+    tensionDelta: -1,
+    routeDescription: 'Past the chain-curtain into the forge’s heat.',
+  },
+  'thornwall-gatewatch': {
+    travelMinutes: 10,
+    fatigue: 0,
+    weatherBias: ['clear'],
+    tensionDelta: 1,
+    routeDescription: 'Up to the gate post, where the watch is waiting.',
+  },
 };
 
 export function getTravelProfile(sceneId: string): TravelProfile {

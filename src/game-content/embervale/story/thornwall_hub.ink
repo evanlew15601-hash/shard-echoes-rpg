@@ -55,14 +55,14 @@ You turn away from the charter desk.
 
 Thornwall offers you choices the way it offers everyone: with rules attached.
 
-* [Head to the Weathered Stag inn and listen for useful names.] # choiceId:tw_hub_inn
-  -> inn
+* [Mark the Weathered Stag inn on your map.] # choiceId:tw_hub_mark_inn # req:flag.innMarked!=true # do:flag.innMarked=true # do:flag.worldMapUnlocked=true # do:scene.thornwall-inn=true
+  -> hub_after_registry
 
-* [Visit the forge: steel, repairs, and the smell of honest labor.] # choiceId:tw_hub_forge
-  -> forge
+* [Mark the Emberlight Forge on your map.] # choiceId:tw_hub_mark_forge # req:flag.forgeMarked!=true # do:flag.forgeMarked=true # do:flag.worldMapUnlocked=true # do:scene.thornwall-forge=true
+  -> hub_after_registry
 
-* [Speak with the gate watch. They look like they haven’t slept since the Echo.] # choiceId:tw_hub_gatewatch
-  -> gatewatch
+* [Mark the gate watch post on your map.] # choiceId:tw_hub_mark_gatewatch # req:flag.gatewatchMarked!=true # do:flag.gatewatchMarked=true # do:flag.worldMapUnlocked=true # do:scene.thornwall-gatewatch=true
+  -> hub_after_registry
 
 * [Circle the well and listen to the rumor-litanies.] # choiceId:tw_hub_rumors # do:flag.heardThornwallRumors=true # do:flag.heardWoundrootRumors=true
   -> rumors
