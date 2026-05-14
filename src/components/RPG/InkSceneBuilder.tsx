@@ -655,6 +655,17 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
     if (resolvedIndex === null || !resolvedParsed || !resolvedChoiceKey) return;
 
+    const nextScene = resolvedParsed.nextScene;
+
+    // worldmap is a game phase overlay; opening it should not advance Ink to a
+    // terminal state (which would look like a dead end when the player closes
+    // the map and returns to this scene). Skip RECORD_CHOICE so the
+    // "Open your map" option remains available on return.
+    if (nextScene === 'worldmap') {
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+      return;
+    }
+
     const hasChosenBefore = state.selectedChoiceIds.includes(resolvedChoiceKey);
 
     if (!hasChosenBefore && resolvedParsed.consequences.length > 0) {
@@ -666,16 +677,6 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
     if (!hasChosenBefore) {
       dispatch({ type: 'RECORD_CHOICE', choiceId: resolvedChoiceKey });
-    }
-
-    const nextScene = resolvedParsed.nextScene;
-
-    // worldmap is a game phase overlay; opening it should not advance Ink to a
-    // terminal state (which would look like a dead end when the player closes
-    // the map and returns to this scene).
-    if (nextScene === 'worldmap') {
-      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
-      return;
     }
 
     // If this choice is an engine-level scene transition, do not advance Ink at
