@@ -188,13 +188,32 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       return String(tag);
     };
 
-    if (Array.isArray(raw)) return raw.map(normalizeTag);
+    if (Array.isArray(raw) && raw.length > 0) return raw.map(normalizeTag);
 
     if (typeof raw === 'string') {
-      return raw
+      const directTags = raw
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean);
+      if (directTags.length > 0) return directTags;
+    }
+
+    // inkjs exposes tags attached to choices only after the choice has been
+    // selected, but our engine must read #choiceId/#do/#nextScene before
+    // advancing. Pull them from the compiled target container instead.
+    const story = storyRef.current as any;
+    const root = story?.mainContentContainer ?? story?._mainContentContainer;
+    const targetPath = choice?.targetPath;
+
+    if (root && targetPath && typeof root.ContentAtPath === 'function') {
+      try {
+        const result = root.ContentAtPath(targetPath);
+        const targetContainer = result?.obj ?? result;
+        const containerTags = extractChoiceTagsFromRuntimeContainer(targetContainer);
+        if (containerTags.length > 0) return containerTags;
+      } catch {
+        // Fall through to no tags; the fallback choice id still keeps UI usable.
+      }
     }
 
     return [];
