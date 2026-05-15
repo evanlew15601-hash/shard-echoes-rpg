@@ -24,6 +24,48 @@ interface InkChoiceMeta {
 }
 
 const INK_STATE_PREFIX = 'INKSTATEv1|';
+const INK_CHOICE_TAG_PREFIXES = [
+  'choiceId:',
+  'req:',
+  'req ',
+  'do:',
+  'do ',
+  'nextScene:',
+  'type:',
+];
+
+function extractChoiceTagsFromRuntimeContainer(container: unknown): string[] {
+  const tags: string[] = [];
+  const seen = new WeakSet<object>();
+
+  const visit = (node: unknown) => {
+    if (!node || typeof node !== 'object') return;
+    if (seen.has(node)) return;
+    seen.add(node);
+
+    const maybeValue = (node as any).value;
+    if (typeof maybeValue === 'string') {
+      const trimmed = maybeValue.trim();
+      if (INK_CHOICE_TAG_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) {
+        tags.push(trimmed);
+      }
+    }
+
+    const content =
+      Array.isArray((node as any)._content)
+        ? (node as any)._content
+        : Array.isArray((node as any).content)
+          ? (node as any).content
+          : [];
+
+    for (const child of content) {
+      visit(child);
+    }
+  };
+
+  visit(container);
+  return tags;
+}
 
 export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   const { state, dispatch } = useGame();
@@ -146,13 +188,32 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       return String(tag);
     };
 
-    if (Array.isArray(raw)) return raw.map(normalizeTag);
+    if (Array.isArray(raw) && raw.length > 0) return raw.map(normalizeTag);
 
     if (typeof raw === 'string') {
-      return raw
+      const directTags = raw
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean);
+      if (directTags.length > 0) return directTags;
+    }
+
+    // inkjs exposes tags attached to choices only after the choice has been
+    // selected, but our engine must read #choiceId/#do/#nextScene before
+    // advancing. Pull them from the compiled target container instead.
+    const story = storyRef.current as any;
+    const root = story?.mainContentContainer ?? story?._mainContentContainer;
+    const targetPath = choice?.targetPath;
+
+    if (root && targetPath && typeof root.ContentAtPath === 'function') {
+      try {
+        const result = root.ContentAtPath(targetPath);
+        const targetContainer = result?.obj ?? result;
+        const containerTags = extractChoiceTagsFromRuntimeContainer(targetContainer);
+        if (containerTags.length > 0) return containerTags;
+      } catch {
+        // Fall through to no tags; the fallback choice id still keeps UI usable.
+      }
     }
 
     return [];
@@ -655,17 +716,6 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
 
     if (resolvedIndex === null || !resolvedParsed || !resolvedChoiceKey) return;
 
-    const nextScene = resolvedParsed.nextScene;
-
-    // worldmap is a game phase overlay; opening it should not advance Ink to a
-    // terminal state (which would look like a dead end when the player closes
-    // the map and returns to this scene). Skip RECORD_CHOICE so the
-    // "Open your map" option remains available on return.
-    if (nextScene === 'worldmap') {
-      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
-      return;
-    }
-
     const hasChosenBefore = state.selectedChoiceIds.includes(resolvedChoiceKey);
 
     if (!hasChosenBefore && resolvedParsed.consequences.length > 0) {
@@ -675,8 +725,22 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
       });
     }
 
-    if (!hasChosenBefore) {
+    const nextScene = resolvedParsed.nextScene;
+    const isPureMapToggle = nextScene === 'worldmap' && resolvedParsed.consequences.length === 0;
+
+    if (!hasChosenBefore && !isPureMapToggle) {
       dispatch({ type: 'RECORD_CHOICE', choiceId: resolvedChoiceKey });
+    }
+
+    // worldmap is a game phase overlay, not an Ink scene. Intercept it before
+    // Ink consumes the choice, but still apply any engine consequences first.
+    if (nextScene === 'worldmap') {
+      if (!isPureMapToggle) {
+        dispatch({ type: 'SET_INK_STORY_STATE', storyId: binding.storyId, stateJson: '' });
+        dispatch({ type: 'COMPLETE_SCENE', scene: sceneDefinition.config.id });
+      }
+      dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+      return;
     }
 
     // If this choice is an engine-level scene transition, do not advance Ink at

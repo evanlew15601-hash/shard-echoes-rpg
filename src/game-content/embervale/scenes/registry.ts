@@ -17,6 +17,11 @@ const PrologueAwakeningYaml: React.ComponentType = () =>
     sceneId: sceneIds.PROLOGUE_AWAKENING,
   });
 
+const CrashSiteReturnYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.CRASH_SITE_RETURN,
+  });
+
 const ThornwallVillageYaml: React.ComponentType = () =>
   React.createElement(EmbervaleYamlScene, {
     sceneId: sceneIds.THORNWALL_VILLAGE,
@@ -80,6 +85,7 @@ const ThornwallGatewatchYaml: React.ComponentType = () =>
 export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   // YAML-driven scenes
   [sceneIds.PROLOGUE_AWAKENING]: PrologueAwakeningYaml,
+  [sceneIds.CRASH_SITE_RETURN]: CrashSiteReturnYaml,
   [sceneIds.THORNWALL_VILLAGE]: ThornwallVillageYaml,
   [sceneIds.VILLAGE_QUEST]: VillageQuestYaml,
   [sceneIds.NORTH_GATE]: NorthGateYaml,

@@ -163,6 +163,7 @@ const mapLocations: MapLocation[] = [
 
 const legacySceneIds = new Set([
   'prologue-awakening',
+  'crash-site-return',
   'the-woundroot',
   'thornwall-village',
   'village-quest',
@@ -172,6 +173,19 @@ const legacySceneIds = new Set([
   'hermit-cave',
   'north-gate',
 ]);
+
+function resolveTravelDestination(locationId: string, state: ReturnType<typeof useGame>['state']) {
+  if (
+    locationId === 'prologue-awakening' &&
+    (state.completedScenes.includes('prologue-awakening') ||
+      state.unlockedScenes.includes('thornwall-village') ||
+      state.storyFlags.registeredAtThornwall === true)
+  ) {
+    return 'crash-site-return';
+  }
+
+  return locationId;
+}
 
 export function WorldMap() {
   const { state, dispatch } = useGame();
@@ -227,7 +241,8 @@ export function WorldMap() {
     const location = mapLocations.find((item) => item.id === locationId);
     if (!location || !isLocationUnlocked(location)) return;
     if (!isImplementedScene(locationId)) return;
-    if (locationId === state.currentScene) return;
+    const destinationId = resolveTravelDestination(locationId, state);
+    if (destinationId === state.currentScene) return;
     setPendingTravelId(locationId);
   };
 
@@ -236,6 +251,7 @@ export function WorldMap() {
   const confirmTravel = () => {
     const locationId = pendingTravelId;
     if (!locationId) return;
+    const destinationId = resolveTravelDestination(locationId, state);
     const profile = getTravelProfile(locationId);
     dispatch({
       type: 'APPLY_TRAVEL',
@@ -244,8 +260,8 @@ export function WorldMap() {
       weather: profile.weatherBias[0] ?? 'clear',
       tensionDelta: profile.tensionDelta,
     });
-    dispatch({ type: 'UNLOCK_SCENE', scene: locationId });
-    dispatch({ type: 'SET_SCENE', scene: locationId });
+    dispatch({ type: 'UNLOCK_SCENE', scene: destinationId });
+    dispatch({ type: 'SET_SCENE', scene: destinationId });
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
     setPendingTravelId(null);
   };
