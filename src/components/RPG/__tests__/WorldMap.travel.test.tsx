@@ -9,8 +9,8 @@ import { getTravelProfile } from '@/engine/world/travelProfiles';
 
 // Pairs of [marker name shown in tooltip, expected destination scene id].
 // Source of truth: mapLocations in WorldMap.tsx.
-const TRAVEL_CASES: ReadonlyArray<{ name: string; sceneId: string }> = [
-  { name: 'The Crash Site', sceneId: 'crash-site-return' },
+const TRAVEL_CASES: ReadonlyArray<{ name: string; sceneId: string; routeId?: string }> = [
+  { name: 'The Crash Site', sceneId: 'crash-site-return', routeId: 'prologue-awakening' },
   { name: 'The Woundroot Fortress', sceneId: 'the-woundroot' },
   { name: 'Old Thornwall Keep', sceneId: 'emberforge-ruins' },
   { name: 'Thornwall Village', sceneId: 'thornwall-village' },
@@ -116,7 +116,7 @@ describe('WorldMap travel transitions', () => {
       expect(captured.state.gamePhase).toBe('worldmap');
       expect(captured.state.currentScene).not.toBe(c.sceneId);
 
-      const profile = getTravelProfile(c.sceneId);
+      const profile = getTravelProfile(c.routeId ?? c.sceneId);
       const beforeWorld = captured.state.worldState!;
       const beforeHp = captured.state.hp;
 
