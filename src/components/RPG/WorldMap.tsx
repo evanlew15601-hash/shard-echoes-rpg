@@ -163,6 +163,7 @@ const mapLocations: MapLocation[] = [
 
 const legacySceneIds = new Set([
   'prologue-awakening',
+  'crash-site-return',
   'the-woundroot',
   'thornwall-village',
   'village-quest',
@@ -227,7 +228,8 @@ export function WorldMap() {
     const location = mapLocations.find((item) => item.id === locationId);
     if (!location || !isLocationUnlocked(location)) return;
     if (!isImplementedScene(locationId)) return;
-    if (locationId === state.currentScene) return;
+    const destinationId = resolveTravelDestination(locationId, state);
+    if (destinationId === state.currentScene) return;
     setPendingTravelId(locationId);
   };
 
@@ -236,6 +238,7 @@ export function WorldMap() {
   const confirmTravel = () => {
     const locationId = pendingTravelId;
     if (!locationId) return;
+    const destinationId = resolveTravelDestination(locationId, state);
     const profile = getTravelProfile(locationId);
     dispatch({
       type: 'APPLY_TRAVEL',
@@ -244,8 +247,8 @@ export function WorldMap() {
       weather: profile.weatherBias[0] ?? 'clear',
       tensionDelta: profile.tensionDelta,
     });
-    dispatch({ type: 'UNLOCK_SCENE', scene: locationId });
-    dispatch({ type: 'SET_SCENE', scene: locationId });
+    dispatch({ type: 'UNLOCK_SCENE', scene: destinationId });
+    dispatch({ type: 'SET_SCENE', scene: destinationId });
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
     setPendingTravelId(null);
   };
