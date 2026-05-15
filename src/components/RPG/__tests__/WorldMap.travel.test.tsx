@@ -10,7 +10,7 @@ import { getTravelProfile } from '@/engine/world/travelProfiles';
 // Pairs of [marker name shown in tooltip, expected destination scene id].
 // Source of truth: mapLocations in WorldMap.tsx.
 const TRAVEL_CASES: ReadonlyArray<{ name: string; sceneId: string }> = [
-  { name: 'The Crash Site', sceneId: 'prologue-awakening' },
+  { name: 'The Crash Site', sceneId: 'crash-site-return' },
   { name: 'The Woundroot Fortress', sceneId: 'the-woundroot' },
   { name: 'Old Thornwall Keep', sceneId: 'emberforge-ruins' },
   { name: 'Thornwall Village', sceneId: 'thornwall-village' },
