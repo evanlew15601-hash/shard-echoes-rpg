@@ -1,5 +1,6 @@
 export const sceneIds = {
   PROLOGUE_AWAKENING: 'prologue-awakening',
+  CRASH_SITE_RETURN: 'crash-site-return',
   THE_WOUNDROOT: 'the-woundroot',
   THORNWALL_VILLAGE: 'thornwall-village',
   VILLAGE_QUEST: 'village-quest',
