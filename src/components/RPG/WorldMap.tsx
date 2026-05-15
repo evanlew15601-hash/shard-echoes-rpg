@@ -174,6 +174,19 @@ const legacySceneIds = new Set([
   'north-gate',
 ]);
 
+function resolveTravelDestination(locationId: string, state: ReturnType<typeof useGame>['state']) {
+  if (
+    locationId === 'prologue-awakening' &&
+    (state.completedScenes.includes('prologue-awakening') ||
+      state.unlockedScenes.includes('thornwall-village') ||
+      state.storyFlags.registeredAtThornwall === true)
+  ) {
+    return 'crash-site-return';
+  }
+
+  return locationId;
+}
+
 export function WorldMap() {
   const { state, dispatch } = useGame();
 
