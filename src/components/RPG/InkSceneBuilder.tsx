@@ -24,6 +24,48 @@ interface InkChoiceMeta {
 }
 
 const INK_STATE_PREFIX = 'INKSTATEv1|';
+const INK_CHOICE_TAG_PREFIXES = [
+  'choiceId:',
+  'req:',
+  'req ',
+  'do:',
+  'do ',
+  'nextScene:',
+  'type:',
+];
+
+function extractChoiceTagsFromRuntimeContainer(container: unknown): string[] {
+  const tags: string[] = [];
+  const seen = new WeakSet<object>();
+
+  const visit = (node: unknown) => {
+    if (!node || typeof node !== 'object') return;
+    if (seen.has(node)) return;
+    seen.add(node);
+
+    const maybeValue = (node as any).value;
+    if (typeof maybeValue === 'string') {
+      const trimmed = maybeValue.trim();
+      if (INK_CHOICE_TAG_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) {
+        tags.push(trimmed);
+      }
+    }
+
+    const content =
+      Array.isArray((node as any)._content)
+        ? (node as any)._content
+        : Array.isArray((node as any).content)
+          ? (node as any).content
+          : [];
+
+    for (const child of content) {
+      visit(child);
+    }
+  };
+
+  visit(container);
+  return tags;
+}
 
 export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
   const { state, dispatch } = useGame();
