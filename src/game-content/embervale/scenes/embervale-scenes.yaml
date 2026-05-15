@@ -22,6 +22,69 @@ scenes:
       storyId: embervale_main
       start: start
 
+  - id: crash-site-return
+    config:
+      title: The Crash Site
+      backgroundImage: prologue-awakening
+      atmosphereType: mystical
+      description: >
+        The carriage wreck remains where the Echo left it, but you return as a registered traveler with witnesses, receipts, and questions that did not exist the first time.
+      lore: >
+        Completed origin sites become revisitable locations instead of replaying one-shot scripts; the engine owns that routing while Ink owns the scene text.
+      statusIndicators:
+        - label: Revisited
+          color: bg-primary
+          animation: animate-glow-pulse
+        - label: Echo Trace
+          color: bg-accent
+          animation: animate-float-orb
+        - label: Risk
+          color: bg-destructive
+          animation: ''
+    initialPhase: return
+    phases:
+      - id: return
+        speaker: Narrator
+        text: >
+          The crash site has not reset itself for your benefit.
+
+          The furrow in the ash is still there. The broken carriage still points toward Thornwall like an accusation. But the scene has changed because you have changed: a registry receipt in your pocket, Kael's route marked behind you, and enough context to know this was never just an accident.
+
+          Someone has been here since you left. A boot print cuts through the old ash near the thorn bush, careful and recent. Whoever came looking did not search like a scavenger. They searched like someone checking whether a story stayed buried.
+        choices:
+          - id: inspect-new-tracks
+            text: Study the fresh boot print before the wind takes it.
+            type: insight
+            consequences:
+              - type: flag
+                target: crashSiteTracksFound
+                value: true
+              - type: skill
+                target: insight
+                operator: '+'
+                value: 1
+            nextPhase: tracks
+          - id: open-map
+            text: Open your map and choose your next route.
+            type: default
+            nextScene: worldmap
+
+      - id: tracks
+        speaker: Narrator
+        text: >
+          The print is narrow at the heel, deep at the toe: someone moving fast but trying not to look like it.
+
+          A fleck of grey wax clings to a shard of carriage glass. Concord courier wax, or a very good imitation. The wreck is no longer just where you woke. It is a location in the world, and someone else is using it.
+        choices:
+          - id: mark-lead-and-open-map
+            text: Mark the clue in your journal and open the map.
+            type: default
+            consequences:
+              - type: flag
+                target: crashSiteLeadLogged
+                value: true
+            nextScene: worldmap
+
   - id: thornwall-village
     config:
       title: Thornwall Charter Station
