@@ -468,56 +468,83 @@ export function TheWoundroot() {
       <div className="game-vignette" />
       <div className="game-letterbox" />
 
-      {/* Enhanced Scene Description */}
-      <div className="game-content pt-24 pb-32">
+      {/* Desktop-only sidebar: phase + companion overview */}
+      <div className="hidden xl:block fixed top-24 left-4 z-30">
+        <Card className="bg-card/90 backdrop-blur-sm border-destructive/30 p-4 w-[240px]">
+          <h3 className="heading-ui mb-3">Woundroot Status</h3>
+          <div className="space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Phase</span>
+              <span className="font-medium capitalize">{scenePhase.replace('-', ' ')}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Containment</span>
+              <span className="text-destructive/90">Active</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Ward</span>
+              <span className="text-primary/90">Evaluating</span>
+            </div>
+            {state.activeCompanions.includes('kael') && (
+              <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                <span className="text-muted-foreground">Kael</span>
+                <span className="text-accent">Loyalty {state.companionKaelLoyalty}</span>
+              </div>
+            )}
+          </div>
+        </Card>
+      </div>
+
+      {/* Scene Description */}
+      <div className="game-content pt-20 pb-32 px-3 sm:px-6">
         <div className="fantasy-border hover-mystical">
           <Card className="card-scene max-w-4xl mx-auto border-destructive/40">
-            <div className="p-8 space-y-6">
-              <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text text-destructive-foreground">
+            <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">
+              <div className="text-center space-y-3 sm:space-y-4">
+                <h1 className="heading-scene cinematic-text text-destructive-foreground text-2xl sm:text-4xl">
                   The Woundroot Fortress
                 </h1>
-                <div className="w-56 h-1 bg-gradient-to-r from-destructive via-primary to-destructive mx-auto rounded-full" />
-                <p className="text-sm font-fantasy text-destructive/80 italic">
+                <div className="w-40 sm:w-56 h-1 bg-gradient-to-r from-destructive via-primary to-destructive mx-auto rounded-full" />
+                <p className="text-xs sm:text-sm font-fantasy text-destructive/80 italic">
                   "Containment clauses carved into stone"
                 </p>
               </div>
 
-              <div className="prose prose-invert max-w-none space-y-4">
-                <p className="body-dialogue text-muted-foreground">
+              <div className="prose prose-invert max-w-none space-y-3 sm:space-y-4">
+                <p className="body-dialogue text-muted-foreground text-sm sm:text-base">
                   This <span className="text-destructive font-semibold">containment</span> was built in the Concord’s older days to hold a problem the record refused to name.
                   The <span className="text-primary-glow font-semibold">wardline</span> has stood for centuries—patched, argued over, and quietly exploited—
                   and now it reacts to you with the unsettling attention of a clerk deciding whether you count.
                 </p>
-                <p className="body-dialogue text-accent/80 italic">
+                <p className="body-dialogue text-accent/80 italic text-xs sm:text-sm">
                   Whatever lies within these walls, it has been waiting for someone whose story can pass inspection...
                 </p>
               </div>
 
-              {/* Enhanced Status Indicators */}
-              <div className="flex justify-center space-x-8 pt-4 border-t border-destructive/20">
-                <div className="flex items-center space-x-2 text-sm font-fantasy">
-                  <div className="w-3 h-3 bg-destructive rounded-full animate-pulse" />
+              {/* Status indicators - wrap on mobile, hidden on xl (shown in sidebar) */}
+              <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-x-8 pt-3 sm:pt-4 border-t border-destructive/20 xl:hidden">
+                <div className="flex items-center space-x-2 text-xs sm:text-sm font-fantasy">
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-destructive rounded-full animate-pulse" />
                   <span className="text-destructive/80">Containment: Active</span>
                 </div>
-                <div className="flex items-center space-x-2 text-sm font-fantasy">
-                  <div className="w-3 h-3 bg-primary rounded-full animate-pulse" />
-                  <span className="text-primary/80">Ward Status: Evaluating</span>
+                <div className="flex items-center space-x-2 text-xs sm:text-sm font-fantasy">
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-primary rounded-full animate-pulse" />
+                  <span className="text-primary/80">Ward: Evaluating</span>
                 </div>
-                <div className="flex items-center space-x-2 text-sm font-fantasy">
-                  <div className="w-3 h-3 bg-secondary rounded-full animate-pulse" />
+                <div className="flex items-center space-x-2 text-xs sm:text-sm font-fantasy">
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-secondary rounded-full animate-pulse" />
                   <span className="text-secondary/80">Site: Concord-era</span>
                 </div>
               </div>
 
-              {/* Companion Status */}
+              {/* Companion Status - mobile/tablet only */}
               {state.activeCompanions.includes('kael') && (
-                <div className="pt-4 border-t border-border/30">
+                <div className="pt-3 sm:pt-4 border-t border-border/30 xl:hidden">
                   <div className="flex items-center justify-center space-x-3">
                     <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center">
                       <span className="text-xs font-bold">K</span>
                     </div>
-                    <span className="text-sm font-fantasy text-accent">
+                    <span className="text-xs sm:text-sm font-fantasy text-accent">
                       Kael accompanies you (Loyalty: {state.companionKaelLoyalty})
                     </span>
                   </div>
