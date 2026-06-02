@@ -155,18 +155,14 @@ export function SkillTraining() {
         return {
           speaker: 'Training Master',
           background: 'Skill Development Coordinator',
-          text: 'Welcome to the village training grounds. Here you can develop your abilities with guidance from local experts. Each skill opens new possibilities in your adventures. Which area would you like to focus on?',
-          choices: Object.entries(skillInfo).map(([key, info]) => ({
-            id: `train-${key}`,
-            text: `Train ${info.name} (Current: ${state.skills[key as keyof typeof state.skills]}/100)`,
-            type: 'default' as const
-          })).concat([
+          text: 'Welcome to the village training grounds. Pick a skill above to begin a session, or leave when you are ready.',
+          choices: [
             {
               id: 'return-village',
               text: 'Open the world map.',
-              type: 'default' as const
-            }
-          ])
+              type: 'default' as const,
+            },
+          ],
         };
 
       case 'training': {
