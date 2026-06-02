@@ -294,58 +294,71 @@ export function SkillTraining() {
       </div>
       
       {/* Scene Description */}
-      <div className="game-content pt-24 pb-32">
+      <div className="game-content pt-20 pb-32 px-3 sm:px-6">
         <div className="fantasy-border">
           <Card className="card-scene max-w-4xl mx-auto">
-            <div className="p-8 space-y-6">
-              <div className="text-center space-y-4">
-                <h1 className="heading-scene cinematic-text text-primary">
+            <div className="p-4 sm:p-8 space-y-5">
+              <div className="text-center space-y-3">
+                <h1 className="heading-scene cinematic-text text-primary text-2xl sm:text-4xl">
                   Village Training Grounds
                 </h1>
-                <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full" />
-                <p className="text-sm font-fantasy text-primary/80 italic">
+                <div className="w-32 sm:w-40 h-1 bg-gradient-mystical mx-auto rounded-full" />
+                <p className="text-xs sm:text-sm font-fantasy text-primary/80 italic">
                   "Hone your abilities with expert guidance"
                 </p>
               </div>
 
               {trainingPhase === 'selection' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                   {Object.entries(skillInfo).map(([key, info]) => {
                     const Icon = info.icon;
-                    const skillValue = state.skills[key as keyof typeof state.skills];
-                    
+                    const skillKey = key as keyof typeof state.skills;
+                    const skillValue = state.skills[skillKey];
+
                     return (
-                      <Card key={key} className="p-4 bg-card/60 border-border/30 hover:border-primary/40 transition-colors">
-                        <div className="text-center space-y-2">
-                          <Icon className="w-8 h-8 text-primary mx-auto" />
-                          <h3 className="font-decorative font-semibold">{info.name}</h3>
-                          <Progress value={skillValue} className="h-2" />
-                          <p className="text-xs text-muted-foreground">{info.description}</p>
-                          <div className="text-xs">
-                            <p className="text-accent">{info.trainer}</p>
-                            <p className="text-muted-foreground">{info.location}</p>
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => {
+                          setSelectedSkill(skillKey);
+                          setTrainingPhase('training');
+                        }}
+                        className="text-left p-3 rounded-lg bg-card/60 border border-border/30 hover:border-primary/60 hover:bg-card/80 transition-colors"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <Icon className="w-5 h-5 text-primary shrink-0" />
+                            <h3 className="font-decorative font-semibold text-sm truncate">{info.name}</h3>
+                            <Badge variant="outline" className="text-[10px] ml-auto">{skillValue}</Badge>
                           </div>
+                          <Progress value={skillValue} className="h-1.5" />
+                          <p className="text-[11px] text-accent truncate">{info.trainer}</p>
                         </div>
-                      </Card>
+                      </button>
                     );
                   })}
                 </div>
               )}
 
               {trainingPhase === 'training' && selectedSkill && (
-                <div className="bg-primary/10 rounded-lg p-6 border border-primary/20">
-                  <h3 className="font-decorative font-semibold text-primary mb-4">
+                <div className="bg-primary/10 rounded-lg p-4 sm:p-6 border border-primary/20">
+                  <h3 className="font-decorative font-semibold text-primary mb-2 sm:mb-4 text-base sm:text-lg">
                     Training: {skillInfo[selectedSkill].name}
                   </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                     {skillInfo[selectedSkill].description}
                   </p>
-                  <div className="text-center">
-                    <div className="inline-flex items-center gap-2 text-sm">
-                      <span>Current Level:</span>
-                      <Badge variant="outline">
-                        {state.skills[selectedSkill]}/100
-                      </Badge>
+                  <div className="flex flex-wrap items-center gap-3 text-sm">
+                    <div className="inline-flex items-center gap-2">
+                      <span>Level:</span>
+                      <Badge variant="outline">{state.skills[selectedSkill]}/100</Badge>
+                    </div>
+                    <div className="inline-flex items-center gap-2">
+                      <span>Points:</span>
+                      <Badge variant="outline">{state.skillPoints}</Badge>
+                    </div>
+                    <div className="flex-1 min-w-[120px]">
+                      <Progress value={trainingProgress} className="h-2" />
                     </div>
                   </div>
                 </div>
@@ -354,6 +367,7 @@ export function SkillTraining() {
           </Card>
         </div>
       </div>
+
 
       {/* Dialogue System */}
       <DialogueSystem
