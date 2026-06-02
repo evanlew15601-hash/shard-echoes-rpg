@@ -256,16 +256,16 @@ export function SkillTraining() {
       <div className="game-vignette" />
       <div className="game-letterbox" />
       
-      {/* Skill Overview Panel */}
-      <div className="fixed top-20 left-4 z-30">
-        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[250px]">
+      {/* Skill Overview Panel - desktop only to avoid mobile overlap */}
+      <div className="hidden xl:block fixed top-24 left-4 z-30">
+        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 w-[260px]">
           <h3 className="heading-ui mb-3">Current Skills</h3>
-          
+
           <div className="space-y-3">
             {Object.entries(skillInfo).map(([key, info]) => {
               const Icon = info.icon;
               const skillValue = state.skills[key as keyof typeof state.skills];
-              
+
               return (
                 <div key={key} className="space-y-1">
                   <div className="flex items-center gap-2">
