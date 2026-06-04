@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
-import { Card } from '@/components/ui/card';
-
+import {
+  SceneLayout,
+  SceneSidebarCard,
+  SceneCardGrid,
+  SceneCardButton,
+} from './SceneLayout';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Sword, Eye, Heart, Zap, Users } from 'lucide-react';
