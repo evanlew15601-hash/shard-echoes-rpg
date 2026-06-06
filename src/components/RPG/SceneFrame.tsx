@@ -70,25 +70,6 @@ export function SceneFrame({ config, children, showIntro = true }: SceneFramePro
           </div>
         </div>
       )}
-                  {config.statusIndicators.map((indicator, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center space-x-2 text-sm font-fantasy"
-                    >
-                      <div
-                        className={`w-3 h-3 rounded-full ${indicator.color} ${indicator.animation}`}
-                      />
-                      <span className={`${indicator.color.replace('bg-', 'text-')}/80`}>
-                        {indicator.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Card>
-          </div>
-        </div>
-      )}
 
       {children}
     </div>
