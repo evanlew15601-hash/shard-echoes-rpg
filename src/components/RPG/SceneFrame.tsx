@@ -8,7 +8,7 @@ interface SceneFrameProps {
   showIntro?: boolean;
 }
 
-export function SceneFrame({ config, children, showIntro = false }: SceneFrameProps) {
+export function SceneFrame({ config, children, showIntro = true }: SceneFrameProps) {
   const atmosphereClasses = getAtmosphereClasses(config.atmosphereType);
 
   return (
@@ -36,13 +36,13 @@ export function SceneFrame({ config, children, showIntro = false }: SceneFramePr
       <div className="game-letterbox" />
 
       {showIntro && (
-        <div className="game-content pt-24 pb-32">
+        <div className="game-content pt-24 pb-32 px-4">
           <div className="fantasy-border hover-mystical">
             <Card className="card-scene max-w-3xl mx-auto">
-              <div className="p-8 space-y-6">
+              <div className="p-6 md:p-8 space-y-6">
                 <div className="text-center space-y-4">
-                  <h1 className="heading-scene cinematic-text">{config.title}</h1>
-                  <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
+                  <h1 className="heading-scene cinematic-text animate-cinematic-pulse">{config.title}</h1>
+                  <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full animate-glow-pulse" />
                 </div>
 
                 <div className="prose prose-invert max-w-none space-y-4">
@@ -50,7 +50,7 @@ export function SceneFrame({ config, children, showIntro = false }: SceneFramePr
                   <p className="body-dialogue text-accent/80 italic">{config.lore}</p>
                 </div>
 
-                <div className="flex justify-center space-x-8 pt-4 border-t border-border/30">
+                <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-x-8 gap-y-2 pt-4 border-t border-border/30">
                   {config.statusIndicators.map((indicator, index) => (
                     <div
                       key={index}
