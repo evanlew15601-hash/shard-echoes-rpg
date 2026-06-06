@@ -8,7 +8,7 @@ interface SceneFrameProps {
   showIntro?: boolean;
 }
 
-export function SceneFrame({ config, children, showIntro = false }: SceneFrameProps) {
+export function SceneFrame({ config, children, showIntro = true }: SceneFrameProps) {
   const atmosphereClasses = getAtmosphereClasses(config.atmosphereType);
 
   return (
