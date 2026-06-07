@@ -44,7 +44,7 @@ export function SceneFrame({ config, children, showIntro = true }: SceneFramePro
                 <div className="w-28 sm:w-40 h-1 bg-gradient-mystical mx-auto rounded-full" />
               </div>
 
-              <div className="hidden md:block prose prose-invert max-w-none space-y-3">
+              <div className="prose prose-invert max-w-none space-y-3 sm:space-y-4">
                 <p className="body-dialogue text-muted-foreground">{config.description}</p>
                 <p className="body-dialogue text-accent/80 italic">{config.lore}</p>
               </div>
