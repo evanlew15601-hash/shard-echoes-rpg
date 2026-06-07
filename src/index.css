@@ -458,7 +458,8 @@ All colors MUST be HSL.
   /* Global cinematic shell */
 
   .game-screen {
-    @apply min-h-screen relative overflow-hidden flex flex-col bg-background text-foreground;
+    @apply min-h-screen relative overflow-x-hidden overflow-y-auto flex flex-col bg-background text-foreground;
+    min-height: 100dvh;
   }
 
   .game-background {
@@ -593,7 +594,7 @@ All colors MUST be HSL.
   }
 
   .dialogue-layer {
-    @apply fixed bottom-0 left-0 right-0 z-40 px-4 pb-4 sm:pb-6;
+    @apply relative z-40 px-3 sm:px-4 pb-4 sm:pb-6 mt-auto;
     pointer-events: none;
   }
 
