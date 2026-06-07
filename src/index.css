@@ -458,7 +458,12 @@ All colors MUST be HSL.
   /* Global cinematic shell */
 
   .game-screen {
-    @apply min-h-screen relative overflow-hidden flex flex-col bg-background text-foreground;
+    @apply min-h-screen relative overflow-x-hidden overflow-y-auto flex flex-col bg-background text-foreground;
+    min-height: 100dvh;
+  }
+
+  .gameplay-shell {
+    @apply fixed inset-0 flex flex-col overflow-hidden bg-background text-foreground;
   }
 
   .game-background {
@@ -539,8 +544,18 @@ All colors MUST be HSL.
     @apply relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8;
   }
 
+  .gameplay-shell > .game-screen {
+    min-height: 0;
+    flex: 1 1 auto;
+    padding-top: clamp(8.5rem, 22vh, 13rem);
+  }
+
+  .gameplay-shell > .game-screen > .game-content:first-of-type {
+    padding-top: 1rem;
+  }
+
   .hud-layer {
-    @apply fixed top-0 left-0 right-0 z-50 pointer-events-none;
+    @apply sticky top-0 left-0 right-0 z-50 pointer-events-none;
     background: linear-gradient(
       to bottom,
       hsl(var(--background) / 0.96),
@@ -593,7 +608,7 @@ All colors MUST be HSL.
   }
 
   .dialogue-layer {
-    @apply fixed bottom-0 left-0 right-0 z-40 px-4 pb-4 sm:pb-6;
+    @apply relative z-40 px-3 sm:px-4 pb-4 sm:pb-6 mt-auto;
     pointer-events: none;
   }
 

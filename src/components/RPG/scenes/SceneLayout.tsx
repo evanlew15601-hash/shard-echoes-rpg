@@ -91,7 +91,7 @@ export function SceneLayout({
       )}
 
       {/* Scene card */}
-      <div className="game-content pt-20 pb-32 px-3 sm:px-6">
+      <div className="game-content pt-20 pb-4 px-3 sm:px-6">
         <div className="fantasy-border">
           <Card className={cn('card-scene max-w-4xl mx-auto', cardClassName)}>
             <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">

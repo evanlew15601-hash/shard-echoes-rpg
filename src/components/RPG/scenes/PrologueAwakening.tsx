@@ -206,18 +206,18 @@ In Embervale, your choices shape who you become. Some options are tied to skills
       <div className="game-letterbox" />
       
       {/* Enhanced Scene Description */}
-      <div className="game-content pt-24 pb-32 px-4">
+      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
         <div className="fantasy-border hover-mystical">
           <Card className="card-scene max-w-3xl mx-auto">
-            <div className="p-6 md:p-8 space-y-6">
-              <div className="text-center space-y-4">
+            <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
+              <div className="text-center space-y-3 sm:space-y-4">
                 <h1 className="heading-scene cinematic-text animate-cinematic-pulse">
                   The Awakening
                 </h1>
-                <div className="w-40 h-1 bg-gradient-mystical mx-auto rounded-full animate-glow-pulse" />
+                <div className="w-32 sm:w-40 h-1 bg-gradient-mystical mx-auto rounded-full animate-glow-pulse" />
               </div>
               
-              <div className="prose prose-invert max-w-none space-y-4">
+              <div className="prose prose-invert max-w-none space-y-3 sm:space-y-4">
                 <p className="body-dialogue text-muted-foreground">
                   The <span className="text-primary-glow font-semibold">Sundering Echo</span> has passed, leaving Embervale forever changed. 
                   Ancient shards of power lie scattered across the realm, their whispers calling to those who would claim their secrets.
@@ -228,7 +228,7 @@ In Embervale, your choices shape who you become. Some options are tied to skills
               </div>
               
               {/* Atmospheric Status Indicators */}
-              <div className="flex flex-col sm:flex-row justify-center sm:space-x-8 space-y-2 sm:space-y-0 pt-4 border-t border-border/30">
+              <div className="flex flex-row flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-x-8 pt-3 sm:pt-4 border-t border-border/30">
                 <div className="flex items-center space-x-2 text-sm font-fantasy">
                   <div className="w-3 h-3 bg-destructive rounded-full animate-ember-flicker" />
                   <span className="text-destructive/80">Realm: Sundered</span>
