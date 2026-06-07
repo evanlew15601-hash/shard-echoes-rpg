@@ -550,6 +550,10 @@ All colors MUST be HSL.
     padding-top: clamp(8.5rem, 22vh, 13rem);
   }
 
+  .gameplay-shell > .game-screen > .game-content:first-of-type {
+    padding-top: 1rem;
+  }
+
   .hud-layer {
     @apply sticky top-0 left-0 right-0 z-50 pointer-events-none;
     background: linear-gradient(
