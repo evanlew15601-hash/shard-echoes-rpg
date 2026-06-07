@@ -71,7 +71,7 @@ Still, standing here at the edge of Thornwall Valley, you can feel the pull of w
       <div className="game-letterbox" />
 
       {/* Header Card */}
-      <div className="game-content pt-24 pb-32">
+      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
         <div className="fantasy-border hover-mystical">
           <Card className="card-scene max-w-3xl mx-auto">
             <div className="p-8 space-y-4 text-center">

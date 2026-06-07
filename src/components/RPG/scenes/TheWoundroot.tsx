@@ -496,7 +496,7 @@ export function TheWoundroot() {
       </div>
 
       {/* Scene Description */}
-      <div className="game-content pt-20 pb-32 px-3 sm:px-6">
+      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
         <div className="fantasy-border hover-mystical">
           <Card className="card-scene max-w-4xl mx-auto border-destructive/40">
             <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">

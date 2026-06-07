@@ -206,7 +206,7 @@ In Embervale, your choices shape who you become. Some options are tied to skills
       <div className="game-letterbox" />
       
       {/* Enhanced Scene Description */}
-      <div className="game-content pt-24 pb-32 px-4">
+      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
         <div className="fantasy-border hover-mystical">
           <Card className="card-scene max-w-3xl mx-auto">
             <div className="p-6 md:p-8 space-y-6">
