@@ -462,6 +462,10 @@ All colors MUST be HSL.
     min-height: 100dvh;
   }
 
+  .gameplay-shell {
+    @apply fixed inset-0 flex flex-col overflow-hidden bg-background text-foreground;
+  }
+
   .game-background {
     @apply absolute inset-0 overflow-hidden;
     z-index: 0;
@@ -540,8 +544,14 @@ All colors MUST be HSL.
     @apply relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8;
   }
 
+  .gameplay-shell > .game-screen {
+    min-height: 0;
+    flex: 1 1 auto;
+    padding-top: clamp(8.5rem, 22vh, 13rem);
+  }
+
   .hud-layer {
-    @apply fixed top-0 left-0 right-0 z-50 pointer-events-none;
+    @apply sticky top-0 left-0 right-0 z-50 pointer-events-none;
     background: linear-gradient(
       to bottom,
       hsl(var(--background) / 0.96),
