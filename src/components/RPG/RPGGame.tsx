@@ -136,7 +136,7 @@ function GameRenderer() {
 
     case 'worldmap':
       return (
-        <div className="fixed inset-0 z-40 bg-background">
+        <div className="gameplay-shell z-40 bg-background">
           <GameUI />
           <WorldMap />
         </div>
@@ -147,7 +147,7 @@ function GameRenderer() {
 
     case 'gameplay':
       return (
-        <div className="fixed inset-0 z-40 bg-background">
+        <div className="gameplay-shell z-40 bg-background">
           <GameUI />
           {renderScene()}
         </div>
