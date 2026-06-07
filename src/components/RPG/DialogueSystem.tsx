@@ -54,10 +54,10 @@ function renderInlineEmphasis(text: string): React.ReactNode[] {
 function renderDialogueText(text: string) {
   const lines = text.split('\n');
   return lines.map((line, idx) => (
-    <React.Fragment key={`ln_${idx}`}>
+    <span key={`ln_${idx}`}>
       {renderInlineEmphasis(line)}
       {idx < lines.length - 1 ? <br /> : null}
-    </React.Fragment>
+    </span>
   ));
 }
 
