@@ -181,30 +181,16 @@ In Embervale, your choices shape who you become. Some options are tied to skills
   const sceneContent = getSceneContent();
 
   return (
-    <div className="game-screen atmospheric-background floating-particles mystical-orbs">
-      
-      {/* Cinematic Scene Background */}
-      <div className="game-background">
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
-          style={{ backgroundImage: `url(${sceneAwakening})` }}
-        />
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
-          style={{ 
-            backgroundImage: `url(${sceneAwakening})`,
-            filter: 'blur(2px) contrast(1.3) saturate(1.2)'
-          }}
-        />
-        {/* Atmospheric Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-destructive/15 via-background/25 to-background/95" />
-        <div className="mystical-mist" />
-        <div className="ember-sparks" />
-      </div>
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
+    <SceneShell
+      backgroundImage={sceneAwakening}
+      atmosphere="dark"
+      atmosphericExtras={
+        <>
+          <div className="mystical-mist" />
+          <div className="ember-sparks" />
+        </>
+      }
+    >
       
       {/* Enhanced Scene Description */}
       <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
