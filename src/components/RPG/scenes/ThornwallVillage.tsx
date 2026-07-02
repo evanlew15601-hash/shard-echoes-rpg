@@ -652,6 +652,6 @@ export function ThornwallVillage() {
           handleChoice(choiceId);
         }}
       />
-    </div>
+    </SceneShell>
   );
 }
