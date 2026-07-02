@@ -5,6 +5,7 @@ import { ChoiceEngine } from '../ChoiceEngine';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { SceneShell } from './SceneShell';
 import sceneVillageQuest from '@/assets/scene-awakening.jpg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
 import { formatCheck, rollSkillCheck } from '@/engine/rules/checks';
@@ -398,33 +399,13 @@ export function VillageQuest() {
   const sceneContent = getSceneContent();
 
   return (
-    <div className="game-screen atmospheric-background floating-particles">
-      
-      {/* Quest Background */}
-      <div className="game-background">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-55 parallax-layer-1 pixel-perfect"
-          style={{ backgroundImage: `url(${sceneVillageQuest})` }}
-        />
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
-          style={{
-            backgroundImage: `url(${sceneVillageQuest})`,
-            filter: 'blur(2px) contrast(1.2) saturate(1.1)'
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-secondary/20 via-background/25 to-background/90" />
-      </div>
-      
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
-
-      {/* Quest Progress Indicator */}
-      <div className="fixed top-20 left-4 z-30">
-        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[200px]">
+    <SceneShell
+      backgroundImage={sceneVillageQuest}
+      atmosphere="dark"
+      overlayClassName="bg-gradient-to-b from-secondary/20 via-background/25 to-background/90"
+      sidebar={
+        <Card className="bg-card/90 backdrop-blur-sm border-primary/20 p-4 min-w-[220px]">
           <h3 className="heading-ui mb-3">Village Investigation</h3>
-          
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span>Progress</span>
@@ -432,7 +413,6 @@ export function VillageQuest() {
             </div>
             <Progress value={(Object.values(evidenceGathered).filter(Boolean).length / 3) * 100} className="h-2" />
           </div>
-
           <div className="mt-3 space-y-1">
             <h4 className="text-xs font-medium text-muted-foreground">Evidence Collected:</h4>
             <div className="space-y-1">
@@ -451,9 +431,8 @@ export function VillageQuest() {
             </div>
           </div>
         </Card>
-      </div>
-      
-      {/* Scene Description */}
+      }
+    >
       <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
         <div className="fantasy-border">
           <Card className="card-scene max-w-4xl mx-auto border-secondary/30">
@@ -515,6 +494,6 @@ export function VillageQuest() {
           handleChoice(choiceId);
         }}
       />
-    </div>
+    </SceneShell>
   );
 }

@@ -4,6 +4,7 @@ import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SceneShell } from './SceneShell';
 import sceneVillage from '@/assets/scene-emberforge.jpg';
 
 export function ThornwallVillage() {
@@ -493,23 +494,11 @@ export function ThornwallVillage() {
   const sceneContent = getSceneContent();
 
   return (
-    <div className="game-screen atmospheric-background">
-      
-      {/* Village Background */}
-      <div className="game-background">
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-70"
-          style={{ backgroundImage: `url(${sceneVillage})` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background/20 to-background/95" />
-      </div>
-      
-      {/* Floating Motes */}
-      <div className="floating-particles opacity-40" />
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
+    <SceneShell
+      backgroundImage={sceneVillage}
+      atmosphere="peaceful"
+      overlayClassName="bg-gradient-to-b from-primary/10 via-background/20 to-background/95"
+    >
       
       {/* Scene Description */}
       <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
@@ -663,6 +652,6 @@ export function ThornwallVillage() {
           handleChoice(choiceId);
         }}
       />
-    </div>
+    </SceneShell>
   );
 }
