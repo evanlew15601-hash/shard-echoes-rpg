@@ -1,49 +1,28 @@
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { SceneShell, type SceneAtmosphere } from './SceneShell';
 
 /**
- * SceneLayout — shared structural shell for RPG scenes.
+ * SceneLayout — shared structural shell for RPG scenes that don't render a
+ * DialogueSystem (e.g. skill-training, status/hub screens).
  *
- * Standardizes:
- *   - Parallax background image + atmospheric overlays
- *   - Cinematic vignette + letterbox
- *   - XL+ fixed sidebar slot (hidden on <xl screens)
- *   - Centered scene Card with responsive padding & typography
- *   - Mobile-only status strip slot (auto-hidden on xl)
- *
- * Usage:
- *   <SceneLayout
- *     backgroundImage={sceneBg}
- *     title="The Woundroot Fortress"
- *     subtitle='"Containment clauses carved into stone"'
- *     sidebar={<MyStatusPanel />}      // shown only on xl+
- *     mobileStatus={<StatusStrip />}   // shown only below xl
- *   >
- *     <SceneCardGrid>
- *       {skills.map(s => <SceneCardButton ... />)}
- *     </SceneCardGrid>
- *   </SceneLayout>
+ * Wraps SceneShell (which owns the atmospheric chrome) and adds a centered
+ * scene Card with a standard title / divider / subtitle header plus an
+ * optional mobile status row. For dialogue-driven scenes use SceneFrame or
+ * mount a DialogueSystem as a child of SceneShell directly.
  */
 export interface SceneLayoutProps {
   backgroundImage: string;
   title: string;
   subtitle?: string;
-  /** Tailwind classes appended to the scene heading (e.g. `text-destructive-foreground`). */
   titleClassName?: string;
-  /** Divider gradient under the title. Defaults to `bg-gradient-mystical`. */
   dividerClassName?: string;
-  /** Tone for the Card border. Defaults to none. */
   cardClassName?: string;
-  /** Rendered into the fixed top-left sidebar on xl+ screens only. */
   sidebar?: React.ReactNode;
-  /** Rendered inside the scene card, hidden on xl+ (sidebar takes over). */
   mobileStatus?: React.ReactNode;
-  /** Optional secondary background filter layer. */
-  backgroundFilter?: string;
-  /** Optional overlay gradient. Defaults to a subtle vertical fade. */
+  atmosphere?: SceneAtmosphere;
   overlayGradient?: string;
-  /** Extra atmospheric children rendered before the vignette (mist, orbs, etc.). */
   atmosphericExtras?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -57,41 +36,20 @@ export function SceneLayout({
   cardClassName,
   sidebar,
   mobileStatus,
-  backgroundFilter = 'blur(2px) contrast(1.2) saturate(1.1)',
-  overlayGradient = 'bg-gradient-to-b from-primary/10 via-background/25 to-background/90',
+  atmosphere = 'peaceful',
+  overlayGradient,
   atmosphericExtras,
   children,
 }: SceneLayoutProps) {
   return (
-    <div className="game-screen atmospheric-background floating-particles">
-      {/* Parallax background */}
-      <div className="game-background">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-55 parallax-layer-1 pixel-perfect"
-          style={{ backgroundImage: `url(${backgroundImage})` }}
-        />
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
-          style={{ backgroundImage: `url(${backgroundImage})`, filter: backgroundFilter }}
-        />
-        <div className={cn('absolute inset-0', overlayGradient)} />
-      </div>
-
-      {atmosphericExtras}
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
-
-      {/* XL+ sidebar slot */}
-      {sidebar && (
-        <div className="hidden xl:block fixed top-24 left-4 z-30">
-          {sidebar}
-        </div>
-      )}
-
-      {/* Scene card */}
-      <div className="game-content pt-20 pb-4 px-3 sm:px-6">
+    <SceneShell
+      backgroundImage={backgroundImage}
+      atmosphere={atmosphere}
+      overlayClassName={overlayGradient}
+      atmosphericExtras={atmosphericExtras}
+      sidebar={sidebar}
+    >
+      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
         <div className="fantasy-border">
           <Card className={cn('card-scene max-w-4xl mx-auto', cardClassName)}>
             <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">
@@ -124,7 +82,7 @@ export function SceneLayout({
           </Card>
         </div>
       </div>
-    </div>
+    </SceneShell>
   );
 }
 
