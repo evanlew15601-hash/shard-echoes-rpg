@@ -50,38 +50,18 @@ Still, standing here at the edge of Thornwall Valley, you can feel the pull of w
   };
 
   return (
-    <div className="game-screen atmospheric-background floating-particles">
-      {/* North Gate Background */}
-      <div className="game-background">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
-          style={{ backgroundImage: `url(${sceneTutorial})` }}
-        />
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
-          style={{
-            backgroundImage: `url(${sceneTutorial})`,
-            filter: 'blur(2px) contrast(1.25) saturate(1.1)'
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/15 via-background/25 to-background/90" />
-      </div>
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
-
+    <SceneShell backgroundImage={sceneTutorial} atmosphere="peaceful">
       {/* Header Card */}
       <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
         <div className="fantasy-border hover-mystical">
           <Card className="card-scene max-w-3xl mx-auto">
-            <div className="p-8 space-y-4 text-center">
-              <h1 className="heading-scene cinematic-text">
+            <div className="p-4 sm:p-8 space-y-4 text-center">
+              <h1 className="heading-scene cinematic-text text-2xl sm:text-4xl">
                 Royal Road North
               </h1>
-              <div className="w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
-              <p className="text-sm font-fantasy text-accent/80 italic">
-                “The path to the wider world begins at these gates.”
+              <div className="w-32 sm:w-48 h-1 bg-gradient-mystical mx-auto rounded-full" />
+              <p className="text-xs sm:text-sm font-fantasy text-accent/80 italic">
+                "The path to the wider world begins at these gates."
               </p>
             </div>
           </Card>
@@ -95,6 +75,6 @@ Still, standing here at the edge of Thornwall Valley, you can feel the pull of w
         choices={sceneContent.choices}
         onChoice={handleChoice}
       />
-    </div>
+    </SceneShell>
   );
 }
