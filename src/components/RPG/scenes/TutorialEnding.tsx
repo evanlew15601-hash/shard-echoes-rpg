@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGame } from '../GameProvider';
 import { DialogueSystem } from '../DialogueSystem';
+import { SceneShell } from './SceneShell';
 import sceneTutorial from '@/assets/embervale-hero.jpg';
 
 export function TutorialEnding() {
