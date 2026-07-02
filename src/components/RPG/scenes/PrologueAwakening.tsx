@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DialogueSystem } from '../DialogueSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
+import { SceneShell } from './SceneShell';
 import sceneAwakening from '@/assets/scene-awakening.jpg';
 
 export function PrologueAwakening() {
