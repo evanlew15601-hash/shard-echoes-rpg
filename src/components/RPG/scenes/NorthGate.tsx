@@ -2,6 +2,7 @@ import React from 'react';
 import { useGame } from '../GameProvider';
 import { DialogueSystem } from '../DialogueSystem';
 import { Card } from '@/components/ui/card';
+import { SceneShell } from './SceneShell';
 import sceneTutorial from '@/assets/embervale-hero.jpg';
 
 export function NorthGate() {
