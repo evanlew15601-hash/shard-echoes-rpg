@@ -494,6 +494,6 @@ export function VillageQuest() {
           handleChoice(choiceId);
         }}
       />
-    </div>
+    </SceneShell>
   );
 }
