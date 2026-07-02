@@ -434,43 +434,19 @@ export function TheWoundroot() {
   }
 
   return (
-    <div className="game-screen atmospheric-background">
-
-      {/* Enhanced Mystical Background with Distortion Effects */}
-      <div className="game-background">
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"
-          style={{ backgroundImage: `url(${sceneHollowroot})` }}
-        />
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-30 parallax-layer-2"
-          style={{ 
-            backgroundImage: `url(${sceneHollowroot})`,
-            filter: 'blur(2px) hue-rotate(45deg) saturate(1.3) contrast(1.2)'
-          }}
-        />
-
-        {/* Reality Distortion Effects */}
-        <div className="absolute inset-0 bg-gradient-to-br from-destructive/10 via-transparent to-primary/15 animate-glow-pulse" />
-        <div className="absolute inset-0 bg-gradient-radial from-transparent via-destructive/5 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-destructive/20 via-background/10 to-background/90" />
-      </div>
-
-      {/* Atmospheric Overlays */}
-      <div className="mystical-mist opacity-70" />
-
-      {/* Floating Particles and Distortion Orbs */}
-      <div className="floating-particles opacity-60" />
-      <div className="absolute top-1/4 left-1/3 w-8 h-8 bg-destructive/30 rounded-full blur-md animate-float-orb" />
-      <div className="absolute top-2/3 right-1/4 w-6 h-6 bg-primary/40 rounded-full blur-sm" style={{ animation: 'float 50s ease-in-out infinite', animationDelay: '3s' }} />
-      <div className="absolute top-1/2 left-1/5 w-4 h-4 bg-destructive/50 rounded-full blur-lg animate-ping" style={{ animationDelay: '1.5s' }} />
-
-      {/* Cinematic framing */}
-      <div className="game-vignette" />
-      <div className="game-letterbox" />
-
-      {/* Desktop-only sidebar: phase + companion overview */}
-      <div className="hidden xl:block fixed top-24 left-4 z-30">
+    <SceneShell
+      backgroundImage={sceneHollowroot}
+      atmosphere="corrupted"
+      overlayClassName="bg-gradient-to-b from-destructive/20 via-background/10 to-background/90"
+      atmosphericExtras={
+        <>
+          <div className="mystical-mist opacity-70" />
+          <div className="absolute top-1/4 left-1/3 w-8 h-8 bg-destructive/30 rounded-full blur-md animate-float-orb" />
+          <div className="absolute top-2/3 right-1/4 w-6 h-6 bg-primary/40 rounded-full blur-sm" style={{ animation: 'float 50s ease-in-out infinite', animationDelay: '3s' }} />
+          <div className="absolute top-1/2 left-1/5 w-4 h-4 bg-destructive/50 rounded-full blur-lg animate-ping" style={{ animationDelay: '1.5s' }} />
+        </>
+      }
+      sidebar={
         <Card className="bg-card/90 backdrop-blur-sm border-destructive/30 p-4 w-[240px]">
           <h3 className="heading-ui mb-3">Woundroot Status</h3>
           <div className="space-y-2 text-xs">
@@ -494,7 +470,8 @@ export function TheWoundroot() {
             )}
           </div>
         </Card>
-      </div>
+      }
+    >
 
       {/* Scene Description */}
       <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
