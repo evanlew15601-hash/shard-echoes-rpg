@@ -254,6 +254,6 @@ In Embervale, your choices shape who you become. Some options are tied to skills
           handleChoice(choiceId);
         }}
       />
-    </div>
+    </SceneShell>
   );
 }
