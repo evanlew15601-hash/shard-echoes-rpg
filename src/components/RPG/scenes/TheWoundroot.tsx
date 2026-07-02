@@ -563,6 +563,6 @@ export function TheWoundroot() {
           handleChoice(choiceId);
         }}
       />
-    </div>
+    </SceneShell>
   );
 }
