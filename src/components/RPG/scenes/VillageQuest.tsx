@@ -5,6 +5,7 @@ import { ChoiceEngine } from '../ChoiceEngine';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { SceneShell } from './SceneShell';
 import sceneVillageQuest from '@/assets/scene-awakening.jpg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
 import { formatCheck, rollSkillCheck } from '@/engine/rules/checks';
