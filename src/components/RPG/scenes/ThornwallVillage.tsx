@@ -4,6 +4,7 @@ import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SceneShell } from './SceneShell';
 import sceneVillage from '@/assets/scene-emberforge.jpg';
 
 export function ThornwallVillage() {
