@@ -3,6 +3,7 @@ import { DialogueSystem } from '../DialogueSystem';
 import { CombatSystem } from '../CombatSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
+import { SceneShell } from './SceneShell';
 import sceneHollowroot from '@/assets/scene-hollowroot.jpg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
 
