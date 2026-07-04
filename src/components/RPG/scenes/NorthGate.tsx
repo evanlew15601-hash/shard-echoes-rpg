@@ -52,7 +52,7 @@ Still, standing here at the edge of Thornwall Valley, you can feel the pull of w
   return (
     <SceneShell backgroundImage={sceneTutorial} atmosphere="peaceful">
       {/* Header Card */}
-      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
+      <div className="game-content pt-4 sm:pt-6 pb-4 px-3 sm:px-6">
         <div className="fantasy-border hover-mystical">
           <Card className="card-scene max-w-3xl mx-auto">
             <div className="p-4 sm:p-8 space-y-4 text-center">

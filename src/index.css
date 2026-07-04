@@ -547,11 +547,20 @@ All colors MUST be HSL.
   .gameplay-shell > .game-screen {
     min-height: 0;
     flex: 1 1 auto;
-    padding-top: clamp(8.5rem, 22vh, 13rem);
+    padding-top: 0;
   }
 
   .gameplay-shell > .game-screen > .game-content:first-of-type {
     padding-top: 1rem;
+  }
+
+  /* Pin the cinematic overlays (vignette + letterbox) to the viewport of the
+     gameplay shell instead of the scrolling game-screen content, so they
+     never scroll away and never conceal content on short scenes. */
+  .gameplay-shell > .game-screen > .game-vignette,
+  .gameplay-shell > .game-screen > .game-letterbox {
+    position: fixed;
+    inset: 0;
   }
 
   .hud-layer {

@@ -49,7 +49,7 @@ export function SceneLayout({
       atmosphericExtras={atmosphericExtras}
       sidebar={sidebar}
     >
-      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
+      <div className="game-content pt-4 sm:pt-6 pb-4 px-3 sm:px-6">
         <div className="fantasy-border">
           <Card className={cn('card-scene max-w-4xl mx-auto', cardClassName)}>
             <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">

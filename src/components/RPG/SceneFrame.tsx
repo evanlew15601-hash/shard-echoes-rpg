@@ -16,7 +16,7 @@ export function SceneFrame({ config, children, showIntro = true }: SceneFramePro
   return (
     <SceneShell backgroundImage={config.backgroundImage} atmosphere={atmosphere}>
       {showIntro && (
-        <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
+        <div className="game-content pt-4 sm:pt-6 pb-4 px-3 sm:px-6">
           <Card className="card-scene max-w-3xl mx-auto">
             <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
               <div className="text-center space-y-2 sm:space-y-3">
