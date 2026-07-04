@@ -433,7 +433,7 @@ export function VillageQuest() {
         </Card>
       }
     >
-      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
+      <div className="game-content pt-4 sm:pt-6 pb-4 px-3 sm:px-6">
         <div className="fantasy-border">
           <Card className="card-scene max-w-4xl mx-auto border-secondary/30">
             <div className="p-8 space-y-6">

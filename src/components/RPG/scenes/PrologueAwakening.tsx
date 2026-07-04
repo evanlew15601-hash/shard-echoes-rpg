@@ -193,7 +193,7 @@ In Embervale, your choices shape who you become. Some options are tied to skills
     >
       
       {/* Enhanced Scene Description */}
-      <div className="game-content pt-20 sm:pt-24 pb-4 px-3 sm:px-6">
+      <div className="game-content pt-4 sm:pt-6 pb-4 px-3 sm:px-6">
         <div className="fantasy-border hover-mystical">
           <Card className="card-scene max-w-3xl mx-auto">
             <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
