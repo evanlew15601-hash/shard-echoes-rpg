@@ -628,9 +628,13 @@ All colors MUST be HSL.
   }
 
   .dialogue-layer {
-    @apply relative z-40 px-3 sm:px-4 pb-4 sm:pb-6 mt-auto;
+    @apply relative z-40 px-3 sm:px-4 pb-3 sm:pb-4 mt-auto;
     pointer-events: none;
+    flex: 0 0 auto;
+    max-height: 55vh;
+    overflow: hidden;
   }
+
 
   /* Typography scales */
 
