@@ -49,14 +49,14 @@ export function SceneLayout({
       atmosphericExtras={atmosphericExtras}
       sidebar={sidebar}
     >
-      <div className="game-content pt-4 sm:pt-6 pb-4 px-3 sm:px-6">
+      <div className="game-content pt-2 sm:pt-4 pb-2 px-3 sm:px-6">
         <div className="fantasy-border">
           <Card className={cn('card-scene max-w-4xl mx-auto', cardClassName)}>
-            <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">
-              <div className="text-center space-y-3">
+            <div className="p-3 sm:p-6 space-y-3 sm:space-y-4">
+              <div className="text-center space-y-1.5">
                 <h1
                   className={cn(
-                    'heading-scene cinematic-text text-primary text-2xl sm:text-4xl',
+                    'heading-scene cinematic-text text-primary text-xl sm:text-3xl',
                     titleClassName,
                   )}
                 >
@@ -64,12 +64,12 @@ export function SceneLayout({
                 </h1>
                 <div
                   className={cn(
-                    'w-32 sm:w-40 h-1 mx-auto rounded-full',
+                    'w-24 sm:w-32 h-0.5 mx-auto rounded-full',
                     dividerClassName,
                   )}
                 />
                 {subtitle && (
-                  <p className="text-xs sm:text-sm font-fantasy text-primary/80 italic">
+                  <p className="text-[11px] sm:text-xs font-fantasy text-primary/80 italic">
                     {subtitle}
                   </p>
                 )}
@@ -82,6 +82,7 @@ export function SceneLayout({
           </Card>
         </div>
       </div>
+
     </SceneShell>
   );
 }
