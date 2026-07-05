@@ -49,7 +49,8 @@ export function SceneShell({
 }: SceneShellProps) {
   const atmo = getAtmosphere(atmosphere);
   return (
-    <div className={cn('game-screen', atmo.background, className)}>
+    <div key={backgroundImage} className={cn('game-screen animate-scene-in', atmo.background, className)}>
+
       <div className="game-background">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-60 parallax-layer-1 pixel-perfect"

@@ -362,7 +362,7 @@ export function GameUI() {
       <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
       <JournalDialog open={showJournal} onOpenChange={setShowJournal} />
 
-      <div className={`hud-layer ${hudThemeClass}`}>
+      <div className={`hud-layer animate-hud-in ${hudThemeClass}`}>
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
           {/* Character Info Panel */}
           <Card className="bg-card/92 border border-border/60 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">

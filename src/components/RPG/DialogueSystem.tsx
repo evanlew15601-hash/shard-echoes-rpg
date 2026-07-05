@@ -172,8 +172,12 @@ export function DialogueSystem({
     <div className="dialogue-layer">
       <div className="space-y-4 max-w-6xl mx-auto pointer-events-auto">
       
-      <Card className="bg-card border border-border/60 shadow-deep max-h-[40vh] flex flex-col backdrop-blur-md">
+      <Card
+        key={`${speaker}::${text.slice(0, 40)}`}
+        className="bg-card border border-border/60 shadow-deep max-h-[40vh] flex flex-col backdrop-blur-md animate-dialogue-in"
+      >
         <div className="p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
+
           <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
             <div className="flex-shrink-0">
               {characterPortrait ? (
@@ -216,7 +220,7 @@ export function DialogueSystem({
       </Card>
 
       <div className="space-y-2 sm:space-y-3 max-h-[35vh] sm:max-h-[40vh] overflow-y-auto pr-1 sm:pr-2">
-        {choices.map((choice) => {
+        {choices.map((choice, idx) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
           const isLocked = choice.locked || !isAvailable || choice.disabled;
@@ -228,7 +232,11 @@ export function DialogueSystem({
           const unmetReasons = lockReasons.filter((r) => !r.met);
           
           return (
-            <div key={choice.id}>
+            <div
+              key={choice.id}
+              className="animate-choice-in"
+              style={{ animationDelay: `${380 + idx * 70}ms` }}
+            >
               <Button
                 variant={isLocked ? "outline" : "choice"}
                 className={`choice-card justify-start text-left p-3 sm:p-4 lg:p-5 relative border-l-4 ${
@@ -237,6 +245,7 @@ export function DialogueSystem({
                 onClick={() => !isLocked && onChoice(choice.id)}
                 disabled={isLocked}
               >
+
                 <div className="flex items-start gap-2 sm:gap-3 lg:gap-4 w-full">
                   
                   {/* Choice icon (subtle, non-animated) */}
