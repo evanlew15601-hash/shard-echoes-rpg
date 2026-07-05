@@ -548,10 +548,20 @@ All colors MUST be HSL.
     min-height: 0;
     flex: 1 1 auto;
     padding-top: 0;
+    /* Contain scrolling inside .game-content so the dialogue-layer stays
+       pinned to the bottom of the viewport and nothing requires scrolling
+       the whole scene to reach it. */
+    overflow: hidden;
   }
 
   .gameplay-shell > .game-screen > .game-content:first-of-type {
     padding-top: 1rem;
+    /* Fill available vertical space between HUD and dialogue, scrolling
+       internally only if the scene truly overflows. */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
   /* Pin the cinematic overlays (vignette + letterbox) to the viewport of the
@@ -562,6 +572,7 @@ All colors MUST be HSL.
     position: fixed;
     inset: 0;
   }
+
 
   .hud-layer {
     @apply sticky top-0 left-0 right-0 z-50 pointer-events-none;
