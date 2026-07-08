@@ -564,6 +564,17 @@ All colors MUST be HSL.
     overflow-x: hidden;
   }
 
+  .gameplay-shell > .game-screen > .game-content > .fantasy-border {
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .gameplay-shell > .game-screen > .game-content > .fantasy-border > .card-scene,
+  .gameplay-shell > .game-screen > .game-content > .card-scene {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
   /* Pin the cinematic overlays (vignette + letterbox) to the viewport of the
      gameplay shell instead of the scrolling game-screen content, so they
      never scroll away and never conceal content on short scenes. */
