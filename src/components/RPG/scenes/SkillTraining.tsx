@@ -331,7 +331,7 @@ export function SkillTraining() {
                   <div className="space-y-1.5 sm:space-y-2">
                     <div className="flex items-center gap-1.5 sm:gap-2">
                       <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
-                      <h3 className="font-decorative font-semibold text-xs sm:text-sm truncate">{info.name}</h3>
+                      <h3 className="font-decorative font-semibold text-xs sm:text-sm leading-tight">{info.name}</h3>
                       <Badge variant="outline" className="text-[9px] sm:text-[10px] ml-auto px-1.5">{skillValue}</Badge>
                     </div>
                     <Progress value={skillValue} className="h-1.5" />

@@ -644,6 +644,24 @@ All colors MUST be HSL.
       max-width: calc(100vw - 7.75rem);
     }
 
+    .hud-character-card .hud-morality-badge {
+      font-size: 0.6875rem;
+      padding-left: 0.4rem;
+      padding-right: 0.4rem;
+    }
+
+    .hud-character-card h3,
+    .hud-character-card p {
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      line-height: 1.15;
+    }
+
+    .hud-character-card p {
+      font-size: 0.625rem;
+    }
+
     .hud-action-buttons {
       display: grid;
       grid-template-columns: repeat(2, 2.25rem);

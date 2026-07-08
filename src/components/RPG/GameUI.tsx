@@ -390,7 +390,7 @@ export function GameUI() {
                   </p>
                 </div>
 
-                <Badge variant="secondary" className="text-[10px] md:text-xs flex-shrink-0">
+                <Badge variant="secondary" className="hud-morality-badge text-[10px] md:text-xs flex-shrink-0">
                   {GameHelpers.getMoralityLabel(state.moralityScore)}
                 </Badge>
               </div>
