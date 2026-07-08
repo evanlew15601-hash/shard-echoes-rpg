@@ -635,6 +635,91 @@ All colors MUST be HSL.
     overflow: hidden;
   }
 
+  @media (max-width: 640px) {
+    .hud-layer {
+      padding: 0.35rem 0.5rem 0.45rem;
+    }
+
+    .hud-character-card {
+      max-width: calc(100vw - 7.75rem);
+    }
+
+    .hud-action-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 2.25rem);
+      gap: 0.375rem;
+    }
+
+    .hud-action-buttons button {
+      width: 2.25rem;
+      min-width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+    }
+
+    .hud-action-buttons .hud-world-map-button {
+      grid-column: span 2;
+      width: 4.875rem;
+    }
+
+    .hud-action-buttons .hud-world-map-button span {
+      display: none;
+    }
+
+    .gameplay-shell > .game-screen > .game-content:first-of-type {
+      padding-top: 0.5rem;
+    }
+
+    .dialogue-layer {
+      max-height: 42dvh;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .dialogue-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .dialogue-card {
+      max-height: 23dvh !important;
+    }
+
+    .dialogue-card-inner {
+      padding: 0.625rem;
+    }
+
+    .dialogue-speaker-row {
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .dialogue-portrait {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .dialogue-card .body-dialogue {
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .dialogue-choices {
+      max-height: 16dvh !important;
+    }
+
+    .choice-card {
+      padding: 0.5rem 0.625rem;
+    }
+
+    .choice-card p {
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+  }
+
 
   /* Typography scales */
 

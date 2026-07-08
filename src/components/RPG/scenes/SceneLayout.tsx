@@ -24,6 +24,7 @@ export interface SceneLayoutProps {
   atmosphere?: SceneAtmosphere;
   overlayGradient?: string;
   atmosphericExtras?: React.ReactNode;
+  footer?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -39,6 +40,7 @@ export function SceneLayout({
   atmosphere = 'peaceful',
   overlayGradient,
   atmosphericExtras,
+  footer,
   children,
 }: SceneLayoutProps) {
   return (
@@ -52,11 +54,11 @@ export function SceneLayout({
       <div className="game-content pt-2 sm:pt-4 pb-2 px-3 sm:px-6">
         <div className="fantasy-border">
           <Card className={cn('card-scene max-w-4xl mx-auto', cardClassName)}>
-            <div className="p-3 sm:p-6 space-y-3 sm:space-y-4">
+            <div className="p-2.5 sm:p-6 space-y-2.5 sm:space-y-4">
               <div className="text-center space-y-1.5">
                 <h1
                   className={cn(
-                    'heading-scene cinematic-text text-primary text-xl sm:text-3xl',
+                    'heading-scene cinematic-text text-primary text-lg sm:text-3xl',
                     titleClassName,
                   )}
                 >
@@ -64,7 +66,7 @@ export function SceneLayout({
                 </h1>
                 <div
                   className={cn(
-                    'w-24 sm:w-32 h-0.5 mx-auto rounded-full',
+                    'w-20 sm:w-32 h-0.5 mx-auto rounded-full',
                     dividerClassName,
                   )}
                 />
@@ -82,6 +84,8 @@ export function SceneLayout({
           </Card>
         </div>
       </div>
+
+      {footer}
 
     </SceneShell>
   );
@@ -126,7 +130,7 @@ export function SceneCardGrid({
   className?: string;
 }) {
   return (
-    <div className={cn('grid grid-cols-2 lg:grid-cols-3 gap-3', className)}>
+    <div className={cn('grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3', className)}>
       {children}
     </div>
   );
@@ -143,7 +147,7 @@ export const SceneCardButton = React.forwardRef<
     ref={ref}
     type="button"
     className={cn(
-      'text-left p-3 rounded-lg bg-card/60 border border-border/30',
+      'text-left p-2 sm:p-3 rounded-md sm:rounded-lg bg-card/60 border border-border/30',
       'hover:border-primary/60 hover:bg-card/80 transition-colors',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-border/30 disabled:hover:bg-card/60',

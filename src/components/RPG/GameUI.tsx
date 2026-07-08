@@ -363,9 +363,9 @@ export function GameUI() {
       <JournalDialog open={showJournal} onOpenChange={setShowJournal} />
 
       <div className={`hud-layer animate-hud-in ${hudThemeClass}`}>
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 pointer-events-none">
+        <div className="max-w-5xl mx-auto flex items-start justify-between gap-2 md:gap-4 pointer-events-none">
           {/* Character Info Panel */}
-          <Card className="bg-card/92 border border-border/60 shadow-deep pointer-events-auto w-full md:w-auto md:min-w-[280px]">
+          <Card className="hud-character-card bg-card/92 border border-border/60 shadow-deep pointer-events-auto flex-1 min-w-0 md:flex-none md:w-auto md:min-w-[280px]">
             <div className="p-2 md:p-4 space-y-1.5 md:space-y-3">
               {/* Character Name & Portrait */}
               <div className="flex items-center gap-2 md:gap-3">
@@ -429,14 +429,15 @@ export function GameUI() {
           </Card>
 
           {/* Actions + Factions */}
-          <div className="flex flex-col md:flex-row md:items-start gap-2 w-full md:w-auto md:justify-end pointer-events-none">
+          <div className="hud-actions flex flex-row md:items-start gap-2 w-auto md:justify-end pointer-events-none">
             {/* Action Buttons */}
-            <div className="flex flex-wrap gap-2 pointer-events-auto justify-end">
+            <div className="hud-action-buttons flex flex-wrap gap-2 pointer-events-auto justify-end">
               {canOpenWorldMap && (
                 <Button
                   variant="golden"
                   onClick={openWorldMap}
-                  className="shadow-mystical px-3 md:px-4 font-semibold"
+                  className="hud-world-map-button shadow-mystical px-3 md:px-4 font-semibold"
+                  aria-label="World Map"
                 >
                   <Map className="w-4 h-4" />
                   <span>World Map</span>
@@ -447,6 +448,7 @@ export function GameUI() {
                 size="icon"
                 onClick={() => setShowPartyManager(true)}
                 className="shadow-deep"
+                aria-label="Party"
               >
                 <Users className="w-4 h-4" />
               </Button>
@@ -455,6 +457,7 @@ export function GameUI() {
                 size="icon"
                 onClick={() => setShowJournal(true)}
                 className="shadow-deep"
+                aria-label="Journal"
               >
                 <BookOpen className="w-4 h-4" />
               </Button>
@@ -464,6 +467,7 @@ export function GameUI() {
                 onClick={() => setShowCompanionChat(true)}
                 className="shadow-deep"
                 disabled={!companionChatAvailable}
+                aria-label="Companion chat"
               >
                 <MessageCircle className="w-4 h-4" />
               </Button>
@@ -472,6 +476,7 @@ export function GameUI() {
                 size="icon"
                 onClick={() => setShowSettings(true)}
                 className="shadow-deep"
+                aria-label="Display settings"
               >
                 <Settings className="w-4 h-4" />
               </Button>
