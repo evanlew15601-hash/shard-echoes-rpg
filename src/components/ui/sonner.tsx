@@ -1,5 +1,5 @@
 import { useTheme } from "next-themes"
-import { Toaster as Sonner, toast } from "sonner"
+import { Toaster as Sonner, toast as sonnerToast } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
 
@@ -26,5 +26,20 @@ const Toaster = ({ ...props }: ToasterProps) => {
     />
   )
 }
+
+const isGameplayShellVisible = () =>
+  typeof document !== "undefined" &&
+  document.querySelector(".gameplay-shell") !== null
+
+const toast = ((...args: Parameters<typeof sonnerToast>) => {
+  if (isGameplayShellVisible()) {
+    sonnerToast.dismiss()
+    return "suppressed-gameplay-toast"
+  }
+
+  return sonnerToast(...args)
+}) as typeof sonnerToast
+
+Object.assign(toast, sonnerToast)
 
 export { Toaster, toast }

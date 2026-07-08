@@ -268,12 +268,50 @@ export function SkillTraining() {
   );
 
   return (
-    <>
       <SceneLayout
         backgroundImage={sceneTraining}
         title="Village Training Grounds"
         subtitle="Hone your abilities with expert guidance"
         sidebar={sidebar}
+        footer={(
+          <DialogueSystem
+            speaker={sceneContent.speaker}
+            text={sceneContent.text}
+            choices={sceneContent.choices.length > 0 ? sceneContent.choices : [
+              {
+                id: '__fallback_worldmap',
+                text: 'Open the world map.',
+                type: 'default' as const,
+                disabled:
+                  !(state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true),
+              },
+              {
+                id: '__fallback_menu',
+                text: 'Return to the main menu.',
+                type: 'default' as const,
+              },
+            ]}
+            background={sceneContent.background}
+            onChoice={(choiceId) => {
+              if (choiceId === '__fallback_menu') {
+                dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
+                return;
+              }
+              if (choiceId === '__fallback_worldmap') {
+                if (state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true) {
+                  dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+                }
+                return;
+              }
+              if (choiceId === '__fallback_thornwall') {
+                dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
+                dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
+                return;
+              }
+              handleChoice(choiceId);
+            }}
+          />
+        )}
       >
         {trainingPhase === 'selection' && (
           <SceneCardGrid>
@@ -290,14 +328,14 @@ export function SkillTraining() {
                     setTrainingPhase('training');
                   }}
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Icon className="w-5 h-5 text-primary shrink-0" />
-                      <h3 className="font-decorative font-semibold text-sm truncate">{info.name}</h3>
-                      <Badge variant="outline" className="text-[10px] ml-auto">{skillValue}</Badge>
+                  <div className="space-y-1.5 sm:space-y-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+                      <h3 className="font-decorative font-semibold text-xs sm:text-sm leading-tight">{info.name}</h3>
+                      <Badge variant="outline" className="text-[9px] sm:text-[10px] ml-auto px-1.5">{skillValue}</Badge>
                     </div>
                     <Progress value={skillValue} className="h-1.5" />
-                    <p className="text-[11px] text-accent truncate">{info.trainer}</p>
+                    <p className="text-[10px] sm:text-[11px] leading-tight text-accent">{info.trainer}</p>
                   </div>
                 </SceneCardButton>
               );
@@ -306,7 +344,7 @@ export function SkillTraining() {
         )}
 
         {trainingPhase === 'training' && selectedSkill && (
-          <div className="bg-primary/10 rounded-lg p-4 sm:p-6 border border-primary/20">
+          <div className="bg-primary/10 rounded-lg p-3 sm:p-6 border border-primary/20">
             <h3 className="font-decorative font-semibold text-primary mb-2 sm:mb-4 text-base sm:text-lg">
               Training: {skillInfo[selectedSkill].name}
             </h3>
@@ -329,44 +367,5 @@ export function SkillTraining() {
           </div>
         )}
       </SceneLayout>
-
-      <DialogueSystem
-        speaker={sceneContent.speaker}
-        text={sceneContent.text}
-        choices={sceneContent.choices.length > 0 ? sceneContent.choices : [
-          {
-            id: '__fallback_worldmap',
-            text: 'Open the world map.',
-            type: 'default' as const,
-            disabled:
-              !(state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true),
-          },
-          {
-            id: '__fallback_menu',
-            text: 'Return to the main menu.',
-            type: 'default' as const,
-          },
-        ]}
-        background={sceneContent.background}
-        onChoice={(choiceId) => {
-          if (choiceId === '__fallback_menu') {
-            dispatch({ type: 'SET_GAME_PHASE', phase: 'menu' });
-            return;
-          }
-          if (choiceId === '__fallback_worldmap') {
-            if (state.storyFlags.worldMapUnlocked === true || state.storyFlags['tutorial-completed'] === true) {
-              dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
-            }
-            return;
-          }
-          if (choiceId === '__fallback_thornwall') {
-            dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-village' });
-            dispatch({ type: 'SET_GAME_PHASE', phase: 'worldmap' });
-            return;
-          }
-          handleChoice(choiceId);
-        }}
-      />
-    </>
   );
 }

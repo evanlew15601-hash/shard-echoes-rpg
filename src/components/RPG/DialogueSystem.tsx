@@ -170,18 +170,18 @@ export function DialogueSystem({
 
   return (
     <div className="dialogue-layer">
-      <div className="space-y-4 max-w-6xl mx-auto pointer-events-auto">
+      <div className="dialogue-stack space-y-4 max-w-6xl mx-auto pointer-events-auto">
       
       <Card
         key={`${speaker}::${text.slice(0, 40)}`}
-        className="bg-card border border-border/60 shadow-deep max-h-[40vh] flex flex-col backdrop-blur-md animate-dialogue-in"
+        className="dialogue-card bg-card border border-border/60 shadow-deep max-h-[40vh] flex flex-col backdrop-blur-md animate-dialogue-in"
       >
-        <div className="p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
+        <div className="dialogue-card-inner p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
 
-          <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
+          <div className="dialogue-speaker-row flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
             <div className="flex-shrink-0">
               {characterPortrait ? (
-                <div className="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-md overflow-hidden border border-border/60 bg-muted/10">
+                <div className="dialogue-portrait relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-md overflow-hidden border border-border/60 bg-muted/10">
                   <img
                     src={characterPortrait}
                     alt={speaker}
@@ -189,7 +189,7 @@ export function DialogueSystem({
                   />
                 </div>
               ) : (
-                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-md bg-muted/10 flex items-center justify-center border border-border/60">
+                <div className="dialogue-portrait w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-md bg-muted/10 flex items-center justify-center border border-border/60">
                   <span className="text-foreground font-semibold text-lg sm:text-xl lg:text-2xl">
                     {speaker.charAt(0).toUpperCase()}
                   </span>
@@ -219,7 +219,7 @@ export function DialogueSystem({
         </div>
       </Card>
 
-      <div className="space-y-2 sm:space-y-3 max-h-[35vh] sm:max-h-[40vh] overflow-y-auto pr-1 sm:pr-2">
+      <div className="dialogue-choices space-y-2 sm:space-y-3 max-h-[35vh] sm:max-h-[40vh] overflow-y-auto pr-1 sm:pr-2">
         {choices.map((choice, idx) => {
           const Icon = choice.type ? choiceIcons[choice.type] : null;
           const isAvailable = checkRequirement(choice.requirement);
