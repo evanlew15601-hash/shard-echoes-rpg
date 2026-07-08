@@ -554,7 +554,7 @@ All colors MUST be HSL.
     overflow: hidden;
   }
 
-  .gameplay-shell > .game-screen > .game-content:first-of-type {
+  .gameplay-shell > .game-screen > .game-content {
     padding-top: 1rem;
     /* Fill available vertical space between HUD and dialogue, scrolling
        internally only if the scene truly overflows. */
@@ -684,7 +684,7 @@ All colors MUST be HSL.
       display: none;
     }
 
-    .gameplay-shell > .game-screen > .game-content:first-of-type {
+    .gameplay-shell > .game-screen > .game-content {
       padding-top: 0.5rem;
     }
 
