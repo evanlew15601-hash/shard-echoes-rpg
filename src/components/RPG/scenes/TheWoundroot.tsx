@@ -337,12 +337,16 @@ export function TheWoundroot() {
           ]
         };
 
-      case 'wound-investigation':
+      case 'wound-investigation': {
+        const baseText = hasKael
+          ? '"That\'s the tear," Kael says. "Not a monster. Not a curse. A fault in the lattice that never finished closing." The air tastes of metal and old ink. "Touch it and you\'ll feel the Echo\'s logic. Study it and we might learn what kind of mandate someone tried to write into the world."'
+          : 'At the grove\'s heart lies the tear: a shardglass chasm where the ward lattice seems to have split and then forgotten how to heal. Crystal formations cling like frozen punctuation, each one humming with barely contained boundary-logic. The trees around it have grown in spirals, as if trying to stitch the earth closed and failing.';
+        const echoText = hasShardEcho
+          ? '\n\nThe splinter you took from the guardian hums against your ribs, matching the tear\'s cadence. When you focus, the wardline\'s judgement runs through you as a low, steady chord — and, this close, the tear seems almost to lean toward it.'
+          : '';
         return {
           speaker: hasKael ? 'Kael' : 'Narrator',
-          text: hasKael
-            ? '"That\'s the tear," Kael says. "Not a monster. Not a curse. A fault in the lattice that never finished closing." The air tastes of metal and old ink. "Touch it and you\'ll feel the Echo\'s logic. Study it and we might learn what kind of mandate someone tried to write into the world."'
-            : 'At the grove\'s heart lies the tear: a shardglass chasm where the ward lattice seems to have split and then forgotten how to heal. Crystal formations cling like frozen punctuation, each one humming with barely contained boundary-logic. The trees around it have grown in spirals, as if trying to stitch the earth closed and failing.',
+          text: `${baseText}${echoText}`,
           choices: [
             {
               id: 'touch-wound',
