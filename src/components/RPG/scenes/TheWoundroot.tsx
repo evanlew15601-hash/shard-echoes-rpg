@@ -189,6 +189,39 @@ export function TheWoundroot() {
     if (result === 'victory') {
       dispatch({ type: 'ADJUST_MORALITY', value: 10 });
       dispatch({ type: 'SET_STORY_FLAG', flag: 'foughtCorruption', value: true });
+
+      // Unlock the Woundroot-flavored Shard Power modification, but only once.
+      if (state.storyFlags.woundrootShardEcho !== true) {
+        dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootShardEcho', value: true });
+        dispatch({ type: 'SET_STORY_FLAG', flag: 'hasShardFragment', value: true });
+        dispatch({ type: 'ADJUST_SKILL', skill: 'arcana', value: 10 });
+        dispatch({
+          type: 'ADD_EQUIPMENT',
+          equipment: {
+            id: 'woundroot-shard-echo',
+            name: 'Woundroot Shard Echo',
+            type: 'accessory',
+            stats: { insight: 5, charm: 0, defense: 2 },
+            description:
+              "A splinter of guardian-shardglass, still humming with the wardline's judgement. It grants a mod to your Shard Blast: strikes echo the ward's enforcement, staggering the target.",
+          },
+        });
+        dispatch({
+          type: 'APPEND_DIALOGUE_LOG',
+          entries: [
+            {
+              kind: 'system',
+              sceneId: 'the-woundroot',
+              text: 'Shard Power modification unlocked: Woundroot Echo. Shard Blast now carries the wardline’s enforcement, staggering the target on hit. (+10 Arcana, +Woundroot Shard Echo accessory.)',
+            },
+          ],
+        });
+        toast('Shard Power modified: Woundroot Echo', {
+          description:
+            'Your Shard Blast now staggers on hit. +10 Arcana. Woundroot Shard Echo added to inventory.',
+        });
+      }
+
       setScenePhase('wound-investigation');
     } else if (result === 'defeat') {
       // Let the reducer-driven game-over flow take over (hp reaches 0 in CombatSystem).
