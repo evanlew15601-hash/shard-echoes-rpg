@@ -18,6 +18,12 @@ export function SkillTraining() {
   const [trainingPhase, setTrainingPhase] = useState<'selection' | 'training' | 'completion'>('selection');
   const [selectedSkill, setSelectedSkill] = useState<keyof typeof state.skills | null>(null);
   const [trainingProgress, setTrainingProgress] = useState(0);
+  // Per-visit fatigue: prevents spamming training in a single sitting.
+  // Basic = 1 stamina, Advanced = 2, Master = 3. Cap is 3 per visit; leaving
+  // the scene (unmount) naturally resets it.
+  const MAX_STAMINA = 3;
+  const [staminaUsed, setStaminaUsed] = useState(0);
+  const staminaLeft = MAX_STAMINA - staminaUsed;
 
   // Mark this as a side-quest style path and start the Training Grounds quest when first entered
   useEffect(() => {
