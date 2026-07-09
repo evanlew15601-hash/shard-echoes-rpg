@@ -96,6 +96,9 @@ export function TheWoundroot() {
             value: -10
           });
           dispatch({ type: 'ADJUST_MORALITY', value: -5 });
+          // Aggression here provokes the wardline's enforcers — jump to combat.
+          setScenePhase('corruption');
+          return;
         }
         setScenePhase('wound-investigation');
         break;
