@@ -18,6 +18,12 @@ export function SkillTraining() {
   const [trainingPhase, setTrainingPhase] = useState<'selection' | 'training' | 'completion'>('selection');
   const [selectedSkill, setSelectedSkill] = useState<keyof typeof state.skills | null>(null);
   const [trainingProgress, setTrainingProgress] = useState(0);
+  // Per-visit fatigue: prevents spamming training in a single sitting.
+  // Basic = 1 stamina, Advanced = 2, Master = 3. Cap is 3 per visit; leaving
+  // the scene (unmount) naturally resets it.
+  const MAX_STAMINA = 3;
+  const [staminaUsed, setStaminaUsed] = useState(0);
+  const staminaLeft = MAX_STAMINA - staminaUsed;
 
   // Mark this as a side-quest style path and start the Training Grounds quest when first entered
   useEffect(() => {
@@ -95,11 +101,17 @@ export function SkillTraining() {
       }
     } else if (trainingPhase === 'training') {
       if (choiceId === 'practice-basic') {
+        if (staminaLeft < 1) return;
         trainSkill(5);
+        setStaminaUsed((s) => s + 1);
       } else if (choiceId === 'practice-advanced') {
+        if (staminaLeft < 2) return;
         trainSkill(10, 10); // Cost 10 skill points
+        setStaminaUsed((s) => s + 2);
       } else if (choiceId === 'practice-master') {
+        if (staminaLeft < 3) return;
         trainSkill(20, 25); // Cost 25 skill points
+        setStaminaUsed((s) => s + 3);
       } else if (choiceId === 'finish-training') {
         setTrainingPhase('completion');
       }
@@ -171,27 +183,33 @@ export function SkillTraining() {
 
       case 'training': {
         const skill = skillInfo[selectedSkill!];
-        const canAdvanced = state.skillPoints >= 10;
-        const canMaster = state.skillPoints >= 25;
+        const canAdvanced = state.skillPoints >= 10 && staminaLeft >= 2;
+        const canMaster = state.skillPoints >= 25 && staminaLeft >= 3;
+        const canBasic = staminaLeft >= 1;
+        const fatigueNote =
+          staminaLeft <= 0
+            ? ' You are spent — leave and rest before training again.'
+            : ` Stamina remaining: ${staminaLeft}/${MAX_STAMINA}.`;
         return {
           speaker: skill.trainer,
           background: skill.location,
-          text: `"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources."`,
+          text: `"Welcome to my training program for ${skill.name}. ${skill.description} I offer different levels of instruction based on your commitment and available resources."${fatigueNote}`,
           choices: [
             {
               id: 'practice-basic',
-              text: 'Basic Practice (+5 skill, Free)',
-              type: 'default' as const
+              text: `Basic Practice (+5 skill, Free, 1 stamina)${!canBasic ? ' — Too fatigued' : ''}`,
+              type: 'default' as const,
+              disabled: !canBasic
             },
             {
               id: 'practice-advanced',
-              text: `Advanced Training (+10 skill, 10 skill points)${!canAdvanced ? ` — Requires 10 skill points (you have ${state.skillPoints})` : ''}`,
+              text: `Advanced Training (+10 skill, 10 points, 2 stamina)${state.skillPoints < 10 ? ` — Requires 10 skill points (you have ${state.skillPoints})` : staminaLeft < 2 ? ' — Too fatigued' : ''}`,
               type: 'insight' as const,
               disabled: !canAdvanced
             },
             {
               id: 'practice-master',
-              text: `Master Class (+20 skill, 25 skill points)${!canMaster ? ` — Requires 25 skill points (you have ${state.skillPoints})` : ''}`,
+              text: `Master Class (+20 skill, 25 points, 3 stamina)${state.skillPoints < 25 ? ` — Requires 25 skill points (you have ${state.skillPoints})` : staminaLeft < 3 ? ' — Too fatigued' : ''}`,
               type: 'shard' as const,
               disabled: !canMaster
             },
