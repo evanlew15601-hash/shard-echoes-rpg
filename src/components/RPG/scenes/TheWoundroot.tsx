@@ -4,6 +4,7 @@ import { CombatSystem } from '../CombatSystem';
 import { useGame } from '../GameProvider';
 import { Card } from '@/components/ui/card';
 import { SceneShell } from './SceneShell';
+import { toast } from '@/components/ui/sonner';
 import sceneHollowroot from '@/assets/scene-hollowroot.jpg';
 import { questIds } from '@/game-content/embervale/quests/questIds';
 
@@ -149,6 +150,14 @@ export function TheWoundroot() {
         } else if (choiceId === 'leave-untouched') {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootUntouched', value: true });
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
+        } else if (choiceId === 'echo-suture') {
+          // Requires the Woundroot Shard Echo modification unlocked by defeating the guardians.
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootSealed', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootEchoSutured', value: true });
+          dispatch({ type: 'ADJUST_MORALITY', value: 15 });
+          dispatch({ type: 'ADJUST_SKILL', skill: 'arcana', value: 10 });
+          dispatch({ type: 'ADJUST_FACTION', faction: 'scaledchoir', value: 15 });
+          dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 10 });
         }
 
         // Mark this major encounter as a completed quest path
@@ -188,6 +197,39 @@ export function TheWoundroot() {
     if (result === 'victory') {
       dispatch({ type: 'ADJUST_MORALITY', value: 10 });
       dispatch({ type: 'SET_STORY_FLAG', flag: 'foughtCorruption', value: true });
+
+      // Unlock the Woundroot-flavored Shard Power modification, but only once.
+      if (state.storyFlags.woundrootShardEcho !== true) {
+        dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootShardEcho', value: true });
+        dispatch({ type: 'SET_STORY_FLAG', flag: 'hasShardFragment', value: true });
+        dispatch({ type: 'ADJUST_SKILL', skill: 'arcana', value: 10 });
+        dispatch({
+          type: 'ADD_EQUIPMENT',
+          equipment: {
+            id: 'woundroot-shard-echo',
+            name: 'Woundroot Shard Echo',
+            type: 'accessory',
+            stats: { insight: 5, charm: 0, defense: 2 },
+            description:
+              "A splinter of guardian-shardglass, still humming with the wardline's judgement. It grants a mod to your Shard Blast: strikes echo the ward's enforcement, staggering the target.",
+          },
+        });
+        dispatch({
+          type: 'APPEND_DIALOGUE_LOG',
+          entries: [
+            {
+              kind: 'system',
+              sceneId: 'the-woundroot',
+              text: 'Shard Power modification unlocked: Woundroot Echo. Shard Blast now carries the wardline’s enforcement, staggering the target on hit. (+10 Arcana, +Woundroot Shard Echo accessory.)',
+            },
+          ],
+        });
+        toast('Shard Power modified: Woundroot Echo', {
+          description:
+            'Your Shard Blast now staggers on hit. +10 Arcana. Woundroot Shard Echo added to inventory.',
+        });
+      }
+
       setScenePhase('wound-investigation');
     } else if (result === 'defeat') {
       // Let the reducer-driven game-over flow take over (hp reaches 0 in CombatSystem).
@@ -211,6 +253,7 @@ export function TheWoundroot() {
     const knownWoundrootLocation =
       state.storyFlags.knownWoundrootLocation === true;
     const guardHelpOffered = state.storyFlags.guardHelpOffered === true;
+    const hasShardEcho = state.storyFlags.woundrootShardEcho === true;
 
     switch (scenePhase) {
       case 'approach': {
@@ -302,12 +345,16 @@ export function TheWoundroot() {
           ]
         };
 
-      case 'wound-investigation':
+      case 'wound-investigation': {
+        const baseText = hasKael
+          ? '"That\'s the tear," Kael says. "Not a monster. Not a curse. A fault in the lattice that never finished closing." The air tastes of metal and old ink. "Touch it and you\'ll feel the Echo\'s logic. Study it and we might learn what kind of mandate someone tried to write into the world."'
+          : 'At the grove\'s heart lies the tear: a shardglass chasm where the ward lattice seems to have split and then forgotten how to heal. Crystal formations cling like frozen punctuation, each one humming with barely contained boundary-logic. The trees around it have grown in spirals, as if trying to stitch the earth closed and failing.';
+        const echoText = hasShardEcho
+          ? '\n\nThe splinter you took from the guardian hums against your ribs, matching the tear\'s cadence. When you focus, the wardline\'s judgement runs through you as a low, steady chord — and, this close, the tear seems almost to lean toward it.'
+          : '';
         return {
           speaker: hasKael ? 'Kael' : 'Narrator',
-          text: hasKael
-            ? '"That\'s the tear," Kael says. "Not a monster. Not a curse. A fault in the lattice that never finished closing." The air tastes of metal and old ink. "Touch it and you\'ll feel the Echo\'s logic. Study it and we might learn what kind of mandate someone tried to write into the world."'
-            : 'At the grove\'s heart lies the tear: a shardglass chasm where the ward lattice seems to have split and then forgotten how to heal. Crystal formations cling like frozen punctuation, each one humming with barely contained boundary-logic. The trees around it have grown in spirals, as if trying to stitch the earth closed and failing.',
+          text: `${baseText}${echoText}`,
           choices: [
             {
               id: 'touch-wound',
@@ -335,6 +382,7 @@ export function TheWoundroot() {
             }
           ]
         };
+      }
 
       case 'corruption':
         return {
@@ -365,6 +413,14 @@ export function TheWoundroot() {
               ? '"You\'ve seen enough," Kael says. "This isn\'t a shrine. It\'s a structural failure. The question is whether we repair it, exploit it, or leave it to keep judging whoever comes next."'
               : 'You stand before the fault in the lattice, close enough to feel the ward logic tugging at your story. The choice remains of what to do with such a place of power and liability.'),
           choices: [
+            ...(hasShardEcho
+              ? [{
+                  id: 'echo-suture',
+                  text: 'Channel the Woundroot Echo — let the shard splinter suture the tear along the ward\'s own logic.',
+                  type: 'shard' as const,
+                  description: 'Uses your unlocked Woundroot Shard Echo modification.',
+                }]
+              : []),
             {
               id: 'seal-wound',
               text: 'Attempt to seal the tear and reduce the aftershocks.',
