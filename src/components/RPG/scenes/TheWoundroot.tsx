@@ -150,6 +150,14 @@ export function TheWoundroot() {
         } else if (choiceId === 'leave-untouched') {
           dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootUntouched', value: true });
           dispatch({ type: 'ADJUST_MORALITY', value: 10 });
+        } else if (choiceId === 'echo-suture') {
+          // Requires the Woundroot Shard Echo modification unlocked by defeating the guardians.
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootSealed', value: true });
+          dispatch({ type: 'SET_STORY_FLAG', flag: 'woundrootEchoSutured', value: true });
+          dispatch({ type: 'ADJUST_MORALITY', value: 15 });
+          dispatch({ type: 'ADJUST_SKILL', skill: 'arcana', value: 10 });
+          dispatch({ type: 'ADJUST_FACTION', faction: 'scaledchoir', value: 15 });
+          dispatch({ type: 'ADJUST_FACTION', faction: 'emberguard', value: 10 });
         }
 
         // Mark this major encounter as a completed quest path
