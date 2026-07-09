@@ -374,6 +374,7 @@ export function TheWoundroot() {
             }
           ]
         };
+      }
 
       case 'corruption':
         return {
