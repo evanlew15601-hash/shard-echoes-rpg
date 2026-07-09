@@ -405,6 +405,14 @@ export function TheWoundroot() {
               ? '"You\'ve seen enough," Kael says. "This isn\'t a shrine. It\'s a structural failure. The question is whether we repair it, exploit it, or leave it to keep judging whoever comes next."'
               : 'You stand before the fault in the lattice, close enough to feel the ward logic tugging at your story. The choice remains of what to do with such a place of power and liability.'),
           choices: [
+            ...(hasShardEcho
+              ? [{
+                  id: 'echo-suture',
+                  text: 'Channel the Woundroot Echo — let the shard splinter suture the tear along the ward\'s own logic.',
+                  type: 'shard' as const,
+                  description: 'Uses your unlocked Woundroot Shard Echo modification.',
+                }]
+              : []),
             {
               id: 'seal-wound',
               text: 'Attempt to seal the tear and reduce the aftershocks.',
