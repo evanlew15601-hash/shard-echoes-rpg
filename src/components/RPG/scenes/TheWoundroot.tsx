@@ -245,6 +245,7 @@ export function TheWoundroot() {
     const knownWoundrootLocation =
       state.storyFlags.knownWoundrootLocation === true;
     const guardHelpOffered = state.storyFlags.guardHelpOffered === true;
+    const hasShardEcho = state.storyFlags.woundrootShardEcho === true;
 
     switch (scenePhase) {
       case 'approach': {
