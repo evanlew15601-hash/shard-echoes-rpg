@@ -101,11 +101,17 @@ export function SkillTraining() {
       }
     } else if (trainingPhase === 'training') {
       if (choiceId === 'practice-basic') {
+        if (staminaLeft < 1) return;
         trainSkill(5);
+        setStaminaUsed((s) => s + 1);
       } else if (choiceId === 'practice-advanced') {
+        if (staminaLeft < 2) return;
         trainSkill(10, 10); // Cost 10 skill points
+        setStaminaUsed((s) => s + 2);
       } else if (choiceId === 'practice-master') {
+        if (staminaLeft < 3) return;
         trainSkill(20, 25); // Cost 25 skill points
+        setStaminaUsed((s) => s + 3);
       } else if (choiceId === 'finish-training') {
         setTrainingPhase('completion');
       }
