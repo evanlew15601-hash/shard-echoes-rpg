@@ -250,9 +250,9 @@ export function DialogueSystem({
           
           return (
             <div
-              key={choice.id}
+              key={`${speaker}::${choice.id}::${idx}`}
               className="animate-choice-in"
-              style={{ animationDelay: `${380 + idx * 70}ms` }}
+              style={{ animationDelay: `${300 + idx * 55}ms` }}
             >
               <Button
                 variant={isLocked ? "outline" : "choice"}
