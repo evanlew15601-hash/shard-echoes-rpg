@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { useGame } from '@/components/RPG/GameProvider';
 
 /**
  * SceneShell — the single source of truth for a scene's outer visual chrome.
