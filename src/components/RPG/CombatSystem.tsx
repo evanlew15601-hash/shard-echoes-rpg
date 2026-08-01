@@ -757,8 +757,20 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
     );
   };
 
+  const meetsRequirements = (action: CombatAction): boolean => {
+    if (!action.requirements) return true;
+    const { type, value } = action.requirements;
+    if (type === 'background') return state.background === value;
+    if (type === 'shard') return state.storyFlags[value] === true;
+    if (type === 'equipment') {
+      return state.equipment[value as keyof typeof state.equipment] !== null;
+    }
+    return true;
+  };
+
+  // Locked actions (e.g. Shard Blast before hasShardFragment) are hidden entirely.
   const availableActions = activeCombatant?.side === 'party'
-    ? activeCombatant.actions
+    ? activeCombatant.actions.filter(meetsRequirements)
     : [];
 
   return (
