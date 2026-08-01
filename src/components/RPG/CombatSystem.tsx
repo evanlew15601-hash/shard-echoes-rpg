@@ -561,15 +561,28 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       applyDamage(target.id, damage);
       addToCombatLog(`${actor.name} hits ${target.name} for ${damage}. (${formatCheck(check)})`);
 
-      if (action.id === 'kael-shield-bash' || action.id === 'lyra-pin-down') {
+      const shardEchoStagger =
+        action.id === 'shard-blast' && state.storyFlags.woundrootShardEcho === true;
+
+      if (action.id === 'kael-shield-bash' || action.id === 'lyra-pin-down' || shardEchoStagger) {
         updateCombatant(target.id, (c) => ({
           ...c,
           status: { ...c.status, staggeredRounds: Math.max(c.status.staggeredRounds, 1) },
         }));
-        addToCombatLog(`${target.name} is staggered.`);
+        addToCombatLog(
+          shardEchoStagger
+            ? `The Woundroot Echo enforces the wardline — ${target.name} is staggered.`
+            : `${target.name} is staggered.`,
+        );
       }
     },
-    [addToCombatLog, applyDamage, getActorAttackModifier, updateCombatant],
+    [
+      addToCombatLog,
+      applyDamage,
+      getActorAttackModifier,
+      updateCombatant,
+      state.storyFlags.woundrootShardEcho,
+    ],
   );
 
   const resolveDefend = React.useCallback(
@@ -744,8 +757,20 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
     );
   };
 
+  const meetsRequirements = (action: CombatAction): boolean => {
+    if (!action.requirements) return true;
+    const { type, value } = action.requirements;
+    if (type === 'background') return state.background === value;
+    if (type === 'shard') return state.storyFlags[value] === true;
+    if (type === 'equipment') {
+      return state.equipment[value as keyof typeof state.equipment] !== null;
+    }
+    return true;
+  };
+
+  // Locked actions (e.g. Shard Blast before hasShardFragment) are hidden entirely.
   const availableActions = activeCombatant?.side === 'party'
-    ? activeCombatant.actions
+    ? activeCombatant.actions.filter(meetsRequirements)
     : [];
 
   return (
@@ -929,18 +954,34 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
                     !canUseAction(activeCombatant, action);
 
                   const cd = cooldowns[getCooldownKey(activeCombatant.id, action.id)] ?? 0;
+                  const isShard = action.type === 'shard';
+                  const hasEcho =
+                    isShard && state.storyFlags.woundrootShardEcho === true;
 
                   return (
                     <Button
                       key={action.id}
                       variant="outline"
-                      className="h-auto p-4 flex flex-col items-center gap-2 text-center"
+                      className={
+                        isShard
+                          ? 'h-auto p-4 flex flex-col items-center gap-2 text-center border-primary/60 bg-primary/10 text-primary hover:bg-primary/20 shadow-[0_0_18px_hsl(var(--primary)/0.25)]'
+                          : 'h-auto p-4 flex flex-col items-center gap-2 text-center'
+                      }
                       disabled={disabled}
                       onClick={() => handlePartyAction(action.id)}
-                      title={action.description}
+                      title={
+                        hasEcho
+                          ? `${action.description} Woundroot Echo: staggers the target on hit.`
+                          : action.description
+                      }
                     >
                       <Icon className="w-5 h-5" />
                       <span className="font-medium text-sm">{action.name}</span>
+                      {hasEcho && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          Echo
+                        </Badge>
+                      )}
                       {cd > 0 && (
                         <Badge variant="secondary" className="text-[11px]">
                           CD {cd}
