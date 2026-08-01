@@ -561,15 +561,28 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       applyDamage(target.id, damage);
       addToCombatLog(`${actor.name} hits ${target.name} for ${damage}. (${formatCheck(check)})`);
 
-      if (action.id === 'kael-shield-bash' || action.id === 'lyra-pin-down') {
+      const shardEchoStagger =
+        action.id === 'shard-blast' && state.storyFlags.woundrootShardEcho === true;
+
+      if (action.id === 'kael-shield-bash' || action.id === 'lyra-pin-down' || shardEchoStagger) {
         updateCombatant(target.id, (c) => ({
           ...c,
           status: { ...c.status, staggeredRounds: Math.max(c.status.staggeredRounds, 1) },
         }));
-        addToCombatLog(`${target.name} is staggered.`);
+        addToCombatLog(
+          shardEchoStagger
+            ? `The Woundroot Echo enforces the wardline — ${target.name} is staggered.`
+            : `${target.name} is staggered.`,
+        );
       }
     },
-    [addToCombatLog, applyDamage, getActorAttackModifier, updateCombatant],
+    [
+      addToCombatLog,
+      applyDamage,
+      getActorAttackModifier,
+      updateCombatant,
+      state.storyFlags.woundrootShardEcho,
+    ],
   );
 
   const resolveDefend = React.useCallback(
