@@ -52,11 +52,26 @@ function renderInlineEmphasis(text: string): React.ReactNode[] {
 }
 
 function renderDialogueText(text: string) {
-  const lines = text.split('\n');
-  return lines.map((line, idx) => (
-    <span key={`ln_${idx}`}>
-      {renderInlineEmphasis(line)}
-      {idx < lines.length - 1 ? <br /> : null}
+  // Split into paragraph blocks so each beat can reveal on its own cadence.
+  const blocks = text
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  const source = blocks.length > 0 ? blocks : [text];
+
+  return source.map((block, blockIdx) => (
+    <span
+      key={`blk_${blockIdx}`}
+      className="block animate-line-in"
+      style={{ animationDelay: `${blockIdx * 110}ms` }}
+    >
+      {block.split('\n').map((line, idx, arr) => (
+        <span key={`ln_${idx}`}>
+          {renderInlineEmphasis(line)}
+          {idx < arr.length - 1 ? <br /> : null}
+        </span>
+      ))}
     </span>
   ));
 }
