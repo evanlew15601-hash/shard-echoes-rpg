@@ -52,11 +52,26 @@ function renderInlineEmphasis(text: string): React.ReactNode[] {
 }
 
 function renderDialogueText(text: string) {
-  const lines = text.split('\n');
-  return lines.map((line, idx) => (
-    <span key={`ln_${idx}`}>
-      {renderInlineEmphasis(line)}
-      {idx < lines.length - 1 ? <br /> : null}
+  // Split into paragraph blocks so each beat can reveal on its own cadence.
+  const blocks = text
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  const source = blocks.length > 0 ? blocks : [text];
+
+  return source.map((block, blockIdx) => (
+    <span
+      key={`blk_${blockIdx}`}
+      className="block animate-line-in"
+      style={{ animationDelay: `${blockIdx * 110}ms` }}
+    >
+      {block.split('\n').map((line, idx, arr) => (
+        <span key={`ln_${idx}`}>
+          {renderInlineEmphasis(line)}
+          {idx < arr.length - 1 ? <br /> : null}
+        </span>
+      ))}
     </span>
   ));
 }
@@ -197,22 +212,24 @@ export function DialogueSystem({
               )}
             </div>
 
-            <div className="flex-1 min-w-0">
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className="text-sm sm:text-base font-semibold tracking-wide">
+            <div className="flex-1 min-w-0 animate-speaker-in">
+              <div className="flex items-baseline gap-2">
+                <span className="h-px w-4 bg-primary/60 translate-y-[-2px]" />
+                <h3 className="text-sm sm:text-base font-semibold tracking-[0.14em] uppercase text-foreground/90">
                   {speaker}
                 </h3>
               </div>
               {background && (
-                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1 italic">
                   {background}
                 </p>
               )}
+              <div className="mt-3 h-px w-full bg-gradient-to-r from-border/70 via-border/25 to-transparent" />
             </div>
           </div>
 
           <div className="prose prose-invert max-w-none flex-1 min-h-0 overflow-y-auto pr-2">
-            <p className="body-dialogue text-foreground/90 break-words">
+            <p className="body-dialogue text-foreground/90 break-words space-y-3">
               {renderDialogueText(text)}
             </p>
           </div>
@@ -233,9 +250,9 @@ export function DialogueSystem({
           
           return (
             <div
-              key={choice.id}
+              key={`${speaker}::${choice.id}::${idx}`}
               className="animate-choice-in"
-              style={{ animationDelay: `${380 + idx * 70}ms` }}
+              style={{ animationDelay: `${300 + idx * 55}ms` }}
             >
               <Button
                 variant={isLocked ? "outline" : "choice"}

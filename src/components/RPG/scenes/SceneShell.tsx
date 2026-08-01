@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { useGame } from '@/components/RPG/GameProvider';
 
 /**
  * SceneShell — the single source of truth for a scene's outer visual chrome.
@@ -48,8 +49,15 @@ export function SceneShell({
   children,
 }: SceneShellProps) {
   const atmo = getAtmosphere(atmosphere);
+  const { state } = useGame();
+  // Re-key on the active scene so every scene change replays the cinematic
+  // fade-in, even when two scenes share the same background art.
   return (
-    <div key={backgroundImage} className={cn('game-screen animate-scene-in', atmo.background, className)}>
+    <div
+      key={`${state.currentScene}::${backgroundImage}`}
+      className={cn('game-screen animate-scene-in', atmo.background, className)}
+    >
+
 
       <div className="game-background">
         <div

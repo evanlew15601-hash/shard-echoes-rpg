@@ -870,26 +870,42 @@ All colors MUST be HSL.
   }
 
   .choice-card {
-    @apply w-full text-left justify-start h-auto rounded-md border transition-colors duration-200;
+    @apply w-full text-left justify-start h-auto rounded-md border;
     border-color: hsl(var(--border) / 0.55);
     background-color: hsl(var(--card) / 0.75);
+    transition:
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .choice-card:hover {
-    background-color: hsl(var(--card) / 0.90);
-    border-color: hsl(var(--border) / 0.80);
+  .choice-card:hover:not(:disabled) {
+    background-color: hsl(var(--card) / 0.94);
+    border-color: hsl(var(--border) / 0.85);
+    transform: translateX(3px);
+    box-shadow: 0 12px 28px -20px hsl(230 40% 4% / 0.95);
+  }
+
+  .choice-card:active:not(:disabled) {
+    transform: translateX(1px) scale(0.995);
+    transition-duration: 90ms;
+  }
+
+  .choice-card:focus-visible {
+    outline: none;
+    border-color: hsl(var(--primary) / 0.7);
+    box-shadow: 0 0 0 2px hsl(var(--primary) / 0.35);
   }
 
   .choice-card--locked {
-    @apply opacity-60 cursor-not-allowed;
-    background-image: repeating-linear-gradient(
-      135deg,
-      hsl(230 20% 12% / 0.85) 0,
-      hsl(230 20% 12% / 0.85) 5px,
-      hsl(230 20% 10% / 0.9) 5px,
-      hsl(230 20% 10% / 0.9) 10px
-    );
+    @apply cursor-not-allowed;
+    opacity: 0.5;
+    background-color: hsl(var(--card) / 0.45);
+    border-color: hsl(var(--border) / 0.35);
+    filter: saturate(0.5);
   }
+
 
   /* Map styling */
 
@@ -995,20 +1011,38 @@ All colors MUST be HSL.
     to   { opacity: 1; transform: translateY(0); }
   }
 
+  @keyframes line-reveal {
+    from { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+    to   { opacity: 1; transform: translateY(0);   filter: blur(0); }
+  }
+
+  @keyframes speaker-mark {
+    from { opacity: 0; transform: translateX(-6px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
   .animate-scene-in {
-    animation: scene-fade-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: scene-fade-in 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-dialogue-in {
-    animation: dialogue-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: dialogue-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-choice-in {
-    animation: choice-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: choice-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-hud-in {
     animation: hud-drop 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-line-in {
+    animation: line-reveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-speaker-in {
+    animation: speaker-mark 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   /* Sonner toast entrance/exit smoothing (top-right position) */
@@ -1022,7 +1056,9 @@ All colors MUST be HSL.
   :root[data-effects='reduced'] .animate-scene-in,
   :root[data-effects='reduced'] .animate-dialogue-in,
   :root[data-effects='reduced'] .animate-choice-in,
-  :root[data-effects='reduced'] .animate-hud-in {
+  :root[data-effects='reduced'] .animate-hud-in,
+  :root[data-effects='reduced'] .animate-line-in,
+  :root[data-effects='reduced'] .animate-speaker-in {
     animation: none !important;
   }
 
@@ -1030,8 +1066,14 @@ All colors MUST be HSL.
     .animate-scene-in,
     .animate-dialogue-in,
     .animate-choice-in,
-    .animate-hud-in {
+    .animate-hud-in,
+    .animate-line-in,
+    .animate-speaker-in {
       animation: none !important;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      transform: none;
     }
   }
 }
