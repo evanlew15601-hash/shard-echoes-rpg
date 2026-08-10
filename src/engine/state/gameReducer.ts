@@ -176,8 +176,25 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           }
         : initialWorldState;
 
+      const incomingAttributes = stateAny.attributes as
+        | Partial<GameState['attributes']>
+        | undefined;
+      const normalizedAttributes = {
+        ...getBackgroundAttributes(stateAny.background ?? null),
+        ...(incomingAttributes ?? {}),
+      } as GameState['attributes'];
+
+      const normalizedDispositions = {
+        ...initialState.dispositions,
+        ...((stateAny.dispositions as GameState['dispositions']) ?? {}),
+      };
+
       return {
         ...action.state,
+        attributes: normalizedAttributes,
+        dispositions: normalizedDispositions,
+        campSupplies: clamp(stateAny.campSupplies, 0, 6, initialState.campSupplies),
+        restCount: clamp(stateAny.restCount, 0, Number.MAX_SAFE_INTEGER, 0),
         activeCompanions: unique.slice(0, MAX_ACTIVE_COMPANIONS),
         companionKaelApproval: clamp(stateAny.companionKaelApproval, -100, 100, 0),
         companionLyraApproval: clamp(stateAny.companionLyraApproval, -100, 100, 0),
@@ -186,6 +203,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         dialogueLogSeq: clamp(stateAny.dialogueLogSeq, 0, Number.MAX_SAFE_INTEGER, 0),
         worldState: normalizedWorld,
       };
+
     }
 
     case 'SET_CHARACTER_BACKGROUND': {
