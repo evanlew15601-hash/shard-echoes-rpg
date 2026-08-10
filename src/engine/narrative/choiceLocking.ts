@@ -1,5 +1,8 @@
 import type { GameState, Skills, ChoiceRequirement } from '@/engine/state/gameState';
 import { FACTION_SCORE_KEYS } from '@/engine/state/gameState';
+import { ATTRIBUTE_META } from '@/engine/rules/attributes';
+import { DISPOSITION_META, dispositionRankLabel } from '@/engine/rules/dispositions';
+
 
 /**
  * A human-readable reason why a choice is locked, suitable for display in the UI.
