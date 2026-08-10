@@ -188,8 +188,62 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
-    case 'SET_CHARACTER_BACKGROUND':
-      return { ...state, background: action.background };
+    case 'SET_CHARACTER_BACKGROUND': {
+      const attributes = getBackgroundAttributes(action.background);
+      const maxHp = 100 + constitutionEnduranceBonus(attributes);
+      return {
+        ...state,
+        background: action.background,
+        attributes,
+        maxHp,
+        hp: maxHp,
+      };
+    }
+
+    case 'SET_ATTRIBUTES': {
+      const maxHp = 100 + constitutionEnduranceBonus(action.attributes);
+      return {
+        ...state,
+        attributes: action.attributes,
+        maxHp,
+        hp: Math.min(state.hp === state.maxHp ? maxHp : state.hp, maxHp),
+      };
+    }
+
+    case 'ADJUST_DISPOSITION':
+      return {
+        ...state,
+        dispositions: adjustDisposition(
+          state.dispositions,
+          action.disposition,
+          action.value,
+        ),
+      };
+
+    case 'ADJUST_SUPPLIES':
+      return {
+        ...state,
+        campSupplies: Math.max(0, Math.min(6, state.campSupplies + action.value)),
+      };
+
+    case 'REST_AT_CAMP': {
+      if (state.campSupplies <= 0) return state;
+      const world = state.worldState ?? initialWorldState;
+      const { day, clockMinutes } = advanceTime(world, 8 * 60);
+      return {
+        ...state,
+        campSupplies: state.campSupplies - 1,
+        restCount: (state.restCount ?? 0) + 1,
+        hp: state.maxHp,
+        worldState: {
+          ...world,
+          day,
+          clockMinutes,
+          tension: clampWorld(world.tension - 8, 0, 100),
+        },
+      };
+    }
+
 
     case 'SET_CHARACTER_NAME':
       return { ...state, characterName: action.name };
