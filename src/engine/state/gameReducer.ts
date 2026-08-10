@@ -1,5 +1,14 @@
 import type { GameState, Skills, Equipment, Consequence, CompanionId, DialogueLogEntry } from './gameState';
 import {
+  adjustDisposition,
+  type DispositionId,
+} from '@/engine/rules/dispositions';
+import {
+  constitutionEnduranceBonus,
+  getBackgroundAttributes,
+} from '@/engine/rules/attributes';
+
+import {
   initialState,
   FACTION_SCORE_KEYS,
   MAX_ACTIVE_COMPANIONS,
