@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
 import { Heart, Sword, Eye, Users, Map, Settings, Star, MessageCircle, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CampRestDialog } from './CampRestDialog';
+import { Tent } from 'lucide-react';
 import { PartyManager } from './PartyManager';
 import { CompanionChatDialog } from './CompanionChatDialog';
 import portrait01 from '@/assets/portraits/portrait-01.jpg';
