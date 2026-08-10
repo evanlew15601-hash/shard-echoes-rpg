@@ -477,6 +477,15 @@ export function GameUI() {
               <Button
                 variant="dialogue"
                 size="icon"
+                onClick={() => setShowCamp(true)}
+                className="shadow-deep"
+                aria-label="Make camp"
+              >
+                <Tent className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="dialogue"
+                size="icon"
                 onClick={() => setShowSettings(true)}
                 className="shadow-deep"
                 aria-label="Display settings"
