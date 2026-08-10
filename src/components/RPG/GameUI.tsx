@@ -37,6 +37,7 @@ export function GameUI() {
   const [showCompanionChat, setShowCompanionChat] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
   const [showJournal, setShowJournal] = React.useState(false);
+  const [showCamp, setShowCamp] = React.useState(false);
   const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
 
   const lastToastedSeqRef = React.useRef<number | null>(null);
