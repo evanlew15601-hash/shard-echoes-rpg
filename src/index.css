@@ -1077,3 +1077,170 @@ All colors MUST be HSL.
     }
   }
 }
+
+/* ==================================================================
+   Pillars of Eternity influence: parchment, ink, and filigree
+   ================================================================== */
+
+@layer base {
+  :root {
+    /* Aged vellum surfaces used for conversation and scripted interactions */
+    --parchment: 40 32% 84%;
+    --parchment-deep: 38 28% 74%;
+    --parchment-ink: 28 30% 16%;
+    --parchment-ink-soft: 28 18% 32%;
+    --filigree: 42 58% 55%;
+    --filigree-dim: 42 30% 38%;
+    --wax-seal: 0 55% 34%;
+
+    --gradient-parchment: radial-gradient(
+        120% 100% at 50% 0%,
+        hsl(42 38% 88%) 0%,
+        hsl(38 30% 78%) 55%,
+        hsl(34 26% 70%) 100%
+      );
+    --shadow-vellum:
+      0 24px 60px -24px hsl(230 40% 3% / 0.9),
+      inset 0 0 60px hsl(30 30% 40% / 0.28);
+  }
+}
+
+@layer components {
+  /* Ornate frame: double hairline with corner filigree */
+  .poe-frame {
+    position: relative;
+    border: 1px solid hsl(var(--filigree) / 0.45);
+    box-shadow: var(--shadow-vellum);
+  }
+
+  .poe-frame::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px solid hsl(var(--filigree-dim) / 0.45);
+    pointer-events: none;
+  }
+
+  .poe-frame::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, hsl(var(--filigree) / 0.85) 0 22px, transparent 22px) 0 0 / 100% 2px no-repeat,
+      linear-gradient(to left, hsl(var(--filigree) / 0.85) 0 22px, transparent 22px) 100% 100% / 100% 2px no-repeat,
+      linear-gradient(to bottom, hsl(var(--filigree) / 0.85) 0 22px, transparent 22px) 0 0 / 2px 100% no-repeat,
+      linear-gradient(to top, hsl(var(--filigree) / 0.85) 0 22px, transparent 22px) 100% 100% / 2px 100% no-repeat;
+  }
+
+  /* Vellum surface with fibre grain and a scorched edge */
+  .vellum {
+    background-image: var(--gradient-parchment);
+    color: hsl(var(--parchment-ink));
+    border-radius: 2px;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .vellum::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.5;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 12% 24%, hsl(30 30% 35% / 0.35), transparent),
+      radial-gradient(1px 1px at 68% 12%, hsl(30 30% 35% / 0.28), transparent),
+      radial-gradient(1.5px 1.5px at 84% 66%, hsl(24 40% 30% / 0.22), transparent),
+      radial-gradient(1px 1px at 34% 82%, hsl(30 30% 35% / 0.3), transparent),
+      linear-gradient(115deg, transparent 0%, hsl(28 30% 45% / 0.12) 48%, transparent 100%);
+    background-size: 220px 220px, 180px 180px, 260px 260px, 200px 200px, 100% 100%;
+  }
+
+  .vellum-muted {
+    color: hsl(var(--parchment-ink-soft));
+  }
+
+  /* Conversation prose set as printed ink on the page */
+  .ink-prose {
+    @apply font-prose;
+    color: hsl(var(--parchment-ink));
+    font-size: clamp(1rem, 1.05vw + 0.72rem, 1.15rem);
+    line-height: 1.78;
+  }
+
+  /* Scripted interaction: italic, indented, rule-bracketed narration */
+  .scripted-interaction {
+    @apply font-prose italic;
+    display: block;
+    color: hsl(var(--parchment-ink-soft));
+    padding: 0.65rem 0 0.65rem 1.1rem;
+    margin: 0.5rem 0;
+    border-left: 2px solid hsl(var(--filigree) / 0.55);
+    background: linear-gradient(
+      90deg,
+      hsl(30 30% 55% / 0.16),
+      transparent 70%
+    );
+  }
+
+  .scripted-interaction::first-letter {
+    font-size: 1.25em;
+    letter-spacing: 0.02em;
+  }
+
+  /* Speaker plate stamped above the page */
+  .speaker-plate {
+    @apply font-fantasy uppercase;
+    letter-spacing: 0.2em;
+    color: hsl(var(--parchment-ink));
+    border-bottom: 1px solid hsl(var(--filigree) / 0.5);
+  }
+
+  /* Conversation options rendered as numbered ledger lines */
+  .ledger-option {
+    background-color: hsl(var(--parchment) / 0.93);
+    color: hsl(var(--parchment-ink));
+    border: 1px solid hsl(var(--filigree-dim) / 0.5);
+    border-radius: 2px;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      transform 200ms ease;
+  }
+
+  .ledger-option:hover:not(:disabled) {
+    background-color: hsl(var(--parchment) / 1);
+    border-color: hsl(var(--filigree) / 0.9);
+    transform: translateX(3px);
+  }
+
+  .ledger-option:disabled,
+  .ledger-option--locked {
+    background-color: hsl(var(--parchment-deep) / 0.55);
+    color: hsl(var(--parchment-ink-soft));
+    filter: saturate(0.6);
+  }
+
+  .ledger-index {
+    @apply font-fantasy;
+    color: hsl(var(--filigree-dim));
+    min-width: 1.4rem;
+  }
+
+  /* Inline attribute / skill gate tag, e.g. [Resolve 14] */
+  .gate-tag {
+    @apply font-fantasy;
+    font-size: 0.78em;
+    letter-spacing: 0.06em;
+    color: hsl(var(--wax-seal));
+    white-space: nowrap;
+  }
+
+  .gate-tag--unmet {
+    color: hsl(var(--parchment-ink-soft));
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+}
