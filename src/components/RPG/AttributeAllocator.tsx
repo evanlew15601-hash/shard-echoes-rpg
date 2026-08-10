@@ -70,7 +70,7 @@ export function AttributeAllocator({
               <div className="flex-1 min-w-0">
                 <p className="font-fantasy text-sm tracking-wide">{meta.label}</p>
                 <p className="text-[11px] sm:text-xs vellum-muted font-prose italic leading-snug">
-                  {meta.description ?? meta.summary ?? ''}
+                  {meta.blurb}
                 </p>
               </div>
 
