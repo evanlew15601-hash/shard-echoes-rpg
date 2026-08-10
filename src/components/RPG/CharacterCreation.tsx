@@ -259,6 +259,16 @@ export function CharacterCreation() {
             </div>
           </div>
 
+          {selectedBackground && (
+            <div className="mt-6">
+              <AttributeAllocator
+                attributes={attributes}
+                baseline={attributeBaseline}
+                onChange={setAttributes}
+              />
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="flex justify-center gap-6 pt-8 pb-4">
             <Button 
