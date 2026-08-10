@@ -2,7 +2,20 @@
 // Extracted from GameProvider so the engine can own the authoritative model.
 
 import { initialWorldState, type WorldState } from '@/engine/world/worldState';
+import {
+  baseAttributes,
+  type Attributes,
+  type AttributeId,
+} from '@/engine/rules/attributes';
+import {
+  initialDispositions,
+  type Dispositions,
+  type DispositionId,
+} from '@/engine/rules/dispositions';
 export type { WorldState } from '@/engine/world/worldState';
+export type { Attributes, AttributeId } from '@/engine/rules/attributes';
+export type { Dispositions, DispositionId } from '@/engine/rules/dispositions';
+
 export interface Equipment {
   id: string;
   name: string;
@@ -58,6 +71,8 @@ export const FACTION_SCORE_KEYS: Record<
 export interface ChoiceRequirement {
   type:
     | 'skill'
+    | 'attribute'
+    | 'disposition'
     | 'faction'
     | 'morality'
     | 'background'
@@ -66,6 +81,8 @@ export interface ChoiceRequirement {
     | 'companion'
     | 'approval';
   skill?: keyof Skills;
+  attribute?: AttributeId;
+  disposition?: DispositionId;
   faction?: FactionId;
   flag?: string;
   companion?: CompanionId;
@@ -79,6 +96,8 @@ export interface Consequence {
     | 'morality'
     | 'faction'
     | 'skill'
+    | 'attribute'
+    | 'disposition'
     | 'equipment'
     | 'flag'
     | 'companion'
@@ -87,11 +106,13 @@ export interface Consequence {
     | 'hp'
     | 'quest'
     | 'skillPoints'
+    | 'supplies'
     | 'codex';
   target: string;
   value: unknown;
   operator?: '+' | '-' | '=';
 }
+
 
 export type DialogueLogEntry =
   | {
@@ -142,9 +163,20 @@ export interface GameState {
   hp: number;
   maxHp: number;
 
+  // Attribute System (innate, gates conversation and modulates outcomes)
+  attributes: Attributes;
+
+  // Dispositions (how the player tends to act, tracked silently)
+  dispositions: Dispositions;
+
+  // Camp supplies (rest to recover endurance and clear afflictions)
+  campSupplies: number;
+  restCount: number;
+
   // Skills System
   skills: Skills;
   skillPoints: number;
+
 
   // Equipment System
   equipment: {
@@ -211,6 +243,14 @@ export const initialState: GameState = {
   characterPortrait: 0,
   hp: 100,
   maxHp: 100,
+
+  // Attributes & dispositions
+  attributes: { ...baseAttributes },
+  dispositions: { ...initialDispositions },
+  campSupplies: 2,
+  restCount: 0,
+
+
 
   // Skills System
   skills: {

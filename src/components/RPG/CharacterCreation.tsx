@@ -17,6 +17,12 @@ import portrait09 from '@/assets/portraits/portrait-09.jpg';
 import portrait10 from '@/assets/portraits/portrait-10.jpg';
 import portrait11 from '@/assets/portraits/portrait-11.jpg';
 import portrait12 from '@/assets/portraits/portrait-12.jpg';
+import { AttributeAllocator } from './AttributeAllocator';
+import {
+  baseAttributes,
+  getBackgroundAttributes,
+  type Attributes,
+} from '@/engine/rules/attributes';
 
 // Individual high-quality portrait options
 const portraitOptions = [
@@ -62,15 +68,21 @@ export function CharacterCreation() {
   const [selectedBackground, setSelectedBackground] = useState<string | null>(null);
   const [selectedPortrait, setSelectedPortrait] = useState<number>(0);
   const [characterName, setCharacterName] = useState('');
+  const [attributeBaseline, setAttributeBaseline] =
+    useState<Attributes>(baseAttributes);
+  const [attributes, setAttributes] = useState<Attributes>(baseAttributes);
 
   const selectBackground = (backgroundId: typeof backgrounds[0]['id']) => {
     setSelectedBackground(backgroundId);
     dispatch({ type: 'SET_CHARACTER_BACKGROUND', background: backgroundId });
+    const spread = getBackgroundAttributes(backgroundId);
+    setAttributeBaseline(spread);
+    setAttributes(spread);
   };
 
   const startGame = () => {
     if (!selectedBackground || !characterName.trim()) return;
-    
+
     dispatch({ type: 'SET_CHARACTER_NAME', name: characterName.trim() });
     dispatch({ type: 'SET_CHARACTER_PORTRAIT', portrait: selectedPortrait });
     
@@ -93,7 +105,9 @@ export function CharacterCreation() {
     if (bonus.morality) {
       dispatch({ type: 'ADJUST_MORALITY', value: bonus.morality });
     }
-    
+
+    dispatch({ type: 'SET_ATTRIBUTES', attributes });
+
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
     dispatch({ type: 'SET_SCENE', scene: 'prologue-awakening' });
   };
@@ -244,6 +258,16 @@ export function CharacterCreation() {
               </ScrollArea>
             </div>
           </div>
+
+          {selectedBackground && (
+            <div className="mt-6">
+              <AttributeAllocator
+                attributes={attributes}
+                baseline={attributeBaseline}
+                onChange={setAttributes}
+              />
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex justify-center gap-6 pt-8 pb-4">

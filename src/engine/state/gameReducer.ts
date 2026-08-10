@@ -1,5 +1,14 @@
 import type { GameState, Skills, Equipment, Consequence, CompanionId, DialogueLogEntry } from './gameState';
 import {
+  adjustDisposition,
+  type DispositionId,
+} from '@/engine/rules/dispositions';
+import {
+  constitutionEnduranceBonus,
+  getBackgroundAttributes,
+} from '@/engine/rules/attributes';
+
+import {
   initialState,
   FACTION_SCORE_KEYS,
   MAX_ACTIVE_COMPANIONS,
@@ -63,6 +72,11 @@ export type GameAction =
   | { type: 'ADD_COMPANION'; companion: CompanionId }
   | { type: 'REMOVE_COMPANION'; companion: CompanionId }
   | { type: 'ADJUST_SKILL_POINTS'; value: number }
+  | { type: 'SET_ATTRIBUTES'; attributes: GameState['attributes'] }
+  | { type: 'ADJUST_DISPOSITION'; disposition: DispositionId; value: number }
+  | { type: 'ADJUST_SUPPLIES'; value: number }
+  | { type: 'REST_AT_CAMP' }
+
   | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] }
   | { type: 'RECORD_CHOICE'; choiceId: string }
   | { type: 'SET_INK_STORY_STATE'; storyId: string; stateJson: string }
@@ -162,8 +176,25 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           }
         : initialWorldState;
 
+      const incomingAttributes = stateAny.attributes as
+        | Partial<GameState['attributes']>
+        | undefined;
+      const normalizedAttributes = {
+        ...getBackgroundAttributes(stateAny.background ?? null),
+        ...(incomingAttributes ?? {}),
+      } as GameState['attributes'];
+
+      const normalizedDispositions = {
+        ...initialState.dispositions,
+        ...((stateAny.dispositions as GameState['dispositions']) ?? {}),
+      };
+
       return {
         ...action.state,
+        attributes: normalizedAttributes,
+        dispositions: normalizedDispositions,
+        campSupplies: clamp(stateAny.campSupplies, 0, 6, initialState.campSupplies),
+        restCount: clamp(stateAny.restCount, 0, Number.MAX_SAFE_INTEGER, 0),
         activeCompanions: unique.slice(0, MAX_ACTIVE_COMPANIONS),
         companionKaelApproval: clamp(stateAny.companionKaelApproval, -100, 100, 0),
         companionLyraApproval: clamp(stateAny.companionLyraApproval, -100, 100, 0),
@@ -172,10 +203,65 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         dialogueLogSeq: clamp(stateAny.dialogueLogSeq, 0, Number.MAX_SAFE_INTEGER, 0),
         worldState: normalizedWorld,
       };
+
     }
 
-    case 'SET_CHARACTER_BACKGROUND':
-      return { ...state, background: action.background };
+    case 'SET_CHARACTER_BACKGROUND': {
+      const attributes = getBackgroundAttributes(action.background);
+      const maxHp = 100 + constitutionEnduranceBonus(attributes);
+      return {
+        ...state,
+        background: action.background,
+        attributes,
+        maxHp,
+        hp: maxHp,
+      };
+    }
+
+    case 'SET_ATTRIBUTES': {
+      const maxHp = 100 + constitutionEnduranceBonus(action.attributes);
+      return {
+        ...state,
+        attributes: action.attributes,
+        maxHp,
+        hp: Math.min(state.hp === state.maxHp ? maxHp : state.hp, maxHp),
+      };
+    }
+
+    case 'ADJUST_DISPOSITION':
+      return {
+        ...state,
+        dispositions: adjustDisposition(
+          state.dispositions,
+          action.disposition,
+          action.value,
+        ),
+      };
+
+    case 'ADJUST_SUPPLIES':
+      return {
+        ...state,
+        campSupplies: Math.max(0, Math.min(6, state.campSupplies + action.value)),
+      };
+
+    case 'REST_AT_CAMP': {
+      if (state.campSupplies <= 0) return state;
+      const world = state.worldState ?? initialWorldState;
+      const { day, clockMinutes } = advanceTime(world, 8 * 60);
+      return {
+        ...state,
+        campSupplies: state.campSupplies - 1,
+        restCount: (state.restCount ?? 0) + 1,
+        hp: state.maxHp,
+        worldState: {
+          ...world,
+          day,
+          clockMinutes,
+          tension: clampWorld(world.tension - 8, 0, 100),
+        },
+      };
+    }
+
 
     case 'SET_CHARACTER_NAME':
       return { ...state, characterName: action.name };

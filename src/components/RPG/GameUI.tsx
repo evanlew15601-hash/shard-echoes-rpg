@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { useGame, GameHelpers } from './GameProvider';
 import { Heart, Sword, Eye, Users, Map, Settings, Star, MessageCircle, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CampRestDialog } from './CampRestDialog';
+import { Tent } from 'lucide-react';
 import { PartyManager } from './PartyManager';
 import { CompanionChatDialog } from './CompanionChatDialog';
 import portrait01 from '@/assets/portraits/portrait-01.jpg';
@@ -37,6 +39,7 @@ export function GameUI() {
   const [showCompanionChat, setShowCompanionChat] = React.useState(false);
   const [showSettings, setShowSettings] = React.useState(false);
   const [showJournal, setShowJournal] = React.useState(false);
+  const [showCamp, setShowCamp] = React.useState(false);
   const { uiScale, setUiScale, effectsMode, setEffectsMode } = useUISettings();
 
   const lastToastedSeqRef = React.useRef<number | null>(null);
@@ -361,6 +364,7 @@ export function GameUI() {
 
       <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
       <JournalDialog open={showJournal} onOpenChange={setShowJournal} />
+      <CampRestDialog open={showCamp} onOpenChange={setShowCamp} />
 
       <div className={`hud-layer animate-hud-in ${hudThemeClass}`}>
         <div className="max-w-5xl mx-auto flex items-start justify-between gap-2 md:gap-4 pointer-events-none">
@@ -470,6 +474,15 @@ export function GameUI() {
                 aria-label="Companion chat"
               >
                 <MessageCircle className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="dialogue"
+                size="icon"
+                onClick={() => setShowCamp(true)}
+                className="shadow-deep"
+                aria-label="Make camp"
+              >
+                <Tent className="w-4 h-4" />
               </Button>
               <Button
                 variant="dialogue"
