@@ -244,6 +244,14 @@ export const initialState: GameState = {
   hp: 100,
   maxHp: 100,
 
+  // Attributes & dispositions
+  attributes: { ...baseAttributes },
+  dispositions: { ...initialDispositions },
+  campSupplies: 2,
+  restCount: 0,
+
+
+
   // Skills System
   skills: {
     combat: 10,
