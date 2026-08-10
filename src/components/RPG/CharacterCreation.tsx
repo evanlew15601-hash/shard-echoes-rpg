@@ -105,7 +105,9 @@ export function CharacterCreation() {
     if (bonus.morality) {
       dispatch({ type: 'ADJUST_MORALITY', value: bonus.morality });
     }
-    
+
+    dispatch({ type: 'SET_ATTRIBUTES', attributes });
+
     dispatch({ type: 'SET_GAME_PHASE', phase: 'gameplay' });
     dispatch({ type: 'SET_SCENE', scene: 'prologue-awakening' });
   };
