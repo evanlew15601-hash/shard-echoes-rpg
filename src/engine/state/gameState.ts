@@ -2,7 +2,20 @@
 // Extracted from GameProvider so the engine can own the authoritative model.
 
 import { initialWorldState, type WorldState } from '@/engine/world/worldState';
+import {
+  baseAttributes,
+  type Attributes,
+  type AttributeId,
+} from '@/engine/rules/attributes';
+import {
+  initialDispositions,
+  type Dispositions,
+  type DispositionId,
+} from '@/engine/rules/dispositions';
 export type { WorldState } from '@/engine/world/worldState';
+export type { Attributes, AttributeId } from '@/engine/rules/attributes';
+export type { Dispositions, DispositionId } from '@/engine/rules/dispositions';
+
 export interface Equipment {
   id: string;
   name: string;
