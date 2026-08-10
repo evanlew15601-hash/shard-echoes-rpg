@@ -71,6 +71,8 @@ export const FACTION_SCORE_KEYS: Record<
 export interface ChoiceRequirement {
   type:
     | 'skill'
+    | 'attribute'
+    | 'disposition'
     | 'faction'
     | 'morality'
     | 'background'
@@ -79,6 +81,8 @@ export interface ChoiceRequirement {
     | 'companion'
     | 'approval';
   skill?: keyof Skills;
+  attribute?: AttributeId;
+  disposition?: DispositionId;
   faction?: FactionId;
   flag?: string;
   companion?: CompanionId;
@@ -92,6 +96,8 @@ export interface Consequence {
     | 'morality'
     | 'faction'
     | 'skill'
+    | 'attribute'
+    | 'disposition'
     | 'equipment'
     | 'flag'
     | 'companion'
@@ -100,11 +106,13 @@ export interface Consequence {
     | 'hp'
     | 'quest'
     | 'skillPoints'
+    | 'supplies'
     | 'codex';
   target: string;
   value: unknown;
   operator?: '+' | '-' | '=';
 }
+
 
 export type DialogueLogEntry =
   | {
