@@ -6,6 +6,16 @@ import {
   MAX_ACTIVE_COMPANIONS,
 } from '@/engine/state/gameState';
 import { startQuest, advanceQuestStage, completeQuest } from '@/engine/narrative/quests';
+import {
+  ATTRIBUTE_IDS,
+  clampAttribute,
+  type AttributeId,
+} from '@/engine/rules/attributes';
+import {
+  adjustDisposition,
+  isDispositionId,
+} from '@/engine/rules/dispositions';
+
 
 function isStoryFlagValue(value: unknown): value is string | number | boolean {
   return (
