@@ -44,6 +44,30 @@ function getRequirementLockReason(
         met,
       };
     }
+    case 'attribute': {
+      const id = req.attribute;
+      const current = id ? (state.attributes?.[id] ?? 10) : 0;
+      const needed = req.value as number;
+      const label = id ? ATTRIBUTE_META[id].label : 'Attribute';
+      return {
+        label: `${label} ${needed} (yours: ${current})`,
+        type: 'attribute',
+        met: current >= needed,
+      };
+    }
+
+    case 'disposition': {
+      const id = req.disposition;
+      const current = id ? (state.dispositions?.[id] ?? 0) : 0;
+      const needed = req.value as number;
+      const label = id ? DISPOSITION_META[id].label : 'Disposition';
+      return {
+        label: `${label} ${dispositionRankLabel(needed)} (yours: ${dispositionRankLabel(current)})`,
+        type: 'disposition',
+        met: current >= needed,
+      };
+    }
+
 
     case 'morality': {
       const needed = req.value as number;
