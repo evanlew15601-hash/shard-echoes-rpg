@@ -63,6 +63,11 @@ export type GameAction =
   | { type: 'ADD_COMPANION'; companion: CompanionId }
   | { type: 'REMOVE_COMPANION'; companion: CompanionId }
   | { type: 'ADJUST_SKILL_POINTS'; value: number }
+  | { type: 'SET_ATTRIBUTES'; attributes: GameState['attributes'] }
+  | { type: 'ADJUST_DISPOSITION'; disposition: DispositionId; value: number }
+  | { type: 'ADJUST_SUPPLIES'; value: number }
+  | { type: 'REST_AT_CAMP' }
+
   | { type: 'APPLY_CONSEQUENCES'; consequences: Consequence[] }
   | { type: 'RECORD_CHOICE'; choiceId: string }
   | { type: 'SET_INK_STORY_STATE'; storyId: string; stateJson: string }
