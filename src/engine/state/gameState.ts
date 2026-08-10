@@ -163,9 +163,20 @@ export interface GameState {
   hp: number;
   maxHp: number;
 
+  // Attribute System (innate, gates conversation and modulates outcomes)
+  attributes: Attributes;
+
+  // Dispositions (how the player tends to act, tracked silently)
+  dispositions: Dispositions;
+
+  // Camp supplies (rest to recover endurance and clear afflictions)
+  campSupplies: number;
+  restCount: number;
+
   // Skills System
   skills: Skills;
   skillPoints: number;
+
 
   // Equipment System
   equipment: {
