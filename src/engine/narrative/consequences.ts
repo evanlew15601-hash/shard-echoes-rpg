@@ -66,7 +66,52 @@ export function applyConsequences(
         break;
       }
 
+      case 'attribute': {
+        const id = consequence.target as AttributeId;
+        if (!ATTRIBUTE_IDS.includes(id)) break;
+        const raw = consequence.value as number;
+        const delta =
+          consequence.operator === '-' ? -raw : raw;
+        const next =
+          consequence.operator === '='
+            ? raw
+            : (newState.attributes?.[id] ?? 10) + delta;
+        newState = {
+          ...newState,
+          attributes: {
+            ...newState.attributes,
+            [id]: clampAttribute(next),
+          },
+        };
+        break;
+      }
+
+      case 'disposition': {
+        const id = consequence.target;
+        if (!isDispositionId(id)) break;
+        const raw = consequence.value as number;
+        const delta = consequence.operator === '-' ? -raw : raw;
+        newState = {
+          ...newState,
+          dispositions: adjustDisposition(newState.dispositions, id, delta),
+        };
+        break;
+      }
+
+      case 'supplies': {
+        const raw = consequence.value as number;
+        const delta = consequence.operator === '-' ? -raw : raw;
+        const next =
+          consequence.operator === '=' ? raw : (newState.campSupplies ?? 0) + delta;
+        newState = {
+          ...newState,
+          campSupplies: Math.max(0, Math.min(6, next)),
+        };
+        break;
+      }
+
       case 'skill': {
+
         const delta =
           consequence.operator === '+'
             ? (consequence.value as number)
