@@ -17,6 +17,12 @@ import portrait09 from '@/assets/portraits/portrait-09.jpg';
 import portrait10 from '@/assets/portraits/portrait-10.jpg';
 import portrait11 from '@/assets/portraits/portrait-11.jpg';
 import portrait12 from '@/assets/portraits/portrait-12.jpg';
+import { AttributeAllocator } from './AttributeAllocator';
+import {
+  baseAttributes,
+  getBackgroundAttributes,
+  type Attributes,
+} from '@/engine/rules/attributes';
 
 // Individual high-quality portrait options
 const portraitOptions = [
