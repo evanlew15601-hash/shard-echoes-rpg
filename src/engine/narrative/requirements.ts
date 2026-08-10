@@ -54,7 +54,46 @@ export function checkRequirement(
       }
     }
 
+    case 'attribute': {
+      if (!requirement.attribute) return false;
+      const current = state.attributes?.[requirement.attribute] ?? 10;
+      const needed = requirement.value as number;
+
+      switch (requirement.operator || '>=') {
+        case '<=':
+          return current <= needed;
+        case '>':
+          return current > needed;
+        case '==':
+          return current === needed;
+        case '!=':
+          return current !== needed;
+        default:
+          return current >= needed;
+      }
+    }
+
+    case 'disposition': {
+      if (!requirement.disposition) return false;
+      const current = state.dispositions?.[requirement.disposition] ?? 0;
+      const needed = requirement.value as number;
+
+      switch (requirement.operator || '>=') {
+        case '<=':
+          return current <= needed;
+        case '>':
+          return current > needed;
+        case '==':
+          return current === needed;
+        case '!=':
+          return current !== needed;
+        default:
+          return current >= needed;
+      }
+    }
+
     case 'morality': {
+
       const moralityValue = state.moralityScore;
       const requiredMorality = requirement.value as number;
 
