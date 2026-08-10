@@ -364,6 +364,7 @@ export function GameUI() {
 
       <DisplaySettingsDialog open={showSettings} onClose={() => setShowSettings(false)} />
       <JournalDialog open={showJournal} onOpenChange={setShowJournal} />
+      <CampRestDialog open={showCamp} onOpenChange={setShowCamp} />
 
       <div className={`hud-layer animate-hud-in ${hudThemeClass}`}>
         <div className="max-w-5xl mx-auto flex items-start justify-between gap-2 md:gap-4 pointer-events-none">
