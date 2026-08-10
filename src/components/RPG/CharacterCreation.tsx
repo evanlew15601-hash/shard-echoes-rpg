@@ -68,15 +68,21 @@ export function CharacterCreation() {
   const [selectedBackground, setSelectedBackground] = useState<string | null>(null);
   const [selectedPortrait, setSelectedPortrait] = useState<number>(0);
   const [characterName, setCharacterName] = useState('');
+  const [attributeBaseline, setAttributeBaseline] =
+    useState<Attributes>(baseAttributes);
+  const [attributes, setAttributes] = useState<Attributes>(baseAttributes);
 
   const selectBackground = (backgroundId: typeof backgrounds[0]['id']) => {
     setSelectedBackground(backgroundId);
     dispatch({ type: 'SET_CHARACTER_BACKGROUND', background: backgroundId });
+    const spread = getBackgroundAttributes(backgroundId);
+    setAttributeBaseline(spread);
+    setAttributes(spread);
   };
 
   const startGame = () => {
     if (!selectedBackground || !characterName.trim()) return;
-    
+
     dispatch({ type: 'SET_CHARACTER_NAME', name: characterName.trim() });
     dispatch({ type: 'SET_CHARACTER_PORTRAIT', portrait: selectedPortrait });
     
