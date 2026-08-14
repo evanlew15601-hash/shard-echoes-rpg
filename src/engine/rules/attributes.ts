@@ -32,6 +32,10 @@ export const ATTRIBUTE_IDS: AttributeId[] = [
   'resolve',
 ];
 
+export function isAttributeId(value: string): value is AttributeId {
+  return (ATTRIBUTE_IDS as string[]).includes(value);
+}
+
 export const ATTRIBUTE_MIN = 3;
 export const ATTRIBUTE_MAX = 20;
 export const ATTRIBUTE_BASE = 10;

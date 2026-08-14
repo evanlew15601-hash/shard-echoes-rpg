@@ -7,6 +7,24 @@ import { useGame } from './GameProvider';
 import { ChoiceEngine } from './ChoiceEngine';
 import { formatCheck, rollSkillCheck, skillScoreToModifier } from '@/engine/rules/checks';
 import { Sword, Shield, Zap, Eye, Skull, Users } from 'lucide-react';
+import {
+  AFFLICTIONS,
+  addAffliction,
+  afflictionAccuracyPenalty,
+  afflictionDamageMultiplier,
+  afflictionDeflectionPenalty,
+  tickAfflictions,
+  type ActiveAffliction,
+  type AfflictionId,
+} from '@/engine/rules/afflictions';
+import {
+  dexterityActionSpeed,
+  intellectDurationMultiplier,
+  mightDamageMultiplier,
+  perceptionAccuracyBonus,
+  resolveDeflectionBonus,
+  baseAttributes,
+} from '@/engine/rules/attributes';
 
 interface CombatAction {
   id: string;
@@ -47,7 +65,16 @@ type CombatantSide = 'party' | 'enemy';
 
 type StatusEffect = {
   guardedRounds: number;
-  staggeredRounds: number;
+  afflictions: ActiveAffliction[];
+};
+
+/** Which affliction a given action inflicts when it lands. */
+const ACTION_AFFLICTIONS: Record<string, { id: AfflictionId; rounds: number }> = {
+  'kael-shield-bash': { id: 'staggered', rounds: 2 },
+  'lyra-pin-down': { id: 'hobbled', rounds: 2 },
+  'lyra-blinding-shot': { id: 'blinded', rounds: 2 },
+  'shard-blast': { id: 'dazed', rounds: 2 },
+  'power-attack': { id: 'staggered', rounds: 1 },
 };
 
 type Combatant = {
@@ -214,7 +241,7 @@ function getEnvironmentClass(environment: CombatSystemProps['environment']) {
 function withDefaultStatus(partial?: Partial<StatusEffect>): StatusEffect {
   return {
     guardedRounds: partial?.guardedRounds ?? 0,
-    staggeredRounds: partial?.staggeredRounds ?? 0,
+    afflictions: partial?.afflictions ?? [],
   };
 }
 
@@ -224,8 +251,8 @@ function combatantIsAlive(c: Combatant): boolean {
 
 function getEffectiveAc(c: Combatant): number {
   const guardBonus = c.status.guardedRounds > 0 ? 2 : 0;
-  const staggerPenalty = c.status.staggeredRounds > 0 ? 2 : 0;
-  return Math.max(5, c.armorClass + guardBonus - staggerPenalty);
+  const afflictionPenalty = afflictionDeflectionPenalty(c.status.afflictions);
+  return Math.max(5, c.armorClass + guardBonus - afflictionPenalty);
 }
 
 export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: CombatSystemProps) {
@@ -246,9 +273,11 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
   const hasThorn = state.activeCompanions.includes('thorn');
 
   const [combatants, setCombatants] = React.useState<Combatant[]>(() => {
+    const attributes = state.attributes ?? baseAttributes;
     const playerAc =
       10 +
       Math.max(0, Math.floor(combatSkillScore / 25)) +
+      resolveDeflectionBonus(attributes) +
       (state.equipment.armor?.stats.defense ?? 0);
 
     const party: Combatant[] = [
@@ -260,7 +289,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
         maxHp: state.maxHp,
         hp: state.hp,
         armorClass: playerAc,
-        speed: 10,
+        speed: Math.max(4, Math.round(10 * dexterityActionSpeed(attributes))),
         actions: basePlayerActions,
         status: withDefaultStatus(),
       },
@@ -460,7 +489,7 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
             ...c,
             status: {
               guardedRounds: Math.max(0, c.status.guardedRounds - 1),
-              staggeredRounds: Math.max(0, c.status.staggeredRounds - 1),
+              afflictions: tickAfflictions(c.status.afflictions),
             },
           })),
         );
@@ -514,7 +543,11 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       }
 
       if (actor.kind === 'player') {
-        return skillScoreToModifier(combatSkillScore) + weaponAttackBonus;
+        return (
+          skillScoreToModifier(combatSkillScore) +
+          weaponAttackBonus +
+          perceptionAccuracyBonus(state.attributes ?? baseAttributes)
+        );
       }
 
       if (actor.companionId === 'kael') {
@@ -534,17 +567,57 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
       arcanaSkillScore,
       combatSkillScore,
       weaponAttackBonus,
+      state.attributes,
       state.companionKaelLoyalty,
       state.companionLyraLoyalty,
       state.companionThornLoyalty,
     ],
   );
 
+  const applyAffliction = React.useCallback(
+    (actor: Combatant, target: Combatant, id: AfflictionId, rounds: number) => {
+      const meta = AFFLICTIONS[id];
+      const attributes = state.attributes ?? baseAttributes;
+
+      // Intellect stretches the duration of effects the player inflicts.
+      const scaled =
+        actor.kind === 'player'
+          ? Math.max(1, Math.round(rounds * intellectDurationMultiplier(attributes)))
+          : rounds;
+
+      // The player resists with the attribute the affliction tests against.
+      if (target.id === 'party:player') {
+        const resistScore = attributes[meta.resistedBy] ?? 10;
+        const resist = rollSkillCheck(resistScore * 4, 55);
+        if (resist.success) {
+          addToCombatLog(
+            `${target.name} shrugs off ${meta.label} (${meta.resistedBy}). (${formatCheck(resist)})`,
+          );
+          return;
+        }
+      }
+
+      updateCombatant(target.id, (c) => ({
+        ...c,
+        status: {
+          ...c.status,
+          afflictions: addAffliction(c.status.afflictions, id, scaled),
+        },
+      }));
+
+      addToCombatLog(`${target.name} is ${meta.label} (${scaled} rounds).`);
+    },
+    [addToCombatLog, state.attributes, updateCombatant],
+  );
+
   const resolveAttack = React.useCallback(
     (actor: Combatant, action: CombatAction, target: Combatant) => {
       const targetAc = getEffectiveAc(target);
       const accuracyBonus = Math.floor((action.accuracy - 75) / 10);
-      const attackMod = getActorAttackModifier(actor, action) + accuracyBonus;
+      const attackMod =
+        getActorAttackModifier(actor, action) +
+        accuracyBonus -
+        afflictionAccuracyPenalty(actor.status.afflictions);
 
       const check = rollSkillCheck(10 + attackMod * 10, targetAc);
       const hit = check.success;
@@ -556,31 +629,41 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
 
       const baseDamage = action.damage ?? 10;
       const variance = Math.floor(Math.random() * 4);
-      const damage = Math.max(1, baseDamage + Math.floor(attackMod / 2) + variance);
+      const mightScale =
+        actor.kind === 'player'
+          ? mightDamageMultiplier(state.attributes ?? baseAttributes)
+          : 1;
+      const damage = Math.max(
+        1,
+        Math.round(
+          (baseDamage + Math.floor(attackMod / 2) + variance) *
+            mightScale *
+            afflictionDamageMultiplier(actor.status.afflictions),
+        ),
+      );
 
       applyDamage(target.id, damage);
       addToCombatLog(`${actor.name} hits ${target.name} for ${damage}. (${formatCheck(check)})`);
 
-      const shardEchoStagger =
+      const shardEcho =
         action.id === 'shard-blast' && state.storyFlags.woundrootShardEcho === true;
 
-      if (action.id === 'kael-shield-bash' || action.id === 'lyra-pin-down' || shardEchoStagger) {
-        updateCombatant(target.id, (c) => ({
-          ...c,
-          status: { ...c.status, staggeredRounds: Math.max(c.status.staggeredRounds, 1) },
-        }));
-        addToCombatLog(
-          shardEchoStagger
-            ? `The Woundroot Echo enforces the wardline — ${target.name} is staggered.`
-            : `${target.name} is staggered.`,
-        );
+      const inflicted = ACTION_AFFLICTIONS[action.id];
+      if (inflicted) {
+        applyAffliction(actor, target, inflicted.id, inflicted.rounds);
+      }
+
+      if (shardEcho) {
+        addToCombatLog('The Woundroot Echo enforces the wardline.');
+        applyAffliction(actor, target, 'staggered', 2);
       }
     },
     [
       addToCombatLog,
+      applyAffliction,
       applyDamage,
       getActorAttackModifier,
-      updateCombatant,
+      state.attributes,
       state.storyFlags.woundrootShardEcho,
     ],
   );
@@ -836,14 +919,22 @@ export function CombatSystem({ enemies, onCombatEnd, environment = 'forest' }: C
                         </div>
                         <Progress value={(member.hp / member.maxHp) * 100} className="h-2 bg-muted" />
                       </div>
-                      {(member.status.guardedRounds > 0 || member.status.staggeredRounds > 0) && (
+                      {(member.status.guardedRounds > 0 ||
+                        member.status.afflictions.length > 0) && (
                         <div className="mt-2 flex flex-wrap gap-2">
                           {member.status.guardedRounds > 0 && (
                             <Badge variant="secondary" className="text-[10px]">Guarded</Badge>
                           )}
-                          {member.status.staggeredRounds > 0 && (
-                            <Badge variant="secondary" className="text-[10px]">Staggered</Badge>
-                          )}
+                          {member.status.afflictions.map((a) => (
+                            <Badge
+                              key={a.id}
+                              variant="outline"
+                              className="text-[10px] border-destructive/50 text-destructive"
+                              title={AFFLICTIONS[a.id].description}
+                            >
+                              {AFFLICTIONS[a.id].label} {a.rounds}
+                            </Badge>
+                          ))}
                         </div>
                       )}
                     </div>
