@@ -245,10 +245,6 @@ function withDefaultStatus(partial?: Partial<StatusEffect>): StatusEffect {
   };
 }
 
-function hasAffliction(c: Combatant, id: AfflictionId): boolean {
-  return c.status.afflictions.some((a) => a.id === id);
-}
-
 function combatantIsAlive(c: Combatant): boolean {
   return c.hp > 0;
 }
