@@ -6,6 +6,8 @@ import type {
   CompanionId,
 } from '@/engine/state/gameState';
 import { checkAllRequirements } from '@/engine/narrative/requirements';
+import { isAttributeId } from '@/engine/rules/attributes';
+import { isDispositionId } from '@/engine/rules/dispositions';
 
 export interface ParsedInkChoice {
   choiceId: string;
@@ -185,6 +187,24 @@ function parseReqBody(body: string): ChoiceRequirement | null {
       return { type: 'flag', flag, operator, value: value as string | number | boolean };
     }
 
+    case 'attribute':
+    case 'attr': {
+      const attribute = parts[1];
+      if (!attribute || !isAttributeId(attribute)) return null;
+      const { operator, value } = parseOpValue(parts.slice(2));
+      if (typeof value !== 'number') return null;
+      return { type: 'attribute', attribute, operator, value };
+    }
+
+    case 'disposition':
+    case 'disp': {
+      const disposition = parts[1];
+      if (!disposition || !isDispositionId(disposition)) return null;
+      const { operator, value } = parseOpValue(parts.slice(2));
+      if (typeof value !== 'number') return null;
+      return { type: 'disposition', disposition, operator, value };
+    }
+
     case 'equipment': {
       const slot = parts[1];
       if (!slot) return null;
@@ -253,6 +273,30 @@ function parseReqExpression(expr: string): ChoiceRequirement | null {
     return { type: 'flag', flag, operator: normalizeReqOperator(operator), value: value as any };
   }
 
+  if (left.startsWith('attribute.') || left.startsWith('attr.')) {
+    const attribute = left.slice(left.indexOf('.') + 1);
+    if (!isAttributeId(attribute)) return null;
+    if (typeof value !== 'number') return null;
+    return {
+      type: 'attribute',
+      attribute,
+      operator: normalizeReqOperator(operator),
+      value,
+    };
+  }
+
+  if (left.startsWith('disposition.') || left.startsWith('disp.')) {
+    const disposition = left.slice(left.indexOf('.') + 1);
+    if (!isDispositionId(disposition)) return null;
+    if (typeof value !== 'number') return null;
+    return {
+      type: 'disposition',
+      disposition,
+      operator: normalizeReqOperator(operator),
+      value,
+    };
+  }
+
   if (left.startsWith('equipment.')) {
     const slot = left.slice('equipment.'.length);
     if (!slot) return null;
@@ -314,6 +358,36 @@ function parseDoBody(body: string): Consequence | null {
       const { operator, value } = parseConsequenceOpValue(parts.slice(2));
       if (value === undefined) return null;
       return { type: 'flag', target, operator, value };
+    }
+
+    case 'attribute':
+    case 'attr': {
+      const target = parts[1];
+      if (!target || !isAttributeId(target)) return null;
+      const { operator, value } = parseConsequenceOpValue(parts.slice(2));
+      if (typeof value !== 'number') return null;
+      return { type: 'attribute', target, operator, value };
+    }
+
+    case 'disposition':
+    case 'disp': {
+      const target = parts[1];
+      if (!target || !isDispositionId(target)) return null;
+      const { operator, value } = parseConsequenceOpValue(parts.slice(2));
+      if (typeof value !== 'number') return null;
+      return { type: 'disposition', target, operator, value };
+    }
+
+    case 'supplies': {
+      const { operator, value } = parseConsequenceOpValue(parts.slice(1));
+      if (typeof value !== 'number') return null;
+      return { type: 'supplies', target: 'campSupplies', operator, value };
+    }
+
+    case 'codex': {
+      const target = parts[1];
+      if (!target) return null;
+      return { type: 'codex', target, operator: '=', value: true };
     }
 
     case 'skillPoints': {
@@ -436,6 +510,25 @@ function parseDoExpression(expr: string): Consequence | null {
     const target = left.slice('flag.'.length);
     if (!target) return null;
     return { type: 'flag', target, operator: operator as any, value };
+  }
+
+  if (left.startsWith('attribute.') || left.startsWith('attr.')) {
+    const target = left.slice(left.indexOf('.') + 1);
+    if (!isAttributeId(target)) return null;
+    if (typeof value !== 'number') return null;
+    return { type: 'attribute', target, operator: operator as any, value };
+  }
+
+  if (left.startsWith('disposition.') || left.startsWith('disp.')) {
+    const target = left.slice(left.indexOf('.') + 1);
+    if (!isDispositionId(target)) return null;
+    if (typeof value !== 'number') return null;
+    return { type: 'disposition', target, operator: operator as any, value };
+  }
+
+  if (left === 'supplies' || left === 'campSupplies') {
+    if (typeof value !== 'number') return null;
+    return { type: 'supplies', target: 'campSupplies', operator: operator as any, value };
   }
 
   if (left === 'skillPoints') {
