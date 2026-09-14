@@ -24,6 +24,31 @@ interface InkChoiceMeta {
 }
 
 const INK_STATE_PREFIX = 'INKSTATEv1|';
+
+/**
+ * Story flags mirrored into Ink variables (when the story declares them) so
+ * Ink-side conditionals can react to earlier beats of the tutorial arc.
+ */
+const MIRRORED_INK_FLAGS = [
+  'registeredAtThornwall',
+  'kaelJoined',
+  'lyraJoined',
+  'heardThornwallRumors',
+  'acceptedVillageQuest',
+  'woundrootLeadConfirmed',
+  'woundrootQuestComplete',
+  'woundrootSealed',
+  'woundrootHarnessed',
+  'woundrootUntouched',
+  'woundrootEchoSutured',
+  'foughtCorruption',
+  'exposedCorruption',
+  'offeredRedemption',
+  'demandedCompensation',
+  'reformedCharter',
+  'villageQuestComplete',
+  'tutorialCompleted',
+] as const;
 const INK_CHOICE_TAG_PREFIXES = [
   'choiceId:',
   'req:',
@@ -423,14 +448,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     setInkVarIfDeclared('skill_arcana', state.skills.arcana);
 
     // Mirror key story flags into Ink variables (if declared) so Ink-side
-    // conditionals can skip already-completed onboarding steps.
-    setInkVarIfDeclared(
-      'registeredAtThornwall',
-      state.storyFlags.registeredAtThornwall === true,
-    );
-
-    setInkVarIfDeclared('kaelJoined', state.storyFlags.kaelJoined === true);
-    setInkVarIfDeclared('lyraJoined', state.storyFlags.lyraJoined === true);
+    // conditionals can skip already-completed onboarding steps and react to
+    // earlier beats of the tutorial arc.
+    for (const flag of MIRRORED_INK_FLAGS) {
+      setInkVarIfDeclared(flag, state.storyFlags[flag] === true);
+    }
   }
 
   React.useEffect(() => {
