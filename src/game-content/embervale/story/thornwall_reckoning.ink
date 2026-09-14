@@ -13,6 +13,14 @@ VAR bg = "Outlander"
 VAR skill_insight = 10
 VAR skill_charm = 10
 VAR skill_steel = 10
+VAR kaelJoined = false
+VAR woundrootSealed = false
+VAR woundrootHarnessed = false
+VAR woundrootUntouched = false
+VAR exposedCorruption = false
+VAR offeredRedemption = false
+VAR demandedCompensation = false
+VAR reformedCharter = false
 
 === start ===
 # speaker:Captain Aldara

@@ -17,6 +17,7 @@ VAR bg = "Outlander"
 VAR skill_insight = 10
 VAR skill_charm = 10
 VAR skill_steel = 10
+VAR kaelJoined = false
 
 === start ===
 # speaker:Captain Aldara
