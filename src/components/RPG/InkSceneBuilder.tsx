@@ -423,14 +423,11 @@ export function InkSceneBuilder({ sceneDefinition }: InkSceneBuilderProps) {
     setInkVarIfDeclared('skill_arcana', state.skills.arcana);
 
     // Mirror key story flags into Ink variables (if declared) so Ink-side
-    // conditionals can skip already-completed onboarding steps.
-    setInkVarIfDeclared(
-      'registeredAtThornwall',
-      state.storyFlags.registeredAtThornwall === true,
-    );
-
-    setInkVarIfDeclared('kaelJoined', state.storyFlags.kaelJoined === true);
-    setInkVarIfDeclared('lyraJoined', state.storyFlags.lyraJoined === true);
+    // conditionals can skip already-completed onboarding steps and react to
+    // earlier beats of the tutorial arc.
+    for (const flag of MIRRORED_INK_FLAGS) {
+      setInkVarIfDeclared(flag, state.storyFlags[flag] === true);
+    }
   }
 
   React.useEffect(() => {
