@@ -279,6 +279,30 @@ function validateInkChoiceIdsInSource(source, fileLabel, errors, globalChoiceIds
   }
 }
 
+const ALLOWED_ATTRIBUTES = new Set([
+  'might',
+  'constitution',
+  'dexterity',
+  'perception',
+  'intellect',
+  'resolve',
+]);
+
+const ALLOWED_DISPOSITIONS = new Set([
+  'benevolent',
+  'cruel',
+  'clever',
+  'honest',
+  'deceptive',
+  'stoic',
+  'passionate',
+  'rational',
+  'aggressive',
+  'diplomatic',
+]);
+
+
+
 function validateInkTagSyntaxInSource(
   source,
   fileLabel,
