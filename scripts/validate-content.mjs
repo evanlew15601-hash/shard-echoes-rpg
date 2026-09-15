@@ -565,6 +565,29 @@ function validateInkTagSyntaxInSource(
       return;
     }
 
+    if (left.startsWith('attribute.') || left.startsWith('attr.')) {
+      const id = left.slice(left.indexOf('.') + 1);
+      if (!ALLOWED_ATTRIBUTES.has(id)) {
+        errors.push(`Unknown do attribute "${id}" (${location}).`);
+      }
+      if (typeof value !== 'number') errors.push(`do attribute expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left.startsWith('disposition.') || left.startsWith('disp.')) {
+      const id = left.slice(left.indexOf('.') + 1);
+      if (!ALLOWED_DISPOSITIONS.has(id)) {
+        errors.push(`Unknown do disposition "${id}" (${location}).`);
+      }
+      if (typeof value !== 'number') errors.push(`do disposition expects numeric value (${location}).`);
+      return;
+    }
+
+    if (left === 'supplies' || left === 'campSupplies') {
+      if (typeof value !== 'number') errors.push(`do supplies expects numeric value (${location}).`);
+      return;
+    }
+
     errors.push(`Unknown do expression in "${tag}" (${location}).`);
   };
 
