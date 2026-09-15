@@ -103,6 +103,13 @@ export const travelProfiles: Record<string, TravelProfile> = {
     tensionDelta: 1,
     routeDescription: 'Up to the gate post, where the watch is waiting.',
   },
+  'thornwall-reckoning': {
+    travelMinutes: 15,
+    fatigue: 0,
+    weatherBias: ['clear'],
+    tensionDelta: 6,
+    routeDescription: 'Into the council hall, where the valley is waiting for a verdict.',
+  },
 };
 
 export function getTravelProfile(sceneId: string): TravelProfile {
