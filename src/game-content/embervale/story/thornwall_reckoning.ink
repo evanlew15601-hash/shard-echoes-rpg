@@ -50,19 +50,19 @@ The elder looks at you.
 
 "Outsider. Courier. Witness. Whatever you are—tell us what justice looks like."
 
-* [Demand open justice: name names, publish the proof, let the road see the consequence.] # choiceId:tr_open_justice # do:flag.exposedCorruption=true # do:flag.confrontedDirectly=true # do:faction.emberguard+10 # do:disposition.Honest+1
+* [Demand open justice: name names, publish the proof, let the road see the consequence.] # choiceId:tr_open_justice # do:flag.exposedCorruption=true # do:flag.confrontedDirectly=true # do:faction.emberguard+10 # do:disposition.honest+1
   ~ exposedCorruption = true
   -> resolution
 
-* [Offer redemption: restitution, ward-work, and a living penance under watch.] # choiceId:tr_redemption # do:flag.offeredRedemption=true # do:morality+1 # do:disposition.Benevolent+1
+* [Offer redemption: restitution, ward-work, and a living penance under watch.] # choiceId:tr_redemption # do:flag.offeredRedemption=true # do:morality+1 # do:disposition.benevolent+1
   ~ offeredRedemption = true
   -> resolution
 
-* [Demand compensation: if they profited from fear, they can pay to repair what they broke.] # choiceId:tr_compensation # do:flag.demandedCompensation=true # do:morality-1 # do:disposition.Rational+1
+* [Demand compensation: if they profited from fear, they can pay to repair what they broke.] # choiceId:tr_compensation # do:flag.demandedCompensation=true # do:morality-1 # do:disposition.rational+1
   ~ demandedCompensation = true
   -> resolution
 
-* {skill_charm >= 12} [Bind the council itself: every emergency writ read aloud before it takes effect.] # choiceId:tr_reform_charter # req:skill.charm>=12 # do:flag.reformedCharter=true # do:flag.exposedCorruption=true # do:skill.charm+2 # do:disposition.Honest+1
+* {skill_charm >= 12} [Bind the council itself: every emergency writ read aloud before it takes effect.] # choiceId:tr_reform_charter # req:skill.charm>=12 # do:flag.reformedCharter=true # do:flag.exposedCorruption=true # do:skill.charm+2 # do:disposition.honest+1
   ~ reformedCharter = true
   ~ exposedCorruption = true
   -> resolution
