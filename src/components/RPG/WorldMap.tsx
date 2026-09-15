@@ -150,6 +150,16 @@ const mapLocations: MapLocation[] = [
     unlockFlags: ['tutorial-completed', 'tutorialCompleted'],
   },
 
+  // === FALLING ACTION ===
+  {
+    id: 'thornwall-reckoning',
+    name: 'Thornwall Council Hall',
+    description: 'The council convenes over the ward fragment you carried back. Someone is going to answer for the northern road.',
+    position: { x: 53, y: 47 },
+    type: 'main',
+    unlockFlags: ['woundrootQuestComplete', 'reckoningMarked'],
+  },
+
   // === ACT 1 ===
   {
     id: 'tutorial-ending',
