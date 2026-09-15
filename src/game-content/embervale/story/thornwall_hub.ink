@@ -88,7 +88,7 @@ A woman with cracked lips notices your registry receipt and tilts her head.
 
 “Looking for the Woundroot?” she asks. “Everyone is, once the stories get in them.”
 
-* [Ask her to point it out on a map.] # choiceId:tw_rumors_ask_woundroot # req:flag.knownWoundrootLocation!=true # do:flag.knownWoundrootLocation=true
+* [Ask her to point it out on a map.] # choiceId:tw_rumors_ask_woundroot # req:flag.knownWoundrootLocation!=true # req:flag.woundrootLeadConfirmed=true # do:flag.knownWoundrootLocation=true
   -> rumors_woundroot
 
 * [Step away from the well.] # choiceId:tw_rumors_back

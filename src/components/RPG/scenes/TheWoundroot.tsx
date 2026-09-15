@@ -185,6 +185,11 @@ export function TheWoundroot() {
           dispatch({ type: 'UNLOCK_SCENE', scene: 'hermit-cave' });
         }
 
+        // Falling action: the council must now answer for the staged attacks.
+        dispatch({ type: 'SET_STORY_FLAG', flag: 'reckoningMarked', value: true });
+        dispatch({ type: 'SET_STORY_FLAG', flag: 'tutorialStage', value: 'falling' });
+        dispatch({ type: 'UNLOCK_SCENE', scene: 'thornwall-reckoning' });
+
         // Complete the scene and let the player choose travel via the world map
         dispatch({ type: 'COMPLETE_SCENE', scene: 'the-woundroot' });
         dispatch({ type: 'UNLOCK_SCENE', scene: 'village-quest' });

@@ -205,6 +205,27 @@ scenes:
       storyId: thornwall_gatewatch
       start: start
 
+  - id: thornwall-reckoning
+    config:
+      title: The Thornwall Reckoning
+      backgroundImage: thornwall-village
+      atmosphereType: tense
+      description: >
+        The council must answer for the staged attacks — and you decide what kind of truth Thornwall survives.
+      lore: >
+        Fear was profitable here. What replaces it depends on the verdict spoken in this room.
+      statusIndicators:
+        - label: Verdict
+          color: bg-destructive
+          animation: animate-pulse
+        - label: Council
+          color: bg-accent
+          animation: ''
+    ink:
+      storyId: thornwall_reckoning
+      start: start
+
+
   - id: village-quest
     config:
       title: Village Investigation

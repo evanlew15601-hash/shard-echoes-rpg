@@ -82,6 +82,11 @@ const ThornwallGatewatchYaml: React.ComponentType = () =>
     sceneId: sceneIds.THORNWALL_GATEWATCH,
   });
 
+const ThornwallReckoningYaml: React.ComponentType = () =>
+  React.createElement(EmbervaleYamlScene, {
+    sceneId: sceneIds.THORNWALL_RECKONING,
+  });
+
 export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   // YAML-driven scenes
   [sceneIds.PROLOGUE_AWAKENING]: PrologueAwakeningYaml,
@@ -98,6 +103,7 @@ export const embervaleSceneComponents: EmbervaleSceneComponentMap = {
   [sceneIds.THORNWALL_INN]: ThornwallInnYaml,
   [sceneIds.THORNWALL_FORGE]: ThornwallForgeYaml,
   [sceneIds.THORNWALL_GATEWATCH]: ThornwallGatewatchYaml,
+  [sceneIds.THORNWALL_RECKONING]: ThornwallReckoningYaml,
 
   // Existing TSX scenes that are not yet migrated to YAML
   [sceneIds.THE_WOUNDROOT]: TheWoundroot,
