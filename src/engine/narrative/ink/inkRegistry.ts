@@ -18,6 +18,7 @@ export type InkStoryId =
   | 'companion_kael'
   | 'companion_lyra'
   | 'village_investigation'
+  | 'thornwall_reckoning'
   | 'tutorial_ending'
   | 'act1_opening'
   | 'act1_roadblock';
@@ -31,6 +32,7 @@ const storySourceImports: Record<InkStoryId, () => Promise<string>> = {
   companion_kael: () => import('@/game-content/embervale/story/companion_kael.ink?raw').then((m) => m.default),
   companion_lyra: () => import('@/game-content/embervale/story/companion_lyra.ink?raw').then((m) => m.default),
   village_investigation: () => import('@/game-content/embervale/story/village_investigation.ink?raw').then((m) => m.default),
+  thornwall_reckoning: () => import('@/game-content/embervale/story/thornwall_reckoning.ink?raw').then((m) => m.default),
   tutorial_ending: () => import('@/game-content/embervale/story/tutorial_ending.ink?raw').then((m) => m.default),
   act1_opening: () => import('@/game-content/embervale/story/act1_opening.ink?raw').then((m) => m.default),
   act1_roadblock: () => import('@/game-content/embervale/story/act1_roadblock.ink?raw').then((m) => m.default),

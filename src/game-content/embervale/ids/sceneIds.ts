@@ -17,6 +17,7 @@ export const sceneIds = {
   THORNWALL_INN: 'thornwall-inn',
   THORNWALL_FORGE: 'thornwall-forge',
   THORNWALL_GATEWATCH: 'thornwall-gatewatch',
+  THORNWALL_RECKONING: 'thornwall-reckoning',
 } as const;
 
 export type SceneId = (typeof sceneIds)[keyof typeof sceneIds];
