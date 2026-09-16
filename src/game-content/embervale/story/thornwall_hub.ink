@@ -13,6 +13,11 @@
 
 VAR bg = "Outlander"
 VAR registeredAtThornwall = false
+VAR councilVerdictDelivered = false
+VAR exposedCorruption = false
+VAR offeredRedemption = false
+VAR demandedCompensation = false
+VAR reformedCharter = false
 
 === start ===
 # speaker:Narrator
