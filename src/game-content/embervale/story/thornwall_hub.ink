@@ -58,6 +58,22 @@ The clerk stamps a square of paper and slides it to you.
 
 The inn, the forge, and the gate post are now marked on your map. Anywhere else in the valley, you’ll need to discover before you can travel there.
 
+{councilVerdictDelivered:
+  The desk is busier than it was. Since the council ruled, every clerk in Thornwall writes like someone will read it back to them.
+}
+{exposedCorruption:
+  Hallern's name is nailed to the post beside the ledger, and nobody has taken it down.
+}
+{offeredRedemption:
+  A watcher's writ hangs where the seizure notices used to: one name, one penance, one signature renewed each week.
+}
+{demandedCompensation:
+  A tally of returned harvests is chalked beside the desk, corrected twice a day by people who do not trust the first count.
+}
+{reformedCharter:
+  A junior clerk practices reading a writ aloud, stumbling over the words, while the queue waits with grim civic patience.
+}
+
 * [Circle the well and listen to the rumor-litanies.] # choiceId:tw_hub_rumors # req:flag.heardThornwallRumors!=true # do:flag.heardThornwallRumors=true # do:flag.heardWoundrootRumors=true
   -> rumors
 
