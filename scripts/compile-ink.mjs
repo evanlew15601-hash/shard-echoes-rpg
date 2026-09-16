@@ -64,6 +64,10 @@ function compileInk(source, filename) {
     const compiler = new inkjs.Compiler(source, {
       sourceFilename: filename,
       fileHandler: createFileHandler(filename),
+      errorHandler: (message, type) => {
+        if (type === 0 /* Author */) return;
+        console.warn(`[compile-ink] ${filename}: ${message}`);
+      },
     });
 
     const story = compiler.Compile();
